@@ -1,0 +1,122 @@
+/* Telebuck main site interactions — transform/opacity only, rAF-throttled, observer-driven */
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* preloader (once per session) */
+const pl = $('.pl');
+const start = () => { document.documentElement.classList.add('ready'); $$('.hero .ln, .ph .ln, .hero [data-r], .ph [data-r]').forEach(l => l.classList.add('vis')); };
+if (pl) {
+  if (reduce || sessionStorage.getItem('tb-pre')) { pl.remove(); start(); }
+  else {
+    sessionStorage.setItem('tb-pre', '1');
+    const b = $('.bar i', pl), n = $('[data-pc]', pl), t0 = performance.now(), D = 1100;
+    (function tick(t) { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); b.style.transform = `scaleX(${e})`; n.textContent = String(Math.round(e * 100)).padStart(2, '0');
+      if (p < 1) requestAnimationFrame(tick); else { pl.classList.add('out'); setTimeout(start, 250); setTimeout(() => pl.remove(), 1100); } })(t0);
+  }
+} else requestAnimationFrame(start);
+
+/* reveal */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+const watch = (root = document) => $$('[data-r]:not(.vis), .ln:not(.vis), .gc:not(.vis)', root).forEach(el => { if (!el.closest('.hero') && !el.closest('.ph')) io.observe(el); });
+watch();
+
+/* counters */
+const cio = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; cio.unobserve(e.target);
+  const el = e.target, raw = el.dataset.count, m = raw.match(/^([^\d]*)([\d.,]+)(.*)$/); if (!m || reduce) return;
+  const to = parseFloat(m[2].replace(/,/g, '')), t0 = performance.now(), D = 1400;
+  (function f(t) { const p = Math.min(1, (t - t0) / D), v = to * (1 - Math.pow(1 - p, 4)); el.textContent = m[1] + (m[2].includes(',') ? Math.round(v).toLocaleString('en-US') : Math.round(v)) + m[3]; if (p < 1) requestAnimationFrame(f); })(t0);
+}), { threshold: .4 });
+$$('[data-count]').forEach(el => cio.observe(el));
+
+/* header, progress, parallax, statement, horizontal — single rAF scroll loop */
+const hd = $('.hd'), prog = $('.prog'), par = $('[data-par]'), words = $$('[data-words] span'), hz = $('[data-hz]');
+let lastY = scrollY, ticking = false, hzW = 0;
+const sizeHz = () => { if (!hz || innerWidth <= 800) { if (hz) hz.style.height = ''; return; } const tr = $('.tr', hz); hzW = tr.scrollWidth - innerWidth + 48; hz.style.height = (innerHeight + Math.max(0, hzW)) + 'px'; };
+function frame() {
+  ticking = false; const y = scrollY, H = document.documentElement.scrollHeight - innerHeight;
+  if (hd) hd.classList.toggle('hide', y > 300 && y > lastY && !document.body.classList.contains('menu'));
+  lastY = y;
+  if (prog) prog.style.transform = `scaleX(${H > 0 ? y / H : 0})`;
+  if (par && !reduce && y < innerHeight * 1.2) par.style.transform = `translate3d(0,${y * .18}px,0) scale(${1 + y * .00012})`;
+  if (words.length) { const r = words[0].parentElement.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35))), k = Math.round(p * words.length); words.forEach((w, i) => w.classList.toggle('on', i < k)); }
+  if (hz && hzW > 0 && innerWidth > 800) { const r = hz.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (hz.offsetHeight - innerHeight))); $('.tr', hz).style.transform = `translate3d(${-p * hzW}px,0,0)`; }
+}
+const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', () => { sizeHz(); onScroll(); }, { passive: true });
+addEventListener('load', sizeHz); sizeHz(); frame();
+
+/* mobile menu */
+const bg = $('.burger'), mn = $('.mnav');
+bg && bg.addEventListener('click', () => { const on = mn.classList.toggle('on'); document.body.classList.toggle('menu', on); document.body.style.overflow = on ? 'hidden' : ''; });
+
+/* clock */
+const ck = $('[data-clock]'); if (ck) { const f = () => ck.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' local'; f(); setInterval(f, 30000); }
+$$('[data-top]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }));
+
+/* cursor + magnetic + follow circle */
+const cur = $('.cur');
+if (cur && fine && !reduce) {
+  let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, run = false;
+  const loop = () => { cx += (x - cx) * .22; cy += (y - cy) * .22; cur.style.transform = `translate3d(${cx}px,${cy}px,0)`; run = Math.abs(x - cx) + Math.abs(y - cy) > .3; if (run) requestAnimationFrame(loop); };
+  addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; if (!run) { run = true; requestAnimationFrame(loop); } }, { passive: true });
+  document.addEventListener('pointerover', e => { const t = e.target.closest('[data-cur],.wc,.wk'); cur.classList.toggle('big', !!t); if (t) $('span', cur).textContent = t.dataset.cur || 'Open'; });
+  $$('[data-mag]').forEach(b => { b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px,${(e.clientY - r.top - r.height / 2) * .35}px)`; }); b.addEventListener('pointerleave', () => b.style.transform = ''); });
+  const fc = $('[data-follow]'), sp = fc && fc.parentElement;
+  if (fc) { let fx = 0, fy = 0; sp.addEventListener('pointermove', e => { const r = sp.getBoundingClientRect(); fx = (e.clientX - r.left - r.width * .3) * .25; fy = (e.clientY - r.top - r.height * .3) * .25; fc.style.transform = `translate3d(${fx}px,${fy}px,0)`; }, { passive: true }); fc.style.transition = 'transform .9s cubic-bezier(.2,.7,.2,1)'; }
+} else if (cur) cur.remove();
+
+/* lazy image fade */
+const imgDone = i => i.removeAttribute('data-l');
+const lazy = (root = document) => $$('img[data-l]', root).forEach(i => i.complete && i.naturalWidth ? imgDone(i) : i.addEventListener('load', () => imgDone(i), { once: true }));
+lazy();
+
+/* ---------- WORK GALLERY ---------- */
+const G = $('[data-grid]');
+if (G && window.WORK) {
+  const ALL = window.WORK, PAGE = 24, qs = new URLSearchParams(location.search);
+  const st = { f: qs.get('f') || 'All', i: qs.get('i') || '', q: qs.get('q') || '', n: PAGE };
+  const sel = $('[data-ind]'), inp = $('[data-q]'), more = $('[data-more]'), cnt = $('[data-cnt]'), empty = $('[data-empty]');
+  sel.value = st.i; inp.value = st.q;
+  const U = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=60`;
+  const thumb = x => x.t === 'Website' ? `<img src="${U(x.im, 640)}" srcset="${U(x.im, 480)} 480w, ${U(x.im, 640)} 640w, ${U(x.im, 900)} 900w" sizes="(max-width:700px) 92vw, 420px" alt="" loading="lazy" decoding="async" data-l>`
+    : x.t === 'Mobile app' ? `<div class="ath mob" style="--ta:${x.c[2]};--tb:${x.c[0]};--tp:${x.c[4]}"><div class="ph"><i></i><i></i><i></i><i></i></div></div>`
+    : `<div class="ath" style="--ta:${x.c[2]};--tb:${x.c[0]};--ts:${x.c[3]};--tp:${x.c[4]}"><div class="s ${/^#f|^#e/i.test(x.c[3]) ? 'lt' : ''}"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="m"><div class="k"><i></i><i></i><i></i><i></i></div><div class="c">${[40, 65, 50, 85, 60, 95, 72].map(h => `<i style="height:${h}%"></i>`).join('')}</div><div></div></div></div>`;
+  const card = (x, k) => `<a class="wc" href="${x.s}" style="animation-delay:${(k % PAGE % 6) * .05}s"><div class="im">${thumb(x)}<div class="ov"><div class="tg"><span>${esc(x.t)}</span>${x.t === 'Website' ? `<span>${esc(x.a)}</span>` : `<span>${esc(x.a)}</span>`}</div><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div class="nm">${esc(x.n)}</div>${x.t === 'Website' ? `<div class="sw">${x.c.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : ''}</div></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div><div class="bt"><b>${esc(x.i)}</b><span>${x.t === 'Website' ? 'Client + Admin' : esc(x.t) + ' demo'}</span></div></a>`;
+  let list = [], shown = 0;
+  const filter = () => { const q = st.q.toLowerCase().trim();
+    list = ALL.filter(x => (st.f === 'All' || x.t === st.f) && (!st.i || x.k === st.i) && (!q || (x.n + ' ' + x.i + ' ' + x.t + ' ' + x.d + ' ' + x.g).toLowerCase().includes(q))); };
+  const paint = (reset) => {
+    if (reset) { G.innerHTML = ''; shown = 0; }
+    const next = list.slice(shown, st.n); G.insertAdjacentHTML('beforeend', next.map((x, k) => card(x, shown + k)).join('')); shown += next.length; lazy(G);
+    more.hidden = shown >= list.length; empty.hidden = list.length > 0;
+    cnt.textContent = `Showing ${shown} of ${list.length} sample${list.length === 1 ? '' : 's'}`;
+    $$('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === st.f));
+  };
+  const sync = () => { const p = new URLSearchParams(); if (st.f !== 'All') p.set('f', st.f); if (st.i) p.set('i', st.i); if (st.q) p.set('q', st.q); history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '')); };
+  const go = () => { st.n = PAGE; filter(); paint(true); sync(); };
+  $$('[data-f]').forEach(b => b.addEventListener('click', () => { st.f = b.dataset.f; if (st.f !== 'All' && st.f !== 'Website') { st.i = ''; sel.value = ''; } go(); }));
+  sel.addEventListener('change', () => { st.i = sel.value; if (st.i) st.f = 'Website'; go(); });
+  let qt; inp.addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { st.q = inp.value; go(); }, 140); });
+  more.addEventListener('click', () => { st.n += PAGE; paint(); });
+  new IntersectionObserver(es => { if (es[0].isIntersecting && !more.hidden) { st.n += PAGE; paint(); } }, { rootMargin: '600px' }).observe(more);
+  if (st.i) st.f = 'Website';
+  filter(); paint(true);
+}
+
+/* ---------- CONTACT ---------- */
+const cf = $('[data-contact]');
+if (cf) {
+  const s = new URLSearchParams(location.search).get('s');
+  if (s) $$('input[name=svc]', cf).forEach(i => i.checked = s.toLowerCase().includes(i.value.toLowerCase().split(' ')[0]));
+  cf.addEventListener('submit', e => { e.preventDefault(); const d = new FormData(cf), o = Object.fromEntries(d); o.svc = d.getAll('svc').join(', '); o.at = new Date().toISOString();
+    try { const k = 'tb-enquiries', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(o); localStorage.setItem(k, JSON.stringify(a)); } catch (x) {}
+    const body = `Name: ${o.name}\nEmail: ${o.email}\nCompany: ${o.company}\nServices: ${o.svc}\nBudget: ${o.budget}\n\n${o.msg}`;
+    cf.parentElement.innerHTML = `<div class="okm"><b>✓</b><h3 class="h3" style="margin:18px 0 10px">Thanks, ${esc(o.name.split(' ')[0])}!</h3><p class="mu">Your enquiry is ready. We reply within 24 hours.</p><a class="btn ac" style="margin-top:26px" href="mailto:hello@telebuck.com?subject=${encodeURIComponent('Project enquiry — ' + o.svc)}&body=${encodeURIComponent(body)}">Send via email ↗</a></div>`;
+  });
+}
+})();
