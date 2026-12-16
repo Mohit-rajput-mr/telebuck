@@ -81,7 +81,7 @@ function Orb(cv) {
   const kind = cv.dataset.orb, ink = kind === 'ink', ctx = cv.getContext('2d');
   const N = kind === 'hero' ? 1100 : 700, P = [], GA = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = GA * i; P.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
-  const SAT = [[1.42, 0, .9, '#FFA45C', 6], [1.62, 2.1, .55, ink ? '#0b0b0b' : '#f2f2ef', 4.5], [1.3, 4.2, 1.25, '#FFC79A', 4]];
+  const SAT = [[1.42, 0, .9, '#D9825F', 6], [1.55, 2.1, .6, '#9887C2', 6], [1.3, 4.2, 1.25, ink ? '#0b0b0b' : '#C8644F', 4]];
   let W = 0, H = 0, dpr = 1, on = false, ry = 0, tx = 0, ty = 0, mx = 0, my = 0, t0 = performance.now();
   const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
   const rot = (p, a, b) => { let [x, y, z] = p; const ca = Math.cos(a), sa = Math.sin(a); [x, z] = [x * ca - z * sa, x * sa + z * ca]; const cb = Math.cos(b), sb = Math.sin(b); [y, z] = [y * cb - z * sb, y * sb + z * cb]; return [x, y, z]; };
@@ -209,4 +209,16 @@ if (cf) {
     cf.parentElement.innerHTML = `<div class="okm"><b>✓</b><h3 class="h3" style="margin:18px 0 10px">Thanks, ${esc(o.name.split(' ')[0])}!</h3><p class="mu">Your enquiry is ready. We reply within 24 hours.</p><a class="btn ac" style="margin-top:26px" href="mailto:hello@telebuck.com?subject=${encodeURIComponent('Project enquiry — ' + o.svc)}&body=${encodeURIComponent(body)}">Send via email ↗</a></div>`;
   });
 }
+
+/* Luxury accent: muted palette, random per section, re-picked on each interaction (not on home) */
+(() => {
+  if (document.body.dataset.page === '/' ) return;
+  const PAL = ['#C9785D', '#A8555F', '#7C93B5', '#8FAE8B', '#C98F9B', '#A08BBF', '#CDB07E', '#6FA3A0'];
+  const pick = (not) => { let c; do c = PAL[Math.random() * PAL.length | 0]; while (c === not); return c; };
+  const set = (el) => { const c = pick(el.style.getPropertyValue('--ac')); el.style.setProperty('--ac', c); el.style.setProperty('--ac2', c); };
+  document.querySelectorAll('main section, section').forEach(set);
+  const root = document.documentElement; set(root);
+  document.addEventListener('change', (e) => { const s = e.target.closest('section'); if (s) set(s); });
+  document.addEventListener('click', (e) => { if (e.target.closest('a[href],input,label,select')) return; const s = e.target.closest('button') && e.target.closest('section'); if (s) set(s); });
+})();
 })();
