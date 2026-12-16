@@ -357,3 +357,20 @@ button{cursor:pointer;background:none;border:0}
 .gc .tot b{background:linear-gradient(90deg,#fff,#cbbcff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .cloud a:hover sup{color:rgba(255,255,255,.8)}
 .sys li::before{background:radial-gradient(circle,var(--ac2) 35%,transparent 40%);border-color:color-mix(in srgb,var(--ac2) 50%,transparent)}
+/* animated orb (replaces stock photos on main site) */
+[data-orb]{display:block;width:100%;height:100%}
+.hero{background:radial-gradient(ellipse at 72% 40%,#2a2a2a 0%,#141414 45%,#0b0b0b 100%)}
+.orbw{position:absolute;right:-6%;top:0;bottom:0;width:min(66vw,1000px);z-index:0;will-change:transform}
+.orbtag{position:absolute;right:12%;bottom:30%;display:grid;gap:8px;color:#bdbdb9}
+.orbtag span{display:flex;align-items:center;gap:10px;opacity:0;transform:translateX(16px);animation:otg .8s cubic-bezier(.2,.7,.2,1) forwards}
+.orbtag span:nth-child(2){animation-delay:.15s}.orbtag span:nth-child(3){animation-delay:.3s}.orbtag span:nth-child(4){animation-delay:.45s}
+.orbtag i{width:6px;height:6px;border-radius:50%;background:#fff}.orbtag span:nth-child(odd) i{background:var(--ac)}.orbtag span:nth-child(4) i{background:var(--ac2)}
+@keyframes otg{to{opacity:1;transform:none}}
+html:not(.ready) .orbtag span{animation-play-state:paused}
+@media(max-width:900px){.orbw{width:120vw;right:-35%;opacity:.55}.orbtag{display:none}}
+.spl .pic canvas{position:absolute;inset:0}
+.exg .mid .exo{position:absolute;left:0;right:0;top:470px;bottom:0;width:100%;height:auto;z-index:2;pointer-events:none}
+.rmark{display:grid;place-items:center;background:#0b0b0b!important;filter:none!important}
+.rmark img{width:46%;height:auto;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.abox{aspect-ratio:4/5;border-radius:8px;background:radial-gradient(circle at 50% 45%,#222,#0b0b0b 70%);border:1px solid var(--line);overflow:hidden}

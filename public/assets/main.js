@@ -75,6 +75,41 @@ const imgDone = i => i.removeAttribute('data-l');
 const lazy = (root = document) => $$('img[data-l]', root).forEach(i => i.complete && i.naturalWidth ? imgDone(i) : i.addEventListener('load', () => imgDone(i), { once: true }));
 lazy();
 
+
+/* ---------- animated dot-sphere (canvas, pauses off-screen) ---------- */
+function Orb(cv) {
+  const kind = cv.dataset.orb, ink = kind === 'ink', ctx = cv.getContext('2d');
+  const N = kind === 'hero' ? 1100 : 700, P = [], GA = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = GA * i; P.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
+  const SAT = [[1.42, 0, .9, '#805BFF', 7], [1.62, 2.1, .55, '#FF8A32', 5.5], [1.3, 4.2, 1.25, '#805BFF', 4.5]];
+  let W = 0, H = 0, dpr = 1, on = false, ry = 0, tx = 0, ty = 0, mx = 0, my = 0, t0 = performance.now();
+  const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
+  const rot = (p, a, b) => { let [x, y, z] = p; const ca = Math.cos(a), sa = Math.sin(a); [x, z] = [x * ca - z * sa, x * sa + z * ca]; const cb = Math.cos(b), sb = Math.sin(b); [y, z] = [y * cb - z * sb, y * sb + z * cb]; return [x, y, z]; };
+  function draw(now) {
+    if (!W) size();
+    const dt = Math.min(50, now - t0); t0 = now; ry += dt * .00018; tx += (mx - tx) * .05; ty += (my - ty) * .05;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    const R = Math.min(W, H) * (kind === 'hero' ? .46 : .4), cx = W * .5, cy = H * (kind === 'hero' ? .42 : .5), a = ry + tx * .6, b = -.35 + ty * .4;
+    const base = ink ? '11,11,11' : '240,240,236';
+    for (let i = 0; i < N; i++) {
+      const q = rot(P[i], a, b), s = 1 / (1.9 - q[2] * .55), al = .14 + (q[2] + 1) * .42, d = (q[2] > .2 ? 2.3 : 1.4) * s;
+      ctx.fillStyle = 'rgba(' + base + ',' + al.toFixed(2) + ')'; ctx.fillRect(cx + q[0] * R * s - d / 2, cy + q[1] * R * s - d / 2, d, d);
+    }
+    SAT.forEach(([rr, ph, sp, col, sz], k) => {
+      const ang = now * .00035 * sp + ph, p = rot([Math.cos(ang) * rr, Math.sin(ang * .7 + k) * .45, Math.sin(ang) * rr], 0, b), s = 1 / (1.9 - p[2] * .45);
+      const px = cx + p[0] * R * s, py = cy + p[1] * R * s, n = Math.hypot(p[0], p[1], p[2]), u = [p[0] / n, p[1] / n, p[2] / n], us = 1 / (1.9 - u[2] * .55);
+      ctx.strokeStyle = 'rgba(' + base + ',.28)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(cx + u[0] * R * us, cy + u[1] * R * us); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.globalAlpha = .25; ctx.beginPath(); ctx.arc(px, py, sz * 2.6 * s, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(px, py, sz * s, 0, 7); ctx.fill();
+    });
+    if (on && !reduce) requestAnimationFrame(draw);
+  }
+  new IntersectionObserver(es => { const v = es[0].isIntersecting; if (v && !on) { on = true; t0 = performance.now(); requestAnimationFrame(draw); } on = v; }).observe(cv);
+  addEventListener('resize', () => { size(); if (reduce) draw(performance.now()); }, { passive: true });
+  if (fine) addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+  size(); draw(performance.now());
+}
+$$('canvas[data-orb]').forEach(Orb);
+
 /* ---------- WORK GALLERY ---------- */
 const G = $('[data-grid]');
 if (G && window.WORK) {
