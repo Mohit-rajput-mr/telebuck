@@ -173,8 +173,7 @@ if (G && window.WORK) {
   sel.value = st.i; inp.value = st.q;
   const U = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=60`;
   const thumb = x => x.t === 'Website' ? `<img src="${U(x.im, 640)}" srcset="${U(x.im, 480)} 480w, ${U(x.im, 640)} 640w, ${U(x.im, 900)} 900w" sizes="(max-width:700px) 92vw, 420px" alt="" loading="lazy" decoding="async" data-l>`
-    : x.t === 'Mobile app' ? `<div class="ath mob" style="--ta:${x.c[2]};--tb:${x.c[0]};--tp:${x.c[4]}"><div class="ph"><i></i><i></i><i></i><i></i></div></div>`
-    : `<div class="ath" style="--ta:${x.c[2]};--tb:${x.c[0]};--ts:${x.c[3]};--tp:${x.c[4]}"><div class="s ${/^#f|^#e/i.test(x.c[3]) ? 'lt' : ''}"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="m"><div class="k"><i></i><i></i><i></i><i></i></div><div class="c">${[40, 65, 50, 85, 60, 95, 72].map(h => `<i style="height:${h}%"></i>`).join('')}</div><div></div></div></div>`;
+    : `<img src="/assets/thumbs/${x.s.split('/')[2]}.jpg" alt="" loading="lazy" decoding="async" data-l${x.t === 'Mobile app' ? ' class="mobt"' : ''}>`;
   const card = (x, k) => `<a class="wc" href="${x.s}" style="animation-delay:${(k % PAGE % 6) * .05}s"><div class="im">${thumb(x)}<div class="ov"><div class="tg"><span>${esc(x.t)}</span>${x.t === 'Website' ? `<span>${esc(x.a)}</span>` : `<span>${esc(x.a)}</span>`}</div><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div class="nm">${esc(x.n)}</div>${x.t === 'Website' ? `<div class="sw">${x.c.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : ''}</div></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div><div class="bt"><b>${esc(x.i)}</b><span>${x.t === 'Website' ? 'Client + Admin' : esc(x.t) + ' demo'}</span></div></a>`;
   let list = [], shown = 0;
   const filter = () => { const q = st.q.toLowerCase().trim();
@@ -285,5 +284,16 @@ if (cf) {
   /* CTA idea → contact message */
   const ta = document.querySelector('.form textarea, form textarea'), idea = new URLSearchParams(location.search).get('idea');
   if (ta && idea && !ta.value) ta.value = 'Project idea: ' + idea;
+})();
+
+/* inner pages: draw schematics/gantt on view, services nav spy */
+(() => {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }), { threshold: .3 });
+  document.querySelectorAll('[data-draw]').forEach(el => io.observe(el));
+  const nav = document.querySelector('[data-svn]'); if (!nav) return;
+  const links = [...nav.querySelectorAll('a')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const spy = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const i = secs.indexOf(e.target); links.forEach((a, k) => a.classList.toggle('on', k === i));
+    if (innerWidth < 1000) nav.scrollTo({ left: links[i].offsetLeft - 24, behavior: 'smooth' }); }), { rootMargin: '-40% 0px -55% 0px' });
+  secs.forEach(s => s && spy.observe(s));
 })();
 })();

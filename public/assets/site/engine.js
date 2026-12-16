@@ -1,12 +1,23 @@
 /* Telebuck sample-site engine: client site + admin console sharing one local data store */
 (() => {
 'use strict';
-const S = window.SITE, KEY = 'tb:' + S.slug + ':v2';
+const S = window.SITE;
+/* local currency (shared with main site: localStorage tb-cur, else timezone/language) */
+const LC = (() => { const T = { USD: ['$', 1, 'en-US'], INR: ['₹', 30, 'en-IN'], GBP: ['£', .8, 'en-GB'], EUR: ['€', .92, 'de-DE'], AED: ['AED ', 3.67, 'en-US'], AUD: ['A$', 1.5, 'en-AU'], CAD: ['C$', 1.36, 'en-CA'], SGD: ['S$', 1.35, 'en-SG'] };
+  let k = ''; try { k = localStorage.getItem('tb-cur') || ''; } catch (e) {}
+  if (!T[k]) { let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} const lg = (navigator.language || '').toUpperCase();
+    k = /Kolkata|Calcutta/.test(tz) || lg.endsWith('-IN') ? 'INR' : /London|Belfast|Guernsey|Jersey|Isle_of_Man/.test(tz) || lg.endsWith('-GB') ? 'GBP' : /Dubai|Muscat/.test(tz) || lg.endsWith('-AE') ? 'AED' : /^Australia\//.test(tz) ? 'AUD' : /Singapore/.test(tz) ? 'SGD' : /Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal/.test(tz) ? 'CAD' : /^Europe\//.test(tz) ? 'EUR' : 'USD'; }
+  const [sym, rate, loc] = T[k];
+  const cv = v => { if (k === 'USD' || !v) return v; const x = v * rate, st = x >= 100000 ? 1000 : x >= 10000 ? 100 : x >= 1000 ? 50 : x >= 100 ? (k === 'INR' ? 10 : 5) : 1; return Math.round(x / st) * st; };
+  return { k, sym, loc, cv };
+})();
+const KEY = 'tb:' + S.slug + ':v2' + (LC.k === 'USD' ? '' : ':' + LC.k);
+if (LC.k !== 'USD') { S.items.forEach(x => { x.p = LC.cv(x.p); }); (S.plans || []).forEach(p => { if (typeof p[1] === 'number') p[1] = LC.cv(p[1]); }); }
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const U = (id, w = 1000, h) => id && /^https?:|^data:/.test(id) ? id : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}${h ? '&h=' + h : ''}&q=70`;
-const cur = S.currency || '$';
-const money = n => cur + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
+const cur = LC.sym;
+const money = n => cur + Number(n || 0).toLocaleString(LC.loc, { maximumFractionDigits: 0 });
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const L = S.labels;
 const CTA = S.mode === 'shop' ? '#/' + L.catSlug : '#/book';

@@ -1,12 +1,22 @@
 /* Telebuck business-app engine: config-driven ERP / CRM / internal tools / mobile apps */
 (() => {
 'use strict';
-const C = window.APP, KEY = 'tba:' + C.slug + ':v2';
+const C = window.APP;
+/* local currency (shared with main site: localStorage tb-cur, else timezone/language) */
+const LC = (() => { const T = { USD: ['$', 1, 'en-US'], INR: ['₹', 30, 'en-IN'], GBP: ['£', .8, 'en-GB'], EUR: ['€', .92, 'de-DE'], AED: ['AED ', 3.67, 'en-US'], AUD: ['A$', 1.5, 'en-AU'], CAD: ['C$', 1.36, 'en-CA'], SGD: ['S$', 1.35, 'en-SG'] };
+  let k = ''; try { k = localStorage.getItem('tb-cur') || ''; } catch (e) {}
+  if (!T[k]) { let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} const lg = (navigator.language || '').toUpperCase();
+    k = /Kolkata|Calcutta/.test(tz) || lg.endsWith('-IN') ? 'INR' : /London|Belfast|Guernsey|Jersey|Isle_of_Man/.test(tz) || lg.endsWith('-GB') ? 'GBP' : /Dubai|Muscat/.test(tz) || lg.endsWith('-AE') ? 'AED' : /^Australia\//.test(tz) ? 'AUD' : /Singapore/.test(tz) ? 'SGD' : /Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal/.test(tz) ? 'CAD' : /^Europe\//.test(tz) ? 'EUR' : 'USD'; }
+  const [sym, rate, loc] = T[k];
+  const cv = v => { if (k === 'USD' || !v) return v; const x = v * rate, st = x >= 100000 ? 1000 : x >= 10000 ? 100 : x >= 1000 ? 50 : x >= 100 ? (k === 'INR' ? 10 : 5) : 1; return Math.round(x / st) * st; };
+  return { k, sym, loc, cv };
+})();
+const KEY = 'tba:' + C.slug + ':v3' + (LC.k === 'USD' ? '' : ':' + LC.k);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const CUR = C.cur || '$';
-const money = n => (n < 0 ? '-' : '') + CUR + Math.abs(Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 0 });
-const short = n => Math.abs(n) >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : Math.abs(n) >= 1e4 ? (n / 1e3).toFixed(1) + 'k' : Math.round(n).toLocaleString('en-US');
+const CUR = LC.sym;
+const money = n => (n < 0 ? '-' : '') + CUR + Math.abs(Number(n) || 0).toLocaleString(LC.loc, { maximumFractionDigits: 0 });
+const short = n => LC.k === 'INR' ? (Math.abs(n) >= 1e7 ? (n / 1e7).toFixed(1) + 'Cr' : Math.abs(n) >= 1e5 ? (n / 1e5).toFixed(1) + 'L' : Math.abs(n) >= 1e4 ? (n / 1e3).toFixed(1) + 'k' : Math.round(n).toLocaleString('en-IN')) : Math.abs(n) >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : Math.abs(n) >= 1e4 ? (n / 1e3).toFixed(1) + 'k' : Math.round(n).toLocaleString('en-US');
 const day = 864e5, NOW = Date.now(), TODAY = new Date().toISOString().slice(0, 10);
 const iso = t => new Date(t).toISOString().slice(0, 10);
 const fmtD = s => s ? new Date(s + 'T00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }) : '—';
@@ -35,7 +45,7 @@ function gen(f, rec, i, e) {
     case 'co': return pick(CO) + (rnd() > .7 ? ' ' + pick(['Ltd', 'Inc', 'Group', 'LLC']) : '');
     case 'email': { const n = rec[e.fields.find(z => z.t === 'name')?.k] || rec[e.fields.find(z => z.t === 'co')?.k] || 'contact'; return String(n).toLowerCase().replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '') + '@' + pick(['gmail.com', 'outlook.com', 'company.com', 'mail.co']); }
     case 'phone': return '+1 ' + ri(200, 989) + ' ' + ri(100, 999) + ' ' + ri(1000, 9999);
-    case 'money': { const [a, b] = x || [100, 5000]; const v = a + Math.pow(rnd(), 1.6) * (b - a); return Math.round(v / (b > 5000 ? 10 : 1)) * (b > 5000 ? 10 : 1); }
+    case 'money': { const [a, b] = x || [100, 5000]; const v = a + Math.pow(rnd(), 1.6) * (b - a); return LC.cv(Math.round(v / (b > 5000 ? 10 : 1)) * (b > 5000 ? 10 : 1)); }
     case 'int': { const [a, b] = x || [1, 100]; return ri(a, b); }
     case 'pct': return ri(x?.[0] ?? 0, x?.[1] ?? 100);
     case 'date': { const [a, b] = x || [-120, 0]; return iso(NOW + ri(a, b) * day); }
@@ -54,7 +64,7 @@ function seedAll() {
   DB = {};
   Object.values(E).forEach(e => {
     DB[e.key] = [];
-    for (let i = 0; i < (e.n || 30); i++) { const r = { _id: e.key + i }; e.fields.forEach(f => r[f.k] = gen(f, r, i, e)); if (e.rows && e.rows[i]) Object.assign(r, e.rows[i]); DB[e.key].push(r); }
+    for (let i = 0; i < (e.n || 30); i++) { const r = { _id: e.key + i }; e.fields.forEach(f => r[f.k] = gen(f, r, i, e)); if (e.im && e.im[r[e.t]]) r.img = e.im[r[e.t]]; if (e.rows && e.rows[i]) { Object.assign(r, e.rows[i]); e.fields.forEach(f => { if (f.t === 'money' && e.rows[i][f.k] != null) r[f.k] = LC.cv(e.rows[i][f.k]); }); } if (e.im && e.im[r[e.t]]) r.img = e.im[r[e.t]]; DB[e.key].push(r); }
     if (e.dt) DB[e.key].sort((a, b) => (b[e.dt.k] > a[e.dt.k] ? 1 : -1));
   });
   Object.values(E).forEach(e => e.fields.filter(f => f.t === 'ref').forEach(f => DB[e.key].forEach((r, i) => { if (r[f.k] === '—') r[f.k] = gen(f, r, i, e); })));
@@ -170,7 +180,7 @@ function filtered(e, o = {}) {
 }
 function tableHTML(e, rows, mini) {
   const cols = e.fields.filter(f => !f.x?.hide && f.t !== 'note').slice(0, mini ? 4 : 8);
-  return `<div class="tw"><table><thead><tr>${mini ? '' : '<th style="width:30px"><input type="checkbox" class="cb" data-all></th>'}${cols.map(f => `<th class="${isNum(f) ? 'n' : ''}" data-s="${f.k}">${esc(f.l)}${cur.sort && cur.sort[0] === f.k ? (cur.sort[1] > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr data-r="${e.key}:${r._id}" class="${cur.sel.has(r._id) ? 'sel' : ''}">${mini ? '' : `<td><input type="checkbox" class="cb" data-cb="${r._id}" ${cur.sel.has(r._id) ? 'checked' : ''}></td>`}${cols.map(f => `<td class="${isNum(f) ? 'n' : ''}">${cell(f, r[f.k], e)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="12" class="emp">No ${esc(e.l.toLowerCase())} found</td></tr>`}</tbody></table></div>`;
+  return `<div class="tw"><table><thead><tr>${mini ? '' : '<th style="width:30px"><input type="checkbox" class="cb" data-all></th>'}${cols.map(f => `<th class="${isNum(f) ? 'n' : ''}" data-s="${f.k}">${esc(f.l)}${cur.sort && cur.sort[0] === f.k ? (cur.sort[1] > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr data-r="${e.key}:${r._id}" class="${cur.sel.has(r._id) ? 'sel' : ''}">${mini ? '' : `<td><input type="checkbox" class="cb" data-cb="${r._id}" ${cur.sel.has(r._id) ? 'checked' : ''}></td>`}${cols.map(f => `<td class="${isNum(f) ? 'n' : ''}">${r.img && f.k === e.t ? `<span class="who"><img class="tim" src="https://images.unsplash.com/photo-${r.img}?auto=format&fit=crop&w=80&h=80&q=55" alt="" loading="lazy">${esc(r[f.k])}</span>` : cell(f, r[f.k], e)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="12" class="emp">No ${esc(e.l.toLowerCase())} found</td></tr>`}</tbody></table></div>`;
 }
 V.table = o => {
   const e = E[o.e]; const views = o.views || ['table'];
@@ -182,10 +192,22 @@ V.table = o => {
   let body;
   if (view === 'kanban') body = kanbanHTML(e, rows);
   else if (view === 'calendar') body = calHTML(e, rows);
-  else if (view === 'cards') body = `<div class="tl" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${rows.slice(0, 48).map(r => `<button data-r="${e.key}:${r._id}" style="--c:${e.st ? 'var(--ac)' : 'var(--line)'}"><span class="who"><i style="background:${colorOf(r[e.t])}">${initials(r[e.t])}</i><b style="font-size:14px">${esc(r[e.t])}</b></span>${e.fields.filter(f => f.k !== e.t).slice(0, 4).map(f => `<small>${esc(f.l)}: <span style="color:var(--fg)">${f.t === 'st' ? cell(f, r[f.k], e) : f.t === 'money' ? money(r[f.k]) : f.t === 'date' ? fmtD(r[f.k]) : esc(r[f.k])}</span></small>`).join('')}</button>`).join('')}</div>`;
+  else if (view === 'cards') body = `<div class="tl" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${rows.slice(0, 48).map(r => `<button data-r="${e.key}:${r._id}" style="--c:${e.st ? 'var(--ac)' : 'var(--line)'}"><span class="who">${r.img ? `<img class="tim" src="https://images.unsplash.com/photo-${r.img}?auto=format&fit=crop&w=80&h=80&q=55" alt="" loading="lazy">` : `<i style="background:${colorOf(r[e.t])}">${initials(r[e.t])}</i>`}<b style="font-size:14px">${esc(r[e.t])}</b></span>${e.fields.filter(f => f.k !== e.t).slice(0, 4).map(f => `<small>${esc(f.l)}: <span style="color:var(--fg)">${f.t === 'st' ? cell(f, r[f.k], e) : f.t === 'money' ? money(r[f.k]) : f.t === 'date' ? fmtD(r[f.k]) : esc(r[f.k])}</span></small>`).join('')}</button>`).join('')}</div>`;
   else body = tableHTML(e, rows.slice(cur.page * PS, cur.page * PS + PS)) + `<div class="pg"><span>Showing ${rows.length ? cur.page * PS + 1 : 0}–${Math.min(rows.length, cur.page * PS + PS)} of ${rows.length}</span><div><button class="bt gh xs" data-pg="-1" ${cur.page ? '' : 'disabled'}>‹ Prev</button><button class="bt gh xs" data-pg="1" ${cur.page < pages - 1 ? '' : 'disabled'}>Next ›</button></div></div>`;
-  return stats + `<div class="pn">${bar}${view === 'table' || view === 'cards' ? chips : ''}${chips && (view === 'table' || view === 'cards') ? '<div style="height:12px"></div>' : ''}${body}</div>`;
+  return salesHead(e, o) + stats + `<div class="pn">${bar}${view === 'table' || view === 'cards' ? chips : ''}${chips && (view === 'table' || view === 'cards') ? '<div style="height:12px"></div>' : ''}${body}</div>`;
 };
+function salesHead(e, o) {
+  const mf = e.fields.find(f => f.t === 'money'), df = e.fields.find(f => f.t === 'date');
+  if (!mf || !df || o.noChart || !/sale|check|order|invoice|payment|revenue|deal|booking|billing|fee|transaction|expense|claim/i.test(e.key + ' ' + e.l)) return '';
+  const rows = DB[e.key], tot = rows.reduce((a, r) => a + (+r[mf.k] || 0), 0), n = rows.length || 1;
+  const pts = monthly(e.key, mf.k, df.k, 8), last = pts[pts.length - 1].v, prev = pts[pts.length - 2].v || 1, ch = ((last - prev) / prev * 100);
+  const sf = e.fields.find(f => f.t === 'sel' && f.k !== df.k) || e.st;
+  const grp = {}; if (sf) rows.forEach(r => { const k = r[sf.k] || '—'; grp[k] = (grp[k] || 0) + (+r[mf.k] || 0); });
+  const kp = [[`Total ${mf.l.toLowerCase()}`, money(tot)], ['This month', money(last), ch], [`Avg per ${e.s.toLowerCase()}`, money(tot / n)], [e.l, rows.length.toLocaleString(LC.loc)]];
+  return `<div class="kp sk">${kp.map((k, i) => `<div class="k"><span>${esc(k[0])}</span><b>${k[1]}</b>${k[2] != null ? `<small class="${k[2] >= 0 ? 'up' : 'dn'}">${k[2] >= 0 ? '▲' : '▼'} ${Math.abs(k[2]).toFixed(1)}% vs last month</small>` : ''}</div>`).join('')}</div>
+  <div class="g2" style="margin-bottom:16px"><div class="pn"><h3>${esc(mf.l)} trend <small>last 8 months</small></h3>${lineSVG(pts)}<div class="lb" style="display:flex;justify-content:space-between;font-size:11.5px;opacity:.6;margin-top:6px">${pts.map(p => `<span>${p.l}</span>`).join('')}</div></div>
+  ${sf ? `<div class="pn"><h3>By ${esc(sf.l.toLowerCase())}</h3>${donut(Object.entries(grp).sort((a, b) => b[1] - a[1]).slice(0, 5))}</div>` : ''}</div>`;
+}
 function kanbanHTML(e, rows) {
   const f = e.st; const money = e.mn;
   return `<div class="kb">${f.x.map(s => { const rs = rows.filter(r => r[f.k] === s); return `<div class="kc"><h4><span><span class="s s${stClass(e, f, s)}">${esc(s)}</span></span><small>${rs.length}${money ? ' · ' + CUR + short(rs.reduce((a, r) => a + (+r[money.k] || 0), 0)) : ''}</small></h4><div class="dz" data-dz="${esc(s)}">${rs.slice(0, 40).map(r => `<div class="kd" draggable="true" data-r="${e.key}:${r._id}" data-id="${r._id}"><b>${esc(r[e.t])}</b><p>${esc(e.fields.filter(x => !['st', 'money', 'date'].includes(x.t) && x.k !== e.t).slice(0, 1).map(x => r[x.k]).join(''))}</p><div class="ft">${money ? `<b>${money ? CUR + short(r[money.k]) : ''}</b>` : '<span></span>'}${e.dt ? `<span style="color:var(--mu)">${fmtD(r[e.dt.k])}</span>` : ''}</div></div>`).join('')}</div></div>`; }).join('')}</div>`;
@@ -202,7 +224,7 @@ V.gantt = o => { const e = E[o.e]; const [sf, ef] = o.dates; const rows = DB[e.k
 V.tiles = o => { const e = E[o.e], f = e.st; const cols = { 0: '#f59e0b', 1: '#3b82f6', 2: '#8b5cf6', 3: '#22c55e', 4: '#ef4444', 5: '#0ea5e9', 6: '#94a3b8' };
   return `<div class="kp">${f.x.map(s => `<div class="k"><span style="text-transform:capitalize">${esc(s)}</span><b>${DB[e.key].filter(r => r[f.k] === s).length}</b></div>`).join('')}</div><div class="pn"><h3>${esc(e.l)} <small>Click a tile to cycle status · right-click for details</small></h3><div class="tl">${DB[e.key].map(r => `<button data-cyc="${e.key}:${r._id}" style="--c:${cols[stClass(e, f, r[f.k])]}"><b>${esc(r[e.t])}</b><small>${esc(o.sub ? r[o.sub] : '')}</small><span class="s s${stClass(e, f, r[f.k])}" style="justify-self:start">${esc(r[f.k])}</span></button>`).join('')}</div></div>`; };
 V.pos = o => { const pe = E[o.prod]; const cats = ['All', ...new Set(DB[o.prod].map(r => r[o.cat]))]; const list = DB[o.prod].filter(r => (cur.f === 'All' || r[o.cat] === cur.f) && (!cur.q || String(r[pe.t]).toLowerCase().includes(cur.q.toLowerCase()))); const tot = posCart.reduce((a, c) => a + c.p * c.q, 0), tax = tot * (o.tax ?? .08);
-  return `<div class="pos"><div><div class="tb"><input class="in" placeholder="Search or scan barcode…" data-q value="${esc(cur.q)}"><div class="ch">${cats.map(c => `<button class="${cur.f === c ? 'on' : ''}" data-f="${esc(c)}">${esc(c)}</button>`).join('')}</div></div><div class="pg2">${list.map(r => `<button class="pi" data-add="${r._id}" ${o.stock && r[o.stock] <= 0 ? 'disabled style="opacity:.45"' : ''}><div class="ph">${initials(r[pe.t])}</div><b>${esc(r[pe.t])}</b><span style="display:flex;justify-content:space-between"><b>${money(r[o.price])}</b>${o.stock ? `<small>${r[o.stock]} left</small>` : ''}</span></button>`).join('')}</div></div>
+  return `<div class="pos"><div><div class="tb"><input class="in" placeholder="Search or scan barcode…" data-q value="${esc(cur.q)}"><div class="ch">${cats.map(c => `<button class="${cur.f === c ? 'on' : ''}" data-f="${esc(c)}">${esc(c)}</button>`).join('')}</div></div><div class="pg2">${list.map(r => `<button class="pi" data-add="${r._id}" ${o.stock && r[o.stock] <= 0 ? 'disabled style="opacity:.45"' : ''}><div class="ph">${r.img ? `<img src="https://images.unsplash.com/photo-${r.img}?auto=format&fit=crop&w=360&h=270&q=60" alt="" loading="lazy" decoding="async">` : initials(r[pe.t])}</div><b>${esc(r[pe.t])}</b><span style="display:flex;justify-content:space-between"><b>${money(r[o.price])}</b>${o.stock ? `<small>${r[o.stock]} left</small>` : ''}</span></button>`).join('')}</div></div>
   <div class="pn cart"><h3>Current ${esc(o.label || 'sale')} <button class="bt gh xs" data-clr>Clear</button></h3>${o.ctx ? `<div class="fm" style="grid-template-columns:1fr;margin-bottom:8px"><select id="ctx">${o.ctx.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>` : ''}${posCart.map(c => `<div class="ln"><div style="flex:1;min-width:0"><b style="font-size:13px">${esc(c.n)}</b><br><small style="color:var(--mu)">${money(c.p)}</small></div><div class="qt"><button data-qd="${c.id}">−</button><span style="min-width:22px;text-align:center">${c.q}</span><button data-qi="${c.id}">+</button></div><b style="min-width:64px;text-align:right">${money(c.p * c.q)}</b></div>`).join('') || '<p class="emp">Tap items to add</p>'}
   <div style="display:grid;gap:6px;margin-top:14px;font-size:13.5px"><div style="display:flex;justify-content:space-between"><span>Subtotal</span><span>${money(tot)}</span></div><div style="display:flex;justify-content:space-between;color:var(--mu)"><span>Tax</span><span>${money(tax)}</span></div><div style="display:flex;justify-content:space-between;font-size:20px;font-weight:700;margin-top:6px"><span>Total</span><span>${money(tot + tax)}</span></div></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:14px">${['Card', 'Cash', 'UPI'].map(p => `<button class="bt ${p === 'Card' ? 'ac' : 'gh'}" style="justify-content:center" data-pay="${p}" ${posCart.length ? '' : 'disabled'}>${p}</button>`).join('')}</div></div></div>`; };
@@ -230,7 +252,7 @@ const MV = {
   table: o => { const e = E[o.e]; const rows = filtered(e, o); return `<div style="display:flex;justify-content:space-between;align-items:center"><h2>${esc(mod()[1])}</h2><button class="bt ac xs" data-new="${e.key}">${ic('plus')}</button></div><input class="in" style="width:100%" placeholder="Search…" data-q value="${esc(cur.q)}">${e.st ? `<div class="ch" style="flex-wrap:nowrap;overflow-x:auto">${['All', ...e.st.x].map(s => `<button class="${cur.f === s ? 'on' : ''}" data-f="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}${mlist(e, rows.slice(0, 40))}`; },
   settings: () => `<h2>Profile</h2><div class="mcard"><img class="av" style="width:54px;height:54px" src="https://images.unsplash.com/photo-${C.avatar || '1500648767791-00dcc994a43e'}?w=120&h=120&fit=crop&q=70"><div><b>${esc(C.user[0])}</b><br><small style="color:var(--mu)">${esc(C.user[1])}</small></div></div>${['Notifications', 'Payment methods', 'Privacy & security', 'Help centre'].map(x => `<div class="mcard" style="justify-content:space-between"><b style="font-size:14px">${x}</b><span>›</span></div>`).join('')}<button class="bt gh" style="width:100%;justify-content:center" data-dk>Toggle dark mode</button><button class="bt rd" style="width:100%;justify-content:center" data-reset>Reset demo data</button>`
 };
-const mlist = (e, rows) => `<div style="display:grid;gap:10px">${rows.map(r => `<div class="mcard" data-r="${e.key}:${r._id}" style="cursor:pointer"><div class="ph">${initials(r[e.t])}</div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r[e.t])}</b><small style="color:var(--mu)">${esc(e.fields.filter(f => !['st', 'money'].includes(f.t) && f.k !== e.t && f.t !== 'id').slice(0, 1).map(f => f.t === 'date' ? fmtD(r[f.k]) : r[f.k]).join(''))}</small></div><div style="text-align:right">${e.mn ? `<b style="display:block">${money(r[e.mn.k])}</b>` : ''}${e.st ? cell(e.st, r[e.st.k], e) : ''}</div></div>`).join('') || '<p class="emp">Nothing here yet</p>'}</div>`;
+const mlist = (e, rows) => `<div style="display:grid;gap:10px">${rows.map(r => `<div class="mcard" data-r="${e.key}:${r._id}" style="cursor:pointer"><div class="ph">${r.img ? `<img src="https://images.unsplash.com/photo-${r.img}?auto=format&fit=crop&w=120&h=120&q=55" alt="" loading="lazy">` : initials(r[e.t])}</div><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r[e.t])}</b><small style="color:var(--mu)">${esc(e.fields.filter(f => !['st', 'money'].includes(f.t) && f.k !== e.t && f.t !== 'id').slice(0, 1).map(f => f.t === 'date' ? fmtD(r[f.k]) : r[f.k]).join(''))}</small></div><div style="text-align:right">${e.mn ? `<b style="display:block">${money(r[e.mn.k])}</b>` : ''}${e.st ? cell(e.st, r[e.st.k], e) : ''}</div></div>`).join('') || '<p class="emp">Nothing here yet</p>'}</div>`;
 
 /* ---------- forms, drawer, cmdk ---------- */
 function input(f, v) {
