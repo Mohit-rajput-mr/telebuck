@@ -92,7 +92,7 @@ for (const A of APPS) {
   const start = APP.dark ? dark : light;
   const fq = `family=${fam.replace(/ /g, '+')}:wght@400;500;600;700;800${fam === 'Inter' ? '' : '&family=Inter:wght@400;500;600'}`;
   const dir = A.kind === 'ERP' ? 'erp' : A.kind === 'CRM' ? 'crm' : A.kind === 'Mobile app' ? 'mobile' : 'tools';
-  const html = head({ title: `${A.name} — ${A.kind} sample · Telebuck`, desc: A.tagline, extra: fontLink(fq), css: `<link rel="stylesheet" href="/assets/app/app.css?v=${V.app}"><style>:root{${toVars(start)};--ac:${A.ac};--acf:${acf};--f:'${fam}';--r:${A.layout === 'mobile' ? '16px' : '10px'}}</style>` })
+  const html = head({ title: `${A.name} — ${A.kind} sample · Telebuck`, desc: A.tagline, extra: fontLink(fq), css: `<link rel="stylesheet" href="/assets/app/app.css?v=${V.app}"><style>:root{${toVars(start)};--ac:${A.ac};--acf:${acf};--f:'${fam}';--r:${A.layout === 'mobile' ? '8px' : '4px'}}</style>` })
     + `</head><body><script>window.APP=${json(APP)}</script><script src="/assets/app/app.js?v=${V.app}" defer></script></body></html>`;
   write(`${dir}/${A.slug}/index.html`, html);
   INDEX.push({ t: A.kind, s: `/${dir}/${A.slug}/`, n: A.name, ind: A.industry, k: slugify(A.industry), g: A.kind, a: A.layout, c: [start.bg, start.fg, A.ac, start.sb, start.pn], d: A.tagline, co: A.company, f: A.features.slice(0, 4) });

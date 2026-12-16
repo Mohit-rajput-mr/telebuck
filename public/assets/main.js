@@ -81,7 +81,7 @@ function Orb(cv) {
   const kind = cv.dataset.orb, ink = kind === 'ink', ctx = cv.getContext('2d');
   const N = kind === 'hero' ? 1100 : 700, P = [], GA = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = GA * i; P.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
-  const SAT = [[1.42, 0, .9, '#805BFF', 7], [1.62, 2.1, .55, '#FF8A32', 5.5], [1.3, 4.2, 1.25, '#805BFF', 4.5]];
+  const SAT = [[1.42, 0, .9, '#FFA45C', 6], [1.62, 2.1, .55, ink ? '#0b0b0b' : '#f2f2ef', 4.5], [1.3, 4.2, 1.25, '#FFC79A', 4]];
   let W = 0, H = 0, dpr = 1, on = false, ry = 0, tx = 0, ty = 0, mx = 0, my = 0, t0 = performance.now();
   const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
   const rot = (p, a, b) => { let [x, y, z] = p; const ca = Math.cos(a), sa = Math.sin(a); [x, z] = [x * ca - z * sa, x * sa + z * ca]; const cb = Math.cos(b), sb = Math.sin(b); [y, z] = [y * cb - z * sb, y * sb + z * cb]; return [x, y, z]; };
@@ -99,7 +99,7 @@ function Orb(cv) {
       const ang = now * .00035 * sp + ph, p = rot([Math.cos(ang) * rr, Math.sin(ang * .7 + k) * .45, Math.sin(ang) * rr], 0, b), s = 1 / (1.9 - p[2] * .45);
       const px = cx + p[0] * R * s, py = cy + p[1] * R * s, n = Math.hypot(p[0], p[1], p[2]), u = [p[0] / n, p[1] / n, p[2] / n], us = 1 / (1.9 - u[2] * .55);
       ctx.strokeStyle = 'rgba(' + base + ',.28)'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(cx + u[0] * R * us, cy + u[1] * R * us); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = col; ctx.globalAlpha = .25; ctx.beginPath(); ctx.arc(px, py, sz * 2.6 * s, 0, 7); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(px, py, sz * s, 0, 7); ctx.fill();
+      const h = sz * 2.4 * s, c = sz * s; ctx.strokeStyle = col; ctx.globalAlpha = .6; ctx.strokeRect(px - h, py - h, h * 2, h * 2); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillRect(px - c, py - c, c * 2, c * 2);
     });
     if (on && !reduce) requestAnimationFrame(draw);
   }

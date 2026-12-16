@@ -55,13 +55,13 @@ export const FONT = {
 // per-archetype radii [card, input, button] and text-transform for headings
 export const ARCH = {
   editorial: ['0px', '0px', '0px', 'none'],
-  split: ['4px', '6px', '999px', 'none'],
-  glass: ['20px', '12px', '999px', 'none'],
-  grid: ['0px', '0px', '999px', 'none'],
-  luxe: ['0px', '0px', '999px', 'none'],
-  brutal: ['14px', '10px', '12px', 'uppercase'],
-  soft: ['28px', '16px', '999px', 'none'],
-  cinema: ['6px', '6px', '4px', 'none']
+  split: ['2px', '2px', '2px', 'none'],
+  glass: ['6px', '4px', '4px', 'none'],
+  grid: ['0px', '0px', '2px', 'none'],
+  luxe: ['0px', '0px', '0px', 'none'],
+  brutal: ['4px', '4px', '4px', 'uppercase'],
+  soft: ['6px', '4px', '4px', 'none'],
+  cinema: ['2px', '2px', '2px', 'none']
 };
 const hex = h => h.replace('#', '').match(/../g).map(x => parseInt(x, 16));
 export const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
