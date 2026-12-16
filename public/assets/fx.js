@@ -20,7 +20,7 @@
 
   /* headings: word-by-word mask rise */
   const splitH = h => {
-    if (h.dataset.fx || h.closest('[data-fx="h"]') || h.querySelector('.ln,.sp,.fx-w,input,a,button,svg,img') || h.hasAttribute('data-r') || h.closest('.hero') || !below(h)) return;
+    if (h.dataset.fx || h.closest('[data-fx="h"]') || h.querySelector('.ln,.sp,.fx-w,input,a,button,svg,img') || h.hasAttribute('data-r') || h.closest('.hero,.hx') || !below(h)) return;
     if (!h.textContent.trim() || h.textContent.length > 140) return;
     let i = 0; const frag = D.createDocumentFragment();
     const wrap = node => { const o = D.createElement('span'); o.className = 'fx-w'; const n = D.createElement('span'); n.style.setProperty('--i', i++); n.append(node); o.append(n); return o; };
@@ -34,7 +34,7 @@
 
   /* images: clip wipe + settle */
   const prepIm = im => {
-    const box = im.parentElement; if (!box || box.dataset.fx || im.closest('.hero,.tbbar,header,nav,.phone .sbar,[data-fx]') || !below(im)) return;
+    const box = im.parentElement; if (!box || box.dataset.fx || im.closest('.hero,.hx,.tbbar,header,nav,.phone .sbar,[data-fx]') || !below(im)) return;
     const r = im.getBoundingClientRect(); if (r.width < 120 || r.height < 90) return;
     box.dataset.fx = 'im'; box.classList.add('fx-im'); io.observe(box);
   };

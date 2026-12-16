@@ -8,7 +8,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 
 /* preloader (once per session) */
 const pl = $('.pl');
-const start = () => { document.documentElement.classList.add('ready'); $$('.hero .ln, .ph .ln, .hero [data-r], .ph [data-r]').forEach(l => l.classList.add('vis')); };
+const start = () => { document.documentElement.classList.add('ready'); $$('.hero .ln, .ph .ln, .hero [data-r], .ph [data-r], .hx .ln, .hx [data-r]').forEach(l => l.classList.add('vis')); };
 if (pl) {
   if (reduce || sessionStorage.getItem('tb-pre')) { pl.remove(); start(); }
   else {
@@ -21,7 +21,7 @@ if (pl) {
 
 /* reveal */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-const watch = (root = document) => $$('[data-r]:not(.vis), .ln:not(.vis), .gc:not(.vis)', root).forEach(el => { if (!el.closest('.hero') && !el.closest('.ph')) io.observe(el); });
+const watch = (root = document) => $$('[data-r]:not(.vis), .ln:not(.vis), .gc:not(.vis)', root).forEach(el => { if (!el.closest('.hero') && !el.closest('.hx') && !el.closest('.ph')) io.observe(el); });
 watch();
 
 /* counters */
@@ -234,5 +234,56 @@ if (cf) {
   const fs = fb.querySelector('.fscroll');
   fb.addEventListener('click', e => { const c = e.target.closest('.chip'); if (c && fs) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 30); });
   if (fs) { const on = fs.querySelector('.chip.on'); if (on) fs.scrollLeft = on.offsetLeft - 20; }
+})();
+
+/* ===== Telebuck OS home interactions ===== */
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* module bay: auto-cycle, pause on hover/visibility */
+  const bay = document.querySelector('.bay');
+  if (bay) {
+    const bs = [...bay.querySelectorAll('.mb')], ss = [...bay.querySelectorAll('.sch')], nm = bay.querySelector('[data-mname]');
+    let cur = 0, tm = 0, vis = false, hold = false;
+    const set = i => { cur = (i + bs.length) % bs.length; bs.forEach((b, k) => { b.classList.toggle('on', k === cur); b.setAttribute('aria-selected', k === cur); }); ss.forEach((x, k) => x.classList.toggle('on', k === cur)); if (nm) nm.textContent = bs[cur].querySelector('b').textContent.toUpperCase();
+      const pr = bs[cur].querySelector('.pr'); pr.style.animation = 'none'; pr.offsetWidth; pr.style.animation = ''; arm(); };
+    const arm = () => { clearTimeout(tm); if (vis && !hold && !RM) tm = setTimeout(() => set(cur + 1), 5000); };
+    bs.forEach((b, i) => b.addEventListener('click', () => { set(i); if (innerWidth < 900) b.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' }); }));
+    bay.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hold = true; bay.classList.add('paused'); clearTimeout(tm); } });
+    bay.addEventListener('pointerleave', () => { hold = false; bay.classList.remove('paused'); set(cur); });
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; bay.classList.toggle('paused', !vis); vis ? set(cur) : clearTimeout(tm); }, { threshold: .3 }).observe(bay);
+  }
+  /* terminal: type lines when visible */
+  const tw = document.querySelector('[data-term]');
+  if (tw) {
+    const L = JSON.parse(tw.dataset.term), pre = tw.querySelector('pre'), cls = { '$': 'c1', '›': '', '✓': 'c2', '⏻': 'c3' };
+    const esc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    const full = () => L.map(([a, b]) => `<b class="${cls[a] || ''}">${a}</b>${esc(b)}`).join('\n');
+    if (RM) pre.innerHTML = full();
+    else new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); let li = 0, ci = 0, done = '';
+      const step = () => { if (li >= L.length) { pre.innerHTML = done + '<span class="cur"></span>'; return; }
+        const [a, b] = L[li]; ci += li === 0 ? 1 : 3; const part = b.slice(0, ci);
+        pre.innerHTML = done + `<b class="${cls[a] || ''}">${a}</b>${esc(part)}<span class="cur"></span>`;
+        if (ci >= b.length) { done += `<b class="${cls[a] || ''}">${a}</b>${esc(b)}\n`; li++; ci = 0; setTimeout(step, li === 1 ? 380 : 170); } else setTimeout(step, li === 0 ? 38 : 14); };
+      step(); }, { threshold: .35 }).observe(tw);
+  }
+  /* stacking cards + circuit progress: one rAF on scroll */
+  const cards = [...document.querySelectorAll('.sc')], circ = document.querySelector('[data-circ]'), nodes = circ ? [...circ.querySelectorAll('.cn')] : [];
+  if ((cards.length || circ) && !RM) {
+    let raf = 0;
+    const tick = () => { raf = 0; const vh = innerHeight;
+      cards.forEach((c, i) => { const nx = cards[i + 1]; const inn = c.firstElementChild; if (!nx) { inn.style.transform = ''; return; }
+        const r = c.getBoundingClientRect(), rn = nx.getBoundingClientRect(); const k = Math.max(0, Math.min(1, 1 - (rn.top - r.top) / Math.max(1, r.height)));
+        inn.style.transform = k ? `scale(${1 - k * .05})` : ''; inn.style.filter = k ? `brightness(${1 - k * .35})` : ''; });
+      if (circ) { const r = circ.getBoundingClientRect(), p = Math.max(0, Math.min(1, (vh * .6 - r.top) / r.height)); circ.style.setProperty('--p', p.toFixed(3));
+        nodes.forEach(n => n.classList.toggle('lit', n.getBoundingClientRect().top + 30 < vh * .6)); } };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true }); addEventListener('resize', tick); tick();
+  } else if (circ) { circ.style.setProperty('--p', 1); nodes.forEach(n => n.classList.add('lit')); }
+  /* HUD coordinates follow pointer over map */
+  const co = document.querySelector('[data-coord]'), map = co && co.closest('.hmap');
+  if (co && map) map.addEventListener('pointermove', e => { const r = map.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    co.textContent = `${(90 - y * 180).toFixed(2).padStart(6, '0')}${y < .5 ? 'N' : 'S'} · ${(x * 360 - 180).toFixed(2)}${x > .5 ? 'E' : 'W'}`; }, { passive: true });
+  /* CTA idea → contact message */
+  const ta = document.querySelector('.form textarea, form textarea'), idea = new URLSearchParams(location.search).get('idea');
+  if (ta && idea && !ta.value) ta.value = 'Project idea: ' + idea;
 })();
 })();
