@@ -350,3 +350,13 @@ export const SKINS = {
 };
 export const DARK_ALT = { bg: '#0b0d12', pn: '#12151c', fg: '#e8eaf0', mu: '#8a91a3', line: '#1f2430', sb: '#0e1117', sbf: '#e8eaf0', sba: 'var(--ac)', sbaf: 'var(--acf)', kh: 'var(--ac)', khf: 'var(--acf)' };
 export const APP_FONTS = { grotesk: 'Space Grotesk', outfit: 'Outfit', manrope: 'Manrope', bricolage: 'Bricolage Grotesque', sora: 'Sora', syne: 'Syne', unbounded: 'Unbounded', dmsans: 'DM Sans' };
+
+/* keep categories consistent with item names */
+const MAPS = {
+  'forgeos-steel-erp': { products: { cat: { 'TMT Rebar 12mm': 'Long', 'TMT Rebar 16mm': 'Long', 'Wire Rod 5.5': 'Long', 'Billet 130': 'Long', 'HR Coil 2mm': 'Flat', 'HR Coil 6mm': 'Flat', 'GI Sheet 0.8': 'Flat', 'SS304 Plate': 'Flat', 'I-Beam 200': 'Structural', 'Channel 100': 'Structural', 'Angle 50x50': 'Structural', 'Seamless Pipe 4"': 'Tubular' } },
+    machines: { area: { 'EAF-1': 'Melt shop', 'EAF-2': 'Melt shop', 'Ladle furnace': 'Melt shop', 'CCM-1': 'Melt shop', 'Reheat furnace': 'Rolling', 'Roughing stand': 'Rolling', 'Finishing stand': 'Rolling', 'Cooling bed': 'Finishing', 'Shear 1': 'Finishing', 'Galv. line': 'Finishing', 'Crane 40t': 'Utilities', 'Compressor A': 'Utilities' } } },
+  'estatedesk-realestate-crm': { listings: { type: { 'Hillside Villa': 'Villa', 'Downtown Penthouse': 'Apartment', 'Garden Townhouse': 'House', 'Loft 4B': 'Apartment', 'Beach House': 'House', 'Studio 12': 'Apartment', 'Country Estate': 'Villa', 'Office Floor 8': 'Commercial' } } },
+  'helpdeck-support-crm': { kb: { cat: { 'How to track your order': 'Orders', 'Returns policy': 'Returns', 'Warranty coverage': 'Returns', 'Reset your password': 'Account', 'Pairing headphones': 'Devices', 'Battery care tips': 'Devices', 'Payment methods': 'Orders' } } },
+  'nova-banking-wallet-app': { tx: { cat: { Spotify: 'Bills', Uber: 'Transport', Starbucks: 'Food', Amazon: 'Shopping', Netflix: 'Bills', 'Whole Foods': 'Food', Apple: 'Shopping', Airbnb: 'Transport', Salary: 'Income', Transfer: 'Income' } } },
+};
+for (const A of APPS) for (const [k, m] of Object.entries(MAPS[A.slug] || {})) A.ent[k].map = m;

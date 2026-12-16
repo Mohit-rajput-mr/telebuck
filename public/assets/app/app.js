@@ -11,7 +11,7 @@ const LC = (() => { const T = { USD: ['$', 1, 'en-US'], INR: ['₹', 30, 'en-IN'
   const cv = v => { if (k === 'USD' || !v) return v; const x = v * rate, st = x >= 100000 ? 1000 : x >= 10000 ? 100 : x >= 1000 ? 50 : x >= 100 ? (k === 'INR' ? 10 : 5) : 1; return Math.round(x / st) * st; };
   return { k, sym, loc, cv };
 })();
-const KEY = 'tba:' + C.slug + ':v3' + (LC.k === 'USD' ? '' : ':' + LC.k);
+const KEY = 'tba:' + C.slug + ':v4' + (LC.k === 'USD' ? '' : ':' + LC.k);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CUR = LC.sym;
@@ -64,7 +64,9 @@ function seedAll() {
   DB = {};
   Object.values(E).forEach(e => {
     DB[e.key] = [];
-    for (let i = 0; i < (e.n || 30); i++) { const r = { _id: e.key + i }; e.fields.forEach(f => r[f.k] = gen(f, r, i, e)); if (e.im && e.im[r[e.t]]) r.img = e.im[r[e.t]]; if (e.rows && e.rows[i]) { Object.assign(r, e.rows[i]); e.fields.forEach(f => { if (f.t === 'money' && e.rows[i][f.k] != null) r[f.k] = LC.cv(e.rows[i][f.k]); }); } if (e.im && e.im[r[e.t]]) r.img = e.im[r[e.t]]; DB[e.key].push(r); }
+    const tf = e.fields.find(f => f.k === e.t), catalog = tf && tf.t === 'pick' && Array.isArray(tf.x) && !e.rows && !e.fields.some(f => f.t === 'id' || f.t === 'date');
+    const N = catalog ? Math.min(e.n || 30, tf.x.length) : (e.n || 30);
+    for (let i = 0; i < N; i++) { const r = { _id: e.key + i }; e.fields.forEach(f => r[f.k] = gen(f, r, i, e)); if (catalog) r[e.t] = tf.x[i]; if (e.map) for (const fk in e.map) { const v = e.map[fk][r[e.t]]; if (v != null) r[fk] = v; } if (e.im && e.im[r[e.t]]) r.img = e.im[r[e.t]]; if (e.rows && e.rows[i]) { Object.assign(r, e.rows[i]); e.fields.forEach(f => { if (f.t === 'money' && e.rows[i][f.k] != null) r[f.k] = LC.cv(e.rows[i][f.k]); }); } if (e.im && e.im[r[e.t]]) r.img = e.im[r[e.t]]; DB[e.key].push(r); }
     if (e.dt) DB[e.key].sort((a, b) => (b[e.dt.k] > a[e.dt.k] ? 1 : -1));
   });
   Object.values(E).forEach(e => e.fields.filter(f => f.t === 'ref').forEach(f => DB[e.key].forEach((r, i) => { if (r[f.k] === '—') r[f.k] = gen(f, r, i, e); })));
