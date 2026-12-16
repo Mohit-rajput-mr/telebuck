@@ -15,7 +15,7 @@ rmSync(OUT, { recursive: true, force: true });
 cpSync(PUB, OUT, { recursive: true });
 
 const hash = p => createHash('md5').update(readFileSync(join(PUB, p))).digest('hex').slice(0, 8);
-const V = { site: hash('assets/site/engine.js') + hash('assets/site/engine.css'), app: hash('assets/app/app.js') + hash('assets/app/app.css'), main: hash('assets/main.js') + hash('assets/main.css') };
+const V = { site: hash('assets/site/engine.js') + hash('assets/site/engine.css'), app: hash('assets/app/app.js') + hash('assets/app/app.css'), main: hash('assets/main.js') + hash('assets/main.css'), fx: hash('assets/fx.js') + hash('assets/fx.css') };
 const write = (p, s) => { const f = join(OUT, p); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, s); };
 const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
 const escA = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -37,7 +37,7 @@ const ORDER = {
 const RATIO = { luxe: '3/4', soft: '1', brutal: '1', cinema: '16/11', glass: '4/5', editorial: '4/5', split: '4/5', grid: '3/4' };
 
 const fontLink = q => `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?${q}&display=swap">`;
-const head = ({ title, desc, extra = '', css }) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${escA(title)}</title><meta name="description" content="${escA(desc)}"><meta name="theme-color" content="#0b0b0b"><link rel="icon" href="/assets/brand/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png"><link rel="preconnect" href="https://images.unsplash.com" crossorigin>${extra}${css}`;
+const head = ({ title, desc, extra = '', css }) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>${escA(title)}</title><meta name="description" content="${escA(desc)}"><meta name="theme-color" content="#0b0b0b"><link rel="icon" href="/assets/brand/favicon.png" type="image/png"><link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png"><link rel="preconnect" href="https://images.unsplash.com" crossorigin>${extra}${css}<link rel="stylesheet" href="/assets/fx.css?v=${V.fx}"><script src="/assets/fx.js?v=${V.fx}" defer></script>`;
 
 /* ============ WEBSITE SAMPLES ============ */
 const INDEX = [];
