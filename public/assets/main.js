@@ -38,7 +38,7 @@ let lastY = scrollY, ticking = false, hzW = 0;
 const sizeHz = () => { if (!hz || innerWidth <= 800) { if (hz) hz.style.height = ''; return; } const tr = $('.tr', hz); hzW = tr.scrollWidth - innerWidth + 48; hz.style.height = (innerHeight + Math.max(0, hzW)) + 'px'; };
 function frame() {
   ticking = false; const y = scrollY, H = document.documentElement.scrollHeight - innerHeight;
-  if (hd) hd.classList.toggle('hide', y > 300 && y > lastY && !document.body.classList.contains('menu'));
+  if (hd) { hd.classList.toggle('hide', y > 300 && y > lastY && !document.body.classList.contains('menu')); hd.classList.toggle('sc', y > 40); }
   lastY = y;
   if (prog) prog.style.transform = `scaleX(${H > 0 ? y / H : 0})`;
   if (par && !reduce && y < innerHeight * 1.2) par.style.transform = `translate3d(0,${y * .18}px,0) scale(${1 + y * .00012})`;

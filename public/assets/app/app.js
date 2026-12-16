@@ -112,7 +112,7 @@ let cur = { m: M[0][0], q: '', f: 'All', sort: null, page: 0, view: null, sel: n
 let posCart = [];
 const mod = () => M.find(m => m[0] === cur.m) || M[0];
 const isMobile = C.layout === 'mobile';
-document.body.insertAdjacentHTML('beforeend', `<div id="root"></div><div class="toast"></div><div class="tbbar"><a class="lg" href="/work/"><i>T</i><span class="hm">Telebuck</span></a><span class="t on">${esc(C.kind)} demo</span><a href="/work/?f=${encodeURIComponent(C.kind)}" class="hm">More samples</a></div>`);
+document.body.insertAdjacentHTML('beforeend', `<div id="root"></div><div class="toast"></div><div class="tbbar"><a class="lg" href="/work/"><img src="/assets/brand/mark.png" alt="" width="16" height="16"><span class="hm">Telebuck</span></a><span class="t on">${esc(C.kind)} demo</span><a href="/work/?f=${encodeURIComponent(C.kind)}" class="hm">More samples</a></div>`);
 let tt;
 const toast = m => { const t = $('.toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); };
 

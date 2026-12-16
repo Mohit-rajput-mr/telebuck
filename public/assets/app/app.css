@@ -226,3 +226,5 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .mhost-row{display:flex;align-items:center;justify-content:center}
 @media(max-width:900px){.side-info{display:none}.phone{width:100%;max-width:390px}}
 @media(max-width:480px){.l-mobile-host{padding:0}.phone{border-radius:0;padding:0;height:100vh;box-shadow:none}.phone .scr{border-radius:0}.phone .ntch{display:none}}
+
+.tbbar .lg img{width:16px;height:16px;display:block}

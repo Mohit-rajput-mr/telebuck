@@ -2,7 +2,7 @@
 const U = (id, w = 1200, q = 70) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=${q}`;
 const AR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const AR45 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg>';
-export const LOGO = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/><path d="M9 10h14v4h-5v10h-4V14H9z" fill="#000" style="mix-blend-mode:normal"/><circle cx="23.5" cy="22.5" r="2.5" fill="#d4ff3a"/></svg>';
+export const LOGO = '<img src="/assets/brand/logo-light.png" alt="Telebuck" width="162" height="26">';
 
 const NAV = [['/work/', 'Work'], ['/services/', 'Services'], ['/process/', 'Process'], ['/about/', 'About'], ['/pricing/', 'Pricing'], ['/contact/', 'Contact']];
 const SERVICES = [
@@ -36,9 +36,9 @@ export function mainPages({ INDEX, INDUSTRIES, IMG, V, head, fontLink, escA, jso
   const fonts = fontLink('family=Archivo:wdth,wght@100..125,400..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Poppins:wght@700;800');
   const shell = (path, title, desc, body, opt = {}) => head({ title, desc, extra: fonts + `<meta property="og:title" content="${escA(title)}"><meta property="og:description" content="${escA(desc)}"><meta property="og:type" content="website">`, css: `<link rel="stylesheet" href="/assets/main.css?v=${V.main}">` })
     + `</head><body class="grain ${opt.cls || ''}" data-page="${path}">
-${opt.pre ? `<div class="pl" aria-hidden="true"><div class="mono" style="display:flex;justify-content:space-between"><span>Telebuck®</span><span>Software studio</span></div><b data-pc>00</b><div><div class="bar"><i></i></div><div class="mono" style="display:flex;justify-content:space-between;margin-top:10px"><span>Websites · ERP · CRM · Apps</span><span>Loading</span></div></div></div>` : ''}
+${opt.pre ? `<div class="pl" aria-hidden="true"><div class="mono" style="display:flex;justify-content:space-between"><img class="plg" src="/assets/brand/logo-dark.png" alt=""><span>Software studio</span></div><b data-pc>00</b><div><div class="bar"><i></i></div><div class="mono" style="display:flex;justify-content:space-between;margin-top:10px"><span>Websites · ERP · CRM · Apps</span><span>Loading</span></div></div></div>` : ''}
 <div class="prog"></div><div class="cur"><span>View</span></div>
-<header class="hd"><div class="wrap"><a class="logo" href="/" aria-label="Telebuck home">${LOGO}<span>TELEBUCK</span></a>
+<header class="hd"><div class="wrap"><a class="logo" href="/" aria-label="Telebuck home">${LOGO}</a>
 <nav class="nav">${NAV.map(([h, t]) => `<a href="${h}" class="${path === h ? 'on' : ''}"><span data-t="${t}">${t}</span></a>`).join('')}</nav>
 <div class="hr"><span class="mono hide-sm" data-clock></span><a class="btn sm" href="/contact/">Start a project ${AR}</a><button class="burger" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16M4 15h16"/></svg></button></div></div></header>
 <nav class="mnav">${[['/', 'Home'], ...NAV].map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
@@ -49,7 +49,7 @@ ${footer()}
   const footer = () => `<section class="cta"><div class="orb"></div><div class="wrap" style="position:relative"><div class="mono mu" data-r>Have an idea? Let’s talk</div>
 <h2 style="margin:26px 0 44px"><span class="ln"><span>Let’s build</span></span><span class="ln"><span style="--d:.1s">something</span></span><span class="ln"><span style="--d:.2s;color:var(--ac)">great.</span></span></h2>
 <a class="btn ac" href="/contact/" data-mag data-r>Start your project ${AR}</a></div></section>
-<footer class="ft"><div class="wrap"><div class="ftg"><div><a class="logo" href="/">${LOGO}<span>TELEBUCK</span></a><p class="mu" style="margin-top:18px;max-width:36ch">Software studio building websites, ERP, CRM, mobile apps and internal tools for growing businesses.</p><p style="margin-top:18px"><a href="mailto:hello@telebuck.com" style="color:var(--fg);font-size:18px">hello@telebuck.com</a></p></div>
+<footer class="ft"><div class="wrap"><div class="ftg"><div><a class="logo" href="/">${LOGO}</a><p class="mu" style="margin-top:18px;max-width:36ch">Software studio building websites, ERP, CRM, mobile apps and internal tools for growing businesses.</p><p style="margin-top:18px"><a href="mailto:hello@telebuck.com" style="color:var(--fg);font-size:18px">hello@telebuck.com</a></p></div>
 <div><h5>Studio</h5>${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
 <div><h5>Samples</h5><a href="/work/?f=Website">Websites (${C.site})</a><a href="/work/?f=ERP">ERP (${C.erp})</a><a href="/work/?f=CRM">CRM (${C.crm})</a><a href="/work/?f=Internal%20tool">Internal tools (${C.tool})</a><a href="/work/?f=Mobile%20app">Mobile apps (${C.mob})</a></div>
 <div><h5>Legal</h5><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a><a href="/contact/">Get a quote</a></div></div>
@@ -161,7 +161,6 @@ ${footer()}
   const sm = ['/', '/work/', '/services/', '/process/', '/about/', '/pricing/', '/contact/', '/privacy/', '/terms/', ...INDEX.map(x => x.s)];
   return {
     'index.html': home, 'work/index.html': work, 'services/index.html': services, 'process/index.html': process, 'about/index.html': about, 'pricing/index.html': pricing, 'contact/index.html': contact, 'privacy/index.html': privacy, 'terms/index.html': terms, '404.html': nf,
-    'favicon.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="#0b0b0b"/><path d="M9 10h14v4h-5v10h-4V14H9z" fill="#fff"/><circle cx="23.5" cy="22.5" r="2.5" fill="#d4ff3a"/></svg>`,
     'robots.txt': 'User-agent: *\nAllow: /\nSitemap: https://telebuck.com/sitemap.xml\n',
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${sm.map(u => `<url><loc>https://telebuck.com${u}</loc></url>`).join('')}</urlset>`
   };
