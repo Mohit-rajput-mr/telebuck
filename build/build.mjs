@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INDUSTRIES, MODE_FIELDS, MODE_QTY, MODE_FAQ } from './data/industries.mjs';
 import { APPS, SKINS, DARK_ALT, APP_FONTS } from './data/apps.mjs';
-import { PAL, FONT, ARCH, mix, lum } from './data/themes.mjs';
+import { PAL, FONT, ARCH, mix, lum, balance } from './data/themes.mjs';
 import { IMG } from './data/images.mjs';
 import { mainPages } from './main.mjs';
 
@@ -15,7 +15,8 @@ rmSync(OUT, { recursive: true, force: true });
 cpSync(PUB, OUT, { recursive: true });
 
 const hash = p => createHash('md5').update(readFileSync(join(PUB, p))).digest('hex').slice(0, 8);
-const V = { site: hash('assets/site/engine.js') + hash('assets/site/engine.css'), app: hash('assets/app/app.js') + hash('assets/app/app.css'), main: hash('assets/main.js') + hash('assets/main.css'), fx: hash('assets/fx.js') + hash('assets/fx.css') };
+const V = { site: hash('assets/site/engine.js') + hash('assets/site/engine.css'), app: hash('assets/app/app.js') + hash('assets/app/app.css'), main: hash('assets/main.js') + hash('assets/main.css'), fx: hash('assets/fx.js') + hash('assets/fx.css'), pay: hash('assets/pay.js') + hash('assets/pay.css') };
+const PAYTAG = () => `<link rel="stylesheet" href="/assets/pay.css?v=${V.pay}"><script src="/assets/pay.js?v=${V.pay}" defer></script>`;
 const write = (p, s) => { const f = join(OUT, p); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, s); };
 const slugify = s => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
 const escA = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -41,6 +42,7 @@ const head = ({ title, desc, extra = '', css }) => `<!doctype html><html lang="e
 
 /* ============ WEBSITE SAMPLES ============ */
 const INDEX = [];
+balance(INDUSTRIES);
 let n = 0;
 for (const K of INDUSTRIES) {
   const pool = IMG[K.img] || IMG.future, people = IMG.people;
@@ -49,13 +51,13 @@ for (const K of INDUSTRIES) {
     const slug = slugify(name) + '-' + K.k, gi = n++;
     const [bg, fg, ac, acf, ac2] = PAL[palK] || PAL.noir, dark = lum(bg) < .5;
     const [fd, fb, fq] = FONT[fontK] || FONT.grotesk, R = ARCH[arch] || ARCH.split;
-    const off = vi * 5 + K.k.length;
+    const off = Math.floor(vi * pool.length / K.v.length) + K.k.length;
     const items = K.items.map((s, i) => { const [nm, p, c, d] = s.split('|'); return { n: nm, p: +p || 0, c, d, img: pool[(off + 3 + i) % pool.length], t: i === 0 ? 'Bestseller' : i === 2 ? 'New' : i === 5 ? 'Popular' : '' }; });
     const city = CITY[(gi * 7) % CITY.length], dom = slugify(name).replace(/-/g, '') + '.com';
     const L = { ...K.L, catSlug: slugify(K.L.cat), featTitle: 'Our signature ' + K.L.cat.toLowerCase() };
     const SITE = {
       slug, name, short: name.replace(/^the\s+/i, '')[0].toUpperCase(), mark: String(12 + (gi * 37) % 87), arch, motion,
-      flags: { cursor: fl.includes('c'), grain: fl.includes('g'), pre: fl.includes('p'), hs: fl.includes('h'), mag: fl.includes('m'), tilt: fl.includes('t'), mq: true, prog: true, wipe: true },
+      flags: { cursor: fl.includes('c'), grain: fl.includes('g'), pre: fl.includes('p'), hs: fl.includes('h'), mag: fl.includes('m'), tilt: fl.includes('t'), mq: arch === 'editorial', prog: true, wipe: true },
       mode: K.mode, labels: L, currency: '$', prefix: K.prefix || '#',
       img: { hero: rot(pool, off, 3), about: pool[(off + 3) % pool.length], gal: rot(pool, off + 1, 6) },
       hero: { kicker, title, sub, badge: `Since ${2004 + (gi % 17)} ★ ${city[0]} ★ ${K.label} ★` },
@@ -73,7 +75,7 @@ for (const K of INDUSTRIES) {
     };
     const vars = `--bg:${bg};--fg:${fg};--mu:${mix(fg, bg, .42)};--card:${mix(bg, fg, dark ? .06 : .035)};--line:${mix(bg, fg, dark ? .14 : .13)};--ac:${ac};--acf:${acf};--ac2:${ac2 || ac};--fd:'${fd}';--fb:'${fb}';--r:${R[0]};--rs:${R[1]};--rb:${R[2]};--tt:${R[3]}`;
     const html = head({ title: `${name} — ${K.label} website sample · Telebuck`, desc: `${name}: ${strip(sub)} A fully working ${K.label.toLowerCase()} website + admin panel sample by Telebuck.`, extra: fontLink(fq), css: `<link rel="stylesheet" href="/assets/site/engine.css?v=${V.site}"><style>:root{${vars};color-scheme:${dark ? 'dark' : 'light'}}html,body{background:${bg}}</style>` })
-      + `</head><body><noscript><p style="padding:40px;font-family:sans-serif">${escA(name)} needs JavaScript enabled.</p></noscript><script>window.SITE=${json(SITE)}</script><script src="/assets/site/engine.js?v=${V.site}" defer></script></body></html>`;
+      + `</head><body><noscript><p style="padding:40px;font-family:sans-serif">${escA(name)} needs JavaScript enabled.</p></noscript><script>window.SITE=${json(SITE)}</script>${PAYTAG()}<script src="/assets/site/engine.js?v=${V.site}" defer></script></body></html>`;
     write(`s/${slug}/index.html`, html);
     INDEX.push({ t: 'Website', s: '/s/' + slug + '/', n: name, ind: K.label, k: K.k, g: K.group, a: arch, m: K.mode, c: [bg, fg, ac], im: SITE.img.hero[0], d: strip(sub) });
   });
@@ -93,7 +95,7 @@ for (const A of APPS) {
   const fq = `family=${fam.replace(/ /g, '+')}:wght@400;500;600;700;800${fam === 'Inter' ? '' : '&family=Inter:wght@400;500;600'}`;
   const dir = A.kind === 'ERP' ? 'erp' : A.kind === 'CRM' ? 'crm' : A.kind === 'Mobile app' ? 'mobile' : 'tools';
   const html = head({ title: `${A.name} — ${A.kind} sample · Telebuck`, desc: A.tagline, extra: fontLink(fq), css: `<link rel="stylesheet" href="/assets/app/app.css?v=${V.app}"><style>:root{${toVars(start)};--ac:${A.ac};--acf:${acf};--f:'${fam}';--r:${A.layout === 'mobile' ? '8px' : '4px'}}</style>` })
-    + `</head><body><script>window.APP=${json(APP)}</script><script src="/assets/app/app.js?v=${V.app}" defer></script></body></html>`;
+    + `</head><body><script>window.APP=${json(APP)}</script>${PAYTAG()}<script src="/assets/app/app.js?v=${V.app}" defer></script></body></html>`;
   write(`${dir}/${A.slug}/index.html`, html);
   INDEX.push({ t: A.kind, s: `/${dir}/${A.slug}/`, n: A.name, ind: A.industry, k: slugify(A.industry), g: A.kind, a: A.layout, c: [start.bg, start.fg, A.ac, start.sb, start.pn], d: A.tagline, co: A.company, f: A.features.slice(0, 4) });
 }

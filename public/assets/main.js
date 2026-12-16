@@ -172,7 +172,7 @@ if (G && window.WORK) {
   const sel = $('[data-ind]'), inp = $('[data-q]'), more = $('[data-more]'), cnt = $('[data-cnt]'), empty = $('[data-empty]');
   sel.value = st.i; inp.value = st.q;
   const U = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=60`;
-  const thumb = x => x.t === 'Website' ? `<img src="${U(x.im, 640)}" srcset="${U(x.im, 480)} 480w, ${U(x.im, 640)} 640w, ${U(x.im, 900)} 900w" sizes="(max-width:700px) 92vw, 420px" alt="" loading="lazy" decoding="async" data-l>`
+  const thumb = x => x.t === 'Website' ? `<img src="/assets/thumbs/s/${x.s.split('/')[2]}.jpg" alt="" loading="lazy" decoding="async" data-l>`
     : `<img src="/assets/thumbs/${x.s.split('/')[2]}.jpg" alt="" loading="lazy" decoding="async" data-l${x.t === 'Mobile app' ? ' class="mobt"' : ''}>`;
   const card = (x, k) => `<a class="wc" href="${x.s}" style="animation-delay:${(k % PAGE % 6) * .05}s"><div class="im">${thumb(x)}<div class="ov"><div class="tg"><span>${esc(x.t)}</span>${x.t === 'Website' ? `<span>${esc(x.a)}</span>` : `<span>${esc(x.a)}</span>`}</div><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div class="nm">${esc(x.n)}</div>${x.t === 'Website' ? `<div class="sw">${x.c.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : ''}</div></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div><div class="bt"><b>${esc(x.i)}</b><span>${x.t === 'Website' ? 'Client + Admin' : esc(x.t) + ' demo'}</span></div></a>`;
   let list = [], shown = 0;

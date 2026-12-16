@@ -1,5 +1,16 @@
 // Palettes: [bg, fg, accent, accentFg, accent2?]
 export const PAL = {
+  mist: ['#eef2f3', '#14202a', '#3d6e8f', '#ffffff', '#9cc3d5'],
+  sage: ['#e9efe6', '#1f2a1f', '#4f7a4a', '#ffffff', '#c9a96e'],
+  stone: ['#efece7', '#26231f', '#8a6d4b', '#ffffff'],
+  blush: ['#fbefec', '#3b2226', '#c25b6a', '#ffffff', '#e8b4a0'],
+  butter: ['#fdf6dc', '#2b2410', '#d08a1c', '#ffffff', '#7a9a3c'],
+  terra: ['#f6e7dc', '#2a1a12', '#b4532a', '#ffffff', '#6b8f71'],
+  cobalt: ['#2337ff', '#ffffff', '#ffe14d', '#111111', '#ff8fb1'],
+  tangerine: ['#ff6a2b', '#1a0f08', '#1a0f08', '#ffffff', '#fff1a8'],
+  lilac: ['#ece6ff', '#1c1440', '#5b3df5', '#ffffff', '#ff7eb6'],
+  mintl: ['#dff7ec', '#0b2a1d', '#0f9d63', '#ffffff', '#ffb84d'],
+  peach: ['#fff1e6', '#3a2216', '#ff7a45', '#ffffff', '#2fbf8f'],
   noir: ['#0a0a0a', '#f2f2ef', '#ffffff', '#0a0a0a'],
   paper: ['#ebeae6', '#111111', '#111111', '#ffffff'],
   ash: ['#202022', '#ececea', '#e8ff47', '#111111'],
@@ -66,3 +77,28 @@ export const ARCH = {
 const hex = h => h.replace('#', '').match(/../g).map(x => parseInt(x, 16));
 export const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
 export const lum = h => { const [r, g, b] = hex(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+
+/* Personality balancing: every industry gets distinct tastes — max one dark, max one monochrome, no repeated palette. */
+const POOL = {
+  minimal: ['mist', 'sage', 'stone', 'ocean', 'clinic', 'paper'],
+  warm: ['cream', 'rose', 'sand', 'blush', 'terra', 'butter'],
+  bold: ['cobalt', 'yellow', 'candy', 'tangerine', 'red', 'lilac', 'pink'],
+  fresh: ['pastel', 'sky', 'mintl', 'peach', 'lilac', 'violet']
+};
+const ARCHPOOL = { luxe: 'warm', cinema: 'warm', brutal: 'bold', editorial: 'bold', soft: 'fresh', glass: 'fresh', grid: 'minimal', split: 'minimal' };
+const MONO = new Set(['noir', 'paper', 'ash', 'steel', 'slate']);
+export function balance(INDUSTRIES) {
+  INDUSTRIES.forEach((K, ki) => {
+    const used = new Set(); let dark = 0, mono = 0;
+    K.v.forEach((v, vi) => {
+      let p = v[2]; const isDark = k => lum(PAL[k][0]) < .5;
+      const bad = k => !PAL[k] || used.has(k) || (isDark(k) && dark) || (MONO.has(k) && mono);
+      if (bad(p)) {
+        const pref = ARCHPOOL[v[1]] || 'minimal', order = [pref, ...Object.keys(POOL).filter(x => x !== pref)];
+        for (const o of order) { const L = POOL[o]; const c = L.map((_, j) => L[(j + ki + vi) % L.length]).find(k => !bad(k)); if (c) { p = c; break; } }
+        v[2] = p;
+      }
+      used.add(p); if (isDark(p)) dark++; if (MONO.has(p)) mono++;
+    });
+  });
+}
