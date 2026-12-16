@@ -296,4 +296,15 @@ if (cf) {
     if (innerWidth < 1000) nav.scrollTo({ left: links[i].offsetLeft - 24, behavior: 'smooth' }); }), { rootMargin: '-40% 0px -55% 0px' });
   secs.forEach(s => s && spy.observe(s));
 })();
+})();/* hero: white/black partition follows the cursor (eased) */
+(() => {
+  const hx = document.querySelector('.hx'), sp = hx && hx.querySelector('.hxsp'); if (!sp || !matchMedia('(min-width:901px)').matches) return;
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, SK = 14;
+  let cur = 0, tgt = 50, run = false;
+  const set = v => { hx.style.setProperty('--sx', (v + SK).toFixed(2)); hx.style.setProperty('--bx', (v - SK).toFixed(2)); };
+  const tick = () => { cur += (tgt - cur) * .085; set(cur); if (Math.abs(tgt - cur) > .05) requestAnimationFrame(tick); else { set(tgt); run = false; } };
+  const go = () => { if (!run) { run = true; requestAnimationFrame(tick); } };
+  if (reduce) { cur = 50; set(50); } else go();
+  hx.addEventListener('pointermove', e => { const r = hx.getBoundingClientRect(); tgt = Math.min(92, Math.max(8, (e.clientX - r.left) / r.width * 100)); go(); });
+  hx.addEventListener('pointerleave', () => { tgt = 50; go(); });
 })();
