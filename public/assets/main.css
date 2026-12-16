@@ -500,3 +500,21 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .orbtag li:nth-child(2) i,.orbtag div:nth-child(2) i{background:#D9825F}
 .orbtag li:nth-child(3) i,.orbtag div:nth-child(3) i{background:#9887C2}
 .orbtag li:nth-child(4) i,.orbtag div:nth-child(4) i{background:#ededea}
+
+/* work filter bar: one swipeable row + compact controls, hides on scroll down */
+.fbar{padding:10px 0;transition:transform .5s cubic-bezier(.7,0,.3,1);will-change:transform}
+.fbar .wrap{flex-wrap:nowrap;gap:12px}
+.fscroll{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:1 1 auto;min-width:0;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);padding-right:30px}
+.fscroll::-webkit-scrollbar{display:none}
+.fscroll .chip{scroll-snap-align:start;flex:0 0 auto;padding:7px 13px}
+.frow{display:flex;gap:8px;flex:0 0 auto}
+.fbar .frow input,.fbar .frow select{height:36px;min-width:0;width:190px;padding:0 12px;font-size:14px}
+.fbar.up{transform:translateY(calc(-100% - 2px))}
+.fbar.dn{transform:translateY(var(--hdh,64px))}
+@media(max-width:900px){
+  .fbar .wrap{flex-direction:column;align-items:stretch;gap:8px}
+  .frow{width:100%}
+  .fbar .frow input,.fbar .frow select{flex:1 1 0;width:auto;font-size:16px;height:38px}
+  .fscroll{margin-right:-24px}
+}

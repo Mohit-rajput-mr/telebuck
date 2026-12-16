@@ -221,4 +221,18 @@ if (cf) {
   document.addEventListener('change', (e) => { const s = e.target.closest('section'); if (s) set(s); });
   document.addEventListener('click', (e) => { if (e.target.closest('a[href],input,label,select')) return; const s = e.target.closest('button') && e.target.closest('section'); if (s) set(s); });
 })();
+
+/* work filter bar: hide on scroll down, reappear under header on scroll up; keep active chip in view */
+(() => {
+  const fb = document.querySelector('.fbar'), hd = document.querySelector('.hd'); if (!fb) return;
+  const ph = document.createElement('div'); fb.before(ph);
+  let raf = 0; const upd = () => { raf = 0; const stuck = ph.getBoundingClientRect().top < 0;
+    const hidden = hd && hd.classList.contains('hide');
+    if (hd) document.documentElement.style.setProperty('--hdh', hd.offsetHeight + 'px');
+    fb.classList.toggle('up', stuck && hidden); fb.classList.toggle('dn', stuck && !hidden); };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => requestAnimationFrame(upd)); }, { passive: true });
+  const fs = fb.querySelector('.fscroll');
+  fb.addEventListener('click', e => { const c = e.target.closest('.chip'); if (c && fs) setTimeout(() => c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }), 30); });
+  if (fs) { const on = fs.querySelector('.chip.on'); if (on) fs.scrollLeft = on.offsetLeft - 20; }
+})();
 })();
