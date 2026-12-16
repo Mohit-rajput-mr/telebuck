@@ -110,6 +110,60 @@ function Orb(cv) {
 }
 $$('canvas[data-orb]').forEach(Orb);
 
+
+/* ---------- location-based currency ---------- */
+const CUR = { USD: ['$', 1, 'en-US', 'United States'], INR: ['₹', 30, 'en-IN', 'India'], GBP: ['£', .8, 'en-GB', 'United Kingdom'], EUR: ['€', .92, 'de-DE', 'Europe'], AED: ['AED ', 3.67, 'en-US', 'UAE'], AUD: ['A$', 1.5, 'en-AU', 'Australia'], CAD: ['C$', 1.36, 'en-CA', 'Canada'], SGD: ['S$', 1.35, 'en-SG', 'Singapore'] };
+const guessCur = () => {
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const lang = (navigator.language || '').toUpperCase();
+  if (/Kolkata|Calcutta/.test(tz) || lang.endsWith('-IN')) return 'INR';
+  if (/London|Belfast|Guernsey|Jersey|Isle_of_Man/.test(tz) || lang.endsWith('-GB')) return 'GBP';
+  if (/Dubai|Muscat/.test(tz) || lang.endsWith('-AE')) return 'AED';
+  if (/^Australia\//.test(tz)) return 'AUD';
+  if (/Singapore/.test(tz)) return 'SGD';
+  if (/Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Montreal/.test(tz)) return 'CAD';
+  if (/^Europe\//.test(tz)) return 'EUR';
+  return 'USD';
+};
+let curK = (() => { try { const s = localStorage.getItem('tb-cur'); if (s && CUR[s]) return s; } catch (e) {} return guessCur(); })();
+const fmtP = (usd, per = '') => { const [sym, r, loc] = CUR[curK]; let v = usd * r; const step = curK === 'INR' ? (v >= 10000 ? 1000 : 100) : v >= 1000 ? 50 : v >= 100 ? 5 : 1; v = Math.round(v / step) * step; return sym + v.toLocaleString(loc) + per; };
+const paintCur = () => {
+  $$('[data-p]').forEach(e => e.textContent = fmtP(+e.dataset.p, e.dataset.per || ''));
+  const sel = $('[data-currency]'); if (sel) { if (!sel.options.length) sel.innerHTML = Object.entries(CUR).map(([k, v]) => `<option value="${k}">${k} — ${v[3]}</option>`).join(''); sel.value = curK; }
+  const n = $('[data-curnote]'); if (n) n.textContent = curK === guessCur() ? '· detected from your location' : '';
+  document.dispatchEvent(new Event('tb-cur'));
+};
+const csel = $('[data-currency]'); if (csel) csel.addEventListener('change', () => { curK = csel.value; try { localStorage.setItem('tb-cur', curK); } catch (e) {} paintCur(); });
+paintCur();
+
+/* ---------- estimate builder ---------- */
+const EST = $('.estg');
+if (EST && window.PRICING) {
+  const PD = window.PRICING, F = n => $$(`[name=${n}]`, EST);
+  const val = n => (F(n).find(i => i.checked) || {}).value;
+  const calc = () => {
+    const t = val('type'), s = +val('size'), c = val('care'), f = F('feat').filter(i => i.checked).map(i => i.value);
+    const T = PD.TYPES.find(x => x[0] === t), S = PD.SIZES[s][1], C = PD.CARE.find(x => x[0] === c);
+    const one = Math.round((T[2] * S + f.reduce((a, k) => a + PD.FEATURES.find(x => x[0] === k)[2], 0)) / 50) * 50, wk = Math.round(T[3] * (0.6 + S * 0.5) + f.length * .5);
+    $('[data-one]').textContent = fmtP(one); $('[data-one2]').textContent = fmtP(one) + (C[2] ? ' + ' + fmtP(C[2], '/mo') : '');
+    $('[data-mo]').textContent = C[2] ? fmtP(C[2], '/mo') : 'Free'; $('[data-wk]').textContent = Math.max(1, wk - 1) + '–' + (wk + 1) + ' weeks';
+    const lines = [T[1] + ' · ' + PD.SIZES[s][0], ...f.map(k => PD.FEATURES.find(x => x[0] === k)[1]), C[1] + ' plan'];
+    $('[data-list]').innerHTML = lines.map(l => `<span>✓ ${esc(l)}</span>`).join('');
+    const msg = `Estimate from telebuck.com\n${lines.join('\n')}\nBuild: ${fmtP(one)} · Hosting: ${C[2] ? fmtP(C[2], '/mo') : 'self-hosted'} · ${wk} weeks approx.`;
+    $('[data-send]').href = '/contact/?s=' + encodeURIComponent(T[1]) + '&est=' + encodeURIComponent(msg);
+    $('[data-see]').href = '/work/?f=' + encodeURIComponent(PD.map[t]);
+    $$('.feats input', EST).forEach(i => { const off = (i.value === 'book' && t === 'booking') || (i.value === 'appx' && t === 'app') || (i.value === 'pay' && t === 'shop'); i.disabled = off; if (off) i.checked = false; i.closest('label').classList.toggle('off', off); });
+  };
+  EST.addEventListener('change', calc); document.addEventListener('tb-cur', calc);
+  const load = ([t, s, f, c]) => { F('type').forEach(i => i.checked = i.value === t); F('size').forEach(i => i.checked = +i.value === s); F('feat').forEach(i => i.checked = f.includes(i.value)); F('care').forEach(i => i.checked = i.value === c); calc(); $('#estimate').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
+  $$('[data-pick]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); load([a.dataset.pick, 0, [], 'biz']); }));
+  $$('[data-load]').forEach(b => b.addEventListener('click', () => load(JSON.parse(b.dataset.load))));
+  const bar = $('[data-sumbar]'), sum = $('[data-sum]');
+  if (bar && 'IntersectionObserver' in window) { let inEst = false, sumVis = false; const upd = () => bar.classList.toggle('on', inEst && !sumVis);
+    new IntersectionObserver(es => { inEst = es[0].isIntersecting; upd(); }).observe($('.steps', EST));
+    new IntersectionObserver(es => { sumVis = es[0].isIntersecting; upd(); }).observe(sum); }
+  calc();
+}
 /* ---------- WORK GALLERY ---------- */
 const G = $('[data-grid]');
 if (G && window.WORK) {
@@ -147,7 +201,8 @@ if (G && window.WORK) {
 const cf = $('[data-contact]');
 if (cf) {
   const s = new URLSearchParams(location.search).get('s');
-  if (s) $$('input[name=svc]', cf).forEach(i => i.checked = s.toLowerCase().includes(i.value.toLowerCase().split(' ')[0]));
+  if (s) { const k = s.toLowerCase(), want = /store|commerce/.test(k) ? 'E-commerce' : /erp|crm/.test(k) ? 'ERP / CRM' : /app/.test(k) ? 'Mobile app' : /tool/.test(k) ? 'Internal tool' : /web/.test(k) ? 'Website' : ''; if (want) $$('input[name=svc]', cf).forEach(i => i.checked = i.value === want); }
+  const est = new URLSearchParams(location.search).get('est'); if (est) cf.querySelector('[name=msg]').value = est + '\n\nAbout my business: ';
   cf.addEventListener('submit', e => { e.preventDefault(); const d = new FormData(cf), o = Object.fromEntries(d); o.svc = d.getAll('svc').join(', '); o.at = new Date().toISOString();
     try { const k = 'tb-enquiries', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(o); localStorage.setItem(k, JSON.stringify(a)); } catch (x) {}
     const body = `Name: ${o.name}\nEmail: ${o.email}\nCompany: ${o.company}\nServices: ${o.svc}\nBudget: ${o.budget}\n\n${o.msg}`;

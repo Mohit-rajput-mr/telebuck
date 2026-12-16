@@ -228,3 +228,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:480px){.l-mobile-host{padding:0}.phone{border-radius:0;padding:0;height:100vh;box-shadow:none}.phone .scr{border-radius:0}.phone .ntch{display:none}}
 
 .tbbar .lg img{width:16px;height:16px;display:block}
+@supports(height:100dvh){body,.app,.l-mobile-host{height:100dvh}.phone{height:min(820px,calc(100dvh - 40px))}@media(max-width:480px){.phone{height:100dvh}}}
+@media(max-width:480px){.phone{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}}
+@media(max-width:760px){input,select,textarea{font-size:16px!important}}
+*{-webkit-tap-highlight-color:transparent}
+.tbbar{bottom:max(14px,env(safe-area-inset-bottom))}
