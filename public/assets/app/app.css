@@ -237,3 +237,4 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .pi .ph{overflow:hidden;position:relative}.pi .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}.pi:hover .ph img{transform:scale(1.06)}
 .tim{width:34px;height:34px;border-radius:calc(var(--r)*.6);object-fit:cover;flex:none}
 .mcard .ph{overflow:hidden;position:relative}.mcard .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+select option,select optgroup{background:#fff!important;color:#111!important}

@@ -81,3 +81,4 @@ html.tp-lock,html.tp-lock body{overflow:hidden}
  .tp-pins input{width:40px;height:48px}
 }
 @media(prefers-reduced-motion:reduce){.tp *{animation:none!important;transition:none!important}}
+select option,select optgroup{background:#fff!important;color:#111!important}

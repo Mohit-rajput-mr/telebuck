@@ -332,7 +332,7 @@ button{cursor:pointer;background:none;border:0}
 .form input,.form select,.form textarea{height:56px;background:transparent;border:0;border-bottom:1px solid var(--line);padding:0 2px;font:500 18px var(--fb);color:var(--fg);outline:none;transition:border-color .3s;text-transform:none;letter-spacing:0}
 .form textarea{height:120px;padding-top:14px;resize:vertical}
 .form input:focus,.form select:focus,.form textarea:focus{border-color:var(--ac)}
-.form select option{background:#111}
+.form select option{background:#fff;color:#111}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
 .opts label{display:inline-flex;text-transform:none;letter-spacing:0;font:500 14px var(--fb);color:var(--fg)}
 .opts input{display:none}
@@ -761,7 +761,7 @@ img.mobt{object-fit:contain!important;background:radial-gradient(ellipse at 50% 
 .hxsp{background-color:#ecebe6;background-image:linear-gradient(rgba(0,0,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.07) 1px,transparent 1px);background-size:64px 64px}
 .hxgrid{-webkit-mask-image:none;mask-image:none}
 
-select option{background:#fff;color:#111}
+select option,.form select option,select optgroup{background:#fff!important;color:#111!important}
 .seg input:checked+span{background:var(--fg);color:var(--bg)}.seg input:checked+span small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
 /* mobile menu: dark so the light logo stays visible; clock hidden on mid widths */
 .mnav{background:#0b0b0b;color:#f2f2ef}
