@@ -873,3 +873,12 @@ select option,.form select option,select optgroup{background:#fff!important;colo
 @media(max-width:700px){.c3{--cw:230px;--chh:330px}.c3m h3{font-size:20px}.c3s{perspective:1100px}}
 @media(prefers-reduced-motion:reduce){.c3r.an{transition:none}}
 .stk .sfxh .btn.gh{position:relative;background:#0b0b0b;color:#fff;border-color:#0b0b0b}
+
+.c3pin{height:calc(100vh + var(--n) * 14vh);position:relative}
+.c3stk{position:sticky;top:max(76px,calc(50vh - 300px))}
+.c3h{text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a;margin-top:14px}
+.c3h span{color:#fff}
+.c3d{flex-wrap:wrap;justify-content:center;max-width:min(60vw,560px)}
+@media(max-width:700px){.c3pin{height:calc(100vh + var(--n) * 10vh)}.c3stk{top:64px}.c3d button{width:14px}.c3d{gap:2px}}
+.sfxhost.stk{overflow:clip}
+.sfxhost{background-color:var(--bg)}
