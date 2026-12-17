@@ -284,6 +284,12 @@ if (cf) {
         nodes.forEach(n => n.classList.toggle('lit', n.getBoundingClientRect().top + 30 < vh * .6)); } };
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true }); addEventListener('resize', tick); tick();
   } else if (circ) { circ.style.setProperty('--p', 1); nodes.forEach(n => n.classList.add('lit')); }
+  /* featured work cards: reveal on view + cursor glare/tilt */
+  { const scs = [...document.querySelectorAll('.sc')];
+    if (RM) scs.forEach(c => c.classList.add('on'));
+    else { const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io2.unobserve(e.target); } }), { threshold: .2 }); scs.forEach(c => io2.observe(c)); }
+    if (matchMedia('(hover:hover) and (min-width:901px)').matches) scs.forEach(c => { const im = c.querySelector('.sci'); if (!im) return;
+      im.addEventListener('pointermove', e => { const r = im.getBoundingClientRect(); im.style.setProperty('--gx', (e.clientX - r.left) + 'px'); im.style.setProperty('--gy', (e.clientY - r.top) + 'px'); }, { passive: true }); }); }
   /* HUD coordinates follow pointer over map */
   const co = document.querySelector('[data-coord]'), map = co && co.closest('.hmap');
   if (co && map) map.addEventListener('pointermove', e => { const r = map.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
