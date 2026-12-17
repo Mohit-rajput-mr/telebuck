@@ -17,6 +17,9 @@
     else if (k === 'g') [...el.children].forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(34px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: Math.min(i, 10) * 70, easing: EASE, fill: 'backwards' }));
     else if (k === 's') scramble(el);
   }), { rootMargin: '0px 0px -6% 0px' });
+  /* fallback: clipped (zero-area) boxes can be missed by IntersectionObserver, so check rects on scroll too */
+  let fbT = 0; const fb = () => { fbT = 0; const h = innerHeight; document.querySelectorAll('.fx-im:not(.fxon),[data-fx="h"]:not(.fxon)').forEach(el => { const r = el.getBoundingClientRect(); if (r.top < h * .96 && r.bottom > -h * .5) { io.unobserve(el); el.classList.add('fxon'); } }); };
+  addEventListener('scroll', () => { if (!fbT) fbT = requestAnimationFrame(fb); }, { passive: true }); addEventListener('load', fb); setTimeout(fb, 1200);
 
   /* headings: word-by-word mask rise */
   const splitH = h => {

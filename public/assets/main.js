@@ -72,7 +72,7 @@ if (cur && fine && !reduce) {
 
 /* lazy image fade */
 const imgDone = i => i.removeAttribute('data-l');
-const lazy = (root = document) => $$('img[data-l]', root).forEach(i => i.complete && i.naturalWidth ? imgDone(i) : i.addEventListener('load', () => imgDone(i), { once: true }));
+const lazy = (root = document) => $$('img[data-l]', root).forEach(i => { if (i.complete && i.naturalWidth) return imgDone(i); i.addEventListener('load', () => imgDone(i), { once: true }); i.addEventListener('error', () => { if (!i.dataset.retry) { i.dataset.retry = 1; i.src = i.src.split('?')[0] + '?r=' + Date.now(); } else imgDone(i); }); });
 lazy();
 
 

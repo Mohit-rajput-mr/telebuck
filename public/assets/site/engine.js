@@ -74,7 +74,7 @@ const IC = {
 const ic = (n, s = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${s}>${IC[n] || ''}</svg>`;
 
 /* ---------- helpers ---------- */
-const img = (id, w = 900, cls = '', extra = '') => `<div class="img ${cls}" ${extra}><img src="${U(id, w)}" alt="" loading="lazy" decoding="async" data-l onload="this.removeAttribute('data-l')"></div>`;
+const img = (id, w = 900, cls = '', extra = '') => `<div class="img ${cls}" ${extra}><img src="${U(id, w)}" alt="" loading="lazy" decoding="async" data-l onload="this.removeAttribute('data-l')" onerror="if(!this.dataset.rt){this.dataset.rt=1;this.src=this.src+(this.src.includes('?')?'&amp;':'?')+'rt=1'}else this.removeAttribute('data-l')"></div>`;
 const split = (t, d = 0) => (String(t).match(/<em>.*?<\/em>|<span class="hl">.*?<\/span>|\S+/g) || []).map((w, i) => { const m = w.match(/^<(em|span class="hl")>(.*?)<\/(em|span)>$/); const h = m ? (m[1] === 'em' ? `<em>${esc(m[2])}</em>` : `<span class="hl">${esc(m[2])}</span>`) : esc(w); return `<span class="sp" style="--d:${d}s"><i style="--i:${i}">${h}</i></span>`; }).join(' ');
 const R = (d = 0) => `data-r style="--d:${d}s"`;
 const route = () => (location.hash.replace(/^#\/?/, '') || '').split('/');
@@ -182,7 +182,7 @@ function mqWords(n = 2) { const w = S.marquee || [S.name, L.cat, 'Since 2012']; 
 
 /* ---------- sections ---------- */
 const itemCard = (i, k = 0) => `<article class="it hov ${i.stock <= 0 && S.mode === 'shop' ? 'out' : ''}" data-go="item/${i.id}" ${R((k % 4) * .08)}>
-  <div class="img" style="aspect-ratio:${S.itemRatio || '4/5'};border-radius:var(--r)">${i.tag ? `<span class="tag tg">${esc(i.tag)}</span>` : ''}<img src="${U(i.img, 700)}" alt="${esc(i.name)}" loading="lazy" decoding="async" data-l onload="this.removeAttribute('data-l')">
+  <div class="img" style="aspect-ratio:${S.itemRatio || '4/5'};border-radius:var(--r)">${i.tag ? `<span class="tag tg">${esc(i.tag)}</span>` : ''}<img src="${U(i.img, 700)}" alt="${esc(i.name)}" loading="lazy" decoding="async" data-l onload="this.removeAttribute('data-l')" onerror="if(!this.dataset.rt){this.dataset.rt=1;this.src=this.src+(this.src.includes('?')?'&amp;':'?')+'rt=1'}else this.removeAttribute('data-l')">
   <button class="btn sm qa" data-add="${i.id}">${S.mode === 'shop' ? 'Add to bag' : esc(L.short || 'Book')}</button></div>
   <div class="bd"><div><h4>${esc(i.name)}</h4><small>${esc(i.cat)}${S.mode === 'shop' && i.stock <= 0 ? ' · Sold out' : ''}</small></div><span class="pr">${i.price ? money(i.price) + (L.per || '') : esc(L.free || 'Enquire')}</span></div></article>`;
 const secFeatures = () => `<section class="sec"><div class="wrap"><div class="shead"><div><div class="kick" ${R()}>Why ${esc(S.name)}</div><h2 class="h2" ${R(.1)}>${esc(S.featTitle || 'Built around the details that matter')}</h2></div><p class="lead" ${R(.2)}>${esc(S.about.short || '')}</p></div>
