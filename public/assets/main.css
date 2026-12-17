@@ -763,3 +763,7 @@ img.mobt{object-fit:contain!important;background:radial-gradient(ellipse at 50% 
 
 select option{background:#fff;color:#111}
 .seg input:checked+span{background:var(--fg);color:var(--bg)}.seg input:checked+span small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+/* mobile menu: dark so the light logo stays visible; clock hidden on mid widths */
+.mnav{background:#0b0b0b;color:#f2f2ef}
+.mnav a{border-bottom-color:rgba(255,255,255,.12)}
+@media(max-width:1200px){.hd [data-clock]{display:none}}

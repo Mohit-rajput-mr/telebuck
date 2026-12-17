@@ -10,7 +10,7 @@ const AR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const AR45 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg>';
 export const LOGO = '<img src="/assets/brand/logo-light.svg" alt="Telebuck" width="142" height="26">';
 
-const NAV = [['/work/', 'Work'], ['/services/', 'Services'], ['/process/', 'Process'], ['/about/', 'About'], ['/plan/', 'Plan'], ['/contact/', 'Contact']];
+const NAV = [['/', 'Home'], ['/work/', 'Work'], ['/services/', 'Services'], ['/process/', 'Process'], ['/about/', 'About'], ['/plan/', 'Plan'], ['/contact/', 'Contact']];
 const SERVICES = [
   ['websites', 'Websites', 'Marketing sites, booking engines and storefronts with motion, CMS and an admin panel your team actually enjoys.', ['Custom design & motion', 'Booking / ordering / e-commerce', 'Admin panel & CMS', 'SEO, analytics, speed 95+']],
   ['erp', 'ERP systems', 'Inventory, production, purchasing, HR, finance — one source of truth built around how your company really works.', ['Inventory & warehouses', 'Production & BOM', 'Purchasing & suppliers', 'Finance, payroll & reports']],
@@ -47,7 +47,7 @@ ${opt.pre ? `<div class="pl" aria-hidden="true"><div class="mono" style="display
 <header class="hd"><div class="wrap"><a class="logo" href="/" aria-label="Telebuck home">${LOGO}</a>
 <nav class="nav">${NAV.map(([h, t]) => `<a href="${h}" class="${path === h ? 'on' : ''}"><span data-t="${t}">${t}</span></a>`).join('')}</nav>
 <div class="hr"><span class="mono hide-sm" data-clock></span><a class="btn sm" href="/contact/">Start a project ${AR}</a><button class="burger" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16M4 15h16"/></svg></button></div></div></header>
-<nav class="mnav">${[['/', 'Home'], ...NAV].map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
+<nav class="mnav">${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
 <main>${body}</main>
 ${footer()}
 <script src="/assets/main.js?v=${V.main}" defer></script>${opt.js || ''}</body></html>`;
