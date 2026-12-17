@@ -326,3 +326,22 @@ if (cf) {
     requestAnimationFrame(loop);
   }
 })();
+/* moving strip for page headers + light section heads; follows the cursor on desktop */
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, desk = matchMedia('(min-width:901px)').matches;
+  const hosts = [...document.querySelectorAll('.ph'), ...document.querySelectorAll('section.lt')];
+  hosts.forEach(host => {
+    const isLt = host.classList.contains('lt');
+    const head = isLt ? host.querySelector(':scope > .wrap > .shx, :scope > .wrap > .sh') : null;
+    if (isLt && !head) return;
+    const sp = document.createElement('div'); sp.className = 'sfx'; sp.setAttribute('aria-hidden', 'true'); host.prepend(sp);
+    if (head) { head.classList.add('sfxh'); const fit = () => host.style.setProperty('--sfh', (head.offsetTop + head.offsetHeight + 36) + 'px'); fit(); addEventListener('resize', fit); }
+    const W = desk ? 56 : 70, SK = desk ? (isLt ? 6 : 9) : 4; let c = 50, tc = 50, w = 0, tw = W, run = false, seen = false;
+    const set = () => { const h = w / 2, P = x => x.toFixed(2); host.style.setProperty('--l1', P(c - h + SK)); host.style.setProperty('--r1', P(c + h + SK)); host.style.setProperty('--l2', P(c - h - SK)); host.style.setProperty('--r2', P(c + h - SK)); };
+    const tick = () => { c += (tc - c) * .08; w += (tw - w) * .07; set(); if (Math.abs(tc - c) > .05 || Math.abs(tw - w) > .05) requestAnimationFrame(tick); else { c = tc; w = tw; set(); run = false; } };
+    const go = () => { if (!run) { run = true; requestAnimationFrame(tick); } };
+    set();
+    if (reduce) { w = W; set(); } else new IntersectionObserver(es => { if (es[0].isIntersecting && !seen) { seen = true; go(); } }).observe(host);
+    if (desk) { host.addEventListener('pointermove', e => { const r = host.getBoundingClientRect(); tc = Math.min(78, Math.max(22, (e.clientX - r.left) / r.width * 100)); go(); }); host.addEventListener('pointerleave', () => { tc = 50; go(); }); }
+  });
+})();

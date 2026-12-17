@@ -767,3 +767,13 @@ select option{background:#fff;color:#111}
 .mnav{background:#0b0b0b;color:#f2f2ef}
 .mnav a{border-bottom-color:rgba(255,255,255,.12)}
 @media(max-width:1200px){.hd [data-clock]{display:none}}
+/* ---- moving strip on page headers (white on dark) and light-section heads (black on light) ---- */
+.ph,.lt{position:relative;overflow:hidden}
+.sfx{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none;clip-path:polygon(calc(var(--l1,50) * 1%) 0,calc(var(--r1,50) * 1%) 0,calc(var(--r2,50) * 1%) 100%,calc(var(--l2,50) * 1%) 100%);will-change:clip-path}
+.ph .sfx{top:74px;background-color:#ecebe6;background-image:linear-gradient(rgba(0,0,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.07) 1px,transparent 1px);background-size:72px 72px;background-position:-1px -75px}
+.ph .phc,.ph h1,.ph .lead{position:relative;mix-blend-mode:difference;color:#fff}
+.ph .phc b,.ph .phc .mu,.ph .lead b{color:#fff!important}
+.ph .lead{color:#cfcfcb}
+.lt>.sfx{bottom:auto;height:var(--sfh,260px);background-color:#0b0b0b;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:64px 64px}
+.lt .sfxh h2,.lt .sfxh .lead,.lt .sfxh .tag,.lt .sfxh .idx{position:relative;mix-blend-mode:difference;color:#fff}
+.lt .sfxh .lead,.lt .sfxh .tag,.lt .sfxh .idx{color:#d6d6d2}

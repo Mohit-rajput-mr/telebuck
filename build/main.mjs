@@ -113,7 +113,7 @@ ${IN.process}
 
   /* ---------- ABOUT ---------- */
   const about = shell('/about/', 'About — Telebuck software studio', 'Telebuck is a software studio building websites, ERP, CRM, mobile apps and internal tools for growing businesses.', `
-<section class="ph"><div class="wrap"><div class="phc mono"><span>telebuck / <b>about</b></span><span class="mu">The studio</span></div><h1><span class="ln"><span>About</span></span></h1><p class="lead" data-r>We started Telebuck with a simple belief: every business deserves software that feels as good as the best consumer apps — without enterprise prices.</p></div></section>
+<section class="ph"><div class="wrap"><div class="phc mono"><span>telebuck / <b>about</b></span><span class="mu">The studio</span></div><h1><span class="ln"><span>About</span></span></h1><p class="lead" data-r>We started Telebuck with a simple belief: every business deserves software that feels as good as the best consumer apps — without the enterprise overhead.</p></div></section>
 ${IN.about}`);
 
   /* ---------- PRICING ---------- */
