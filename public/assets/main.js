@@ -306,7 +306,7 @@ if (cf) {
 })();/* hero: white strip between black corners follows the cursor; accent shifts orange -> purple */
 (() => {
   const hx = document.querySelector('.hx'), sp = hx && hx.querySelector('.hxsp'); if (!sp) return;
-  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, desk = matchMedia('(min-width:901px)').matches, SK = 13, W = 54;
+  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, desk = matchMedia('(min-width:901px)').matches, SK = 13, W = 68;
   let c = 50, tc = 50, w = 0, tw = W, run = false;
   const set = () => {
     const h = w / 2, P = x => x.toFixed(2);
@@ -318,7 +318,7 @@ if (cf) {
   const go = () => { if (!run) { run = true; requestAnimationFrame(tick); } };
   if (reduce) { w = W; set(); } else go();
   if (desk) {
-    hx.addEventListener('pointermove', e => { const r = hx.getBoundingClientRect(); tc = Math.min(86, Math.max(14, (e.clientX - r.left) / r.width * 100)); go(); });
+    hx.addEventListener('pointermove', e => { const r = hx.getBoundingClientRect(); tc = Math.min(80, Math.max(20, (e.clientX - r.left) / r.width * 100)); go(); });
     hx.addEventListener('pointerleave', () => { tc = 50; go(); });
   } else if (!reduce) { // touch: accent breathes between brand colours
     let t0 = performance.now(), vis = true; new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) requestAnimationFrame(loop); }).observe(hx);
