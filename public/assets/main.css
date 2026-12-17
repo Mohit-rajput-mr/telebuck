@@ -751,7 +751,9 @@ img.mobt{object-fit:contain!important;background:radial-gradient(ellipse at 50% 
 @media(prefers-reduced-motion:reduce){.hxsp,.hxq{animation:none}}
 .hxq.q1{left:8%;top:30%;width:130px;height:130px}
 @media(max-width:900px){.hxq.q1{width:44px;height:44px;left:auto;right:8%;top:96px}.hxq.q3{display:none}}
-/* cursor-driven split */
-@media(min-width:901px){
-.hxsp{animation:none;clip-path:polygon(0 86px,calc(var(--sx,0) * 1%) 86px,calc(var(--bx,0) * 1%) 100%,0 100%);will-change:clip-path}
-}
+/* hero band: black corners (top-left & bottom-right), white strip follows the cursor; accent orange -> purple */
+.hx{--hp:0;--ac:color-mix(in oklab,#D9825F,#9887C2 calc(var(--hp) * 1%))}
+.hxsp{animation:none;clip-path:polygon(calc(var(--l1,50) * 1%) 86px,calc(var(--r1,50) * 1%) 86px,calc(var(--r2,50) * 1%) 100%,calc(var(--l2,50) * 1%) 100%);will-change:clip-path}
+.hx .hxp .dot{background:var(--ac)}
+.hxt em::after{background:var(--ac)}
+@media(max-width:900px){.hxsp{clip-path:polygon(0 24%,100% 12%,100% 66%,0 84%)}}
