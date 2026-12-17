@@ -882,3 +882,13 @@ select option,.form select option,select optgroup{background:#fff!important;colo
 @media(max-width:700px){.c3pin{height:calc(100vh + var(--n) * 10vh)}.c3stk{top:64px}.c3d button{width:14px}.c3d{gap:2px}}
 .sfxhost.stk{overflow:clip}
 .sfxhost{background-color:var(--bg)}
+
+/* phones: sections alternate white / black */
+@media(max-width:900px){
+.mlt{--bg:#ecebe6;--fg:#141413;--mu:#6c6b66;--line:#d3d1ca;--card:#f6f5f1;--acf:#fff;background:var(--bg)!important;color:var(--fg)}
+.mdk{--bg:#0b0b0b;--fg:#ededea;--mu:#8b8b88;--line:#262626;--card:#131313;--acf:#0b0b0b;background:var(--bg)!important;color:var(--fg)}
+.mlt .btn.gh{border-color:var(--line);color:var(--fg)}
+.mlt input,.mlt select,.mlt textarea{background:#fff;border-color:var(--line);color:var(--fg)}
+.mdk .hud{background:transparent}
+}
+@media(max-width:900px){.mlt .c3h span{color:var(--fg)}.mlt .c3h{color:var(--mu)}}

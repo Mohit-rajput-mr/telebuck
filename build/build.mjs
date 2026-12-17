@@ -102,7 +102,9 @@ for (const A of APPS) {
 
 /* ============ MAIN SITE ============ */
 const pages = mainPages({ INDEX, INDUSTRIES, IMG, V, head, fontLink, escA, json });
-for (const [p, html] of Object.entries(pages)) write(p, html);
+// phones: alternate section tones (light / dark / light ...) after the dark hero or page header
+const zebra = html => { let n = 0; return html.replace(/<section class="sec([^"]*)"/g, (m, c) => `<section class="sec${c} ${n++ % 2 ? 'mdk' : 'mlt'}"`); };
+for (const [p, html] of Object.entries(pages)) write(p, zebra(html));
 
 const count = INDEX.reduce((a, x) => (a[x.t] = (a[x.t] || 0) + 1, a), {});
 let bytes = 0; const walk = d => readdirSync(d).forEach(f => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : bytes += statSync(p).size; }); walk(OUT);
