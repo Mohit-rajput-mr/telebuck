@@ -363,6 +363,7 @@ if (cf) {
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, desk = matchMedia('(min-width:901px)').matches;
   const headOf = sec => { const wrap = sec.querySelector(':scope > .wrap'); if (!wrap) return null; const h2 = wrap.querySelector('h2'); if (!h2) return null; let e = h2; while (e.parentElement && e.parentElement !== wrap) e = e.parentElement; return e.parentElement === wrap ? e : null; };
+  if (!desk) return; // phones: only the home hero keeps the strip
   const hosts = [...document.querySelectorAll('.ph'), ...document.querySelectorAll('main section.sec')].filter(x => !x.closest('.hx') && !x.matches('.cta2,.svx'));
   hosts.forEach(host => {
     const isPh = host.classList.contains('ph'), isLt = host.classList.contains('lt');
