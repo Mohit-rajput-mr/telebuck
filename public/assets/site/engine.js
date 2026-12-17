@@ -89,7 +89,7 @@ document.body.insertAdjacentHTML('afterbegin', `
 <div class="prog"></div><div class="wipe"></div><div class="toast"></div>
 <div class="lb"><button aria-label="Close">×</button><img alt=""></div>
 <div class="drw"><div class="bk"></div><div class="dp"></div></div>
-<div class="tbbar"><a class="lg" href="/work/" title="Back to Telebuck work"><img src="/assets/brand/mark.png" alt="" width="16" height="16"><span class="nm">Telebuck</span></a><span class="sep"></span><a href="#/" data-v="client">Client site</a><a href="#/admin" data-v="admin">Admin panel</a></div>
+<div class="tbbar"><a class="lg" href="/work/" title="Back to Telebuck work"><img src="/assets/brand/mark.svg" alt="" width="16" height="16"><span class="nm">Telebuck</span></a><span class="sep"></span><a href="#/" data-v="client">Client site</a><a href="#/admin" data-v="admin">Admin panel</a></div>
 <div id="site"></div><div id="adm"></div>`);
 if (S.flags.cursor && matchMedia('(hover:hover)').matches && !reduce) {
   const c = document.createElement('div'); c.className = 'cur'; document.body.append(c);

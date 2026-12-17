@@ -8,7 +8,7 @@ const THV = (() => { const h = createHash('md5'), base = new URL('../public/asse
 const U = (id, w = 1200, q = 70) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=${q}`;
 const AR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const AR45 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 17L17 7M8 7h9v9"/></svg>';
-export const LOGO = '<img src="/assets/brand/logo-light.png" alt="Telebuck" width="162" height="26">';
+export const LOGO = '<img src="/assets/brand/logo-light.svg" alt="Telebuck" width="142" height="26">';
 
 const NAV = [['/work/', 'Work'], ['/services/', 'Services'], ['/process/', 'Process'], ['/about/', 'About'], ['/plan/', 'Plan'], ['/contact/', 'Contact']];
 const SERVICES = [
@@ -42,7 +42,7 @@ export function mainPages({ INDEX, INDUSTRIES, IMG, V, head, fontLink, escA, jso
   const fonts = fontLink('family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Poppins:wght@700;800');
   const shell = (path, title, desc, body, opt = {}) => head({ title, desc, extra: fonts + `<meta property="og:title" content="${escA(title)}"><meta property="og:description" content="${escA(desc)}"><meta property="og:type" content="website">`, css: `<link rel="stylesheet" href="/assets/main.css?v=${V.main}">` })
     + `</head><body class="grain ${opt.cls || ''}" data-page="${path}">
-${opt.pre ? `<div class="pl" aria-hidden="true"><div class="mono" style="display:flex;justify-content:space-between"><img class="plg" src="/assets/brand/logo-dark.png" alt=""><span>Software studio</span></div><b data-pc>00</b><div><div class="bar"><i></i></div><div class="mono" style="display:flex;justify-content:space-between;margin-top:10px"><span>Websites · ERP · CRM · Apps</span><span>Loading</span></div></div></div>` : ''}
+${opt.pre ? `<div class="pl" aria-hidden="true"><div class="mono" style="display:flex;justify-content:space-between"><img class="plg" src="/assets/brand/logo-dark.svg" alt=""><span>Software studio</span></div><b data-pc>00</b><div><div class="bar"><i></i></div><div class="mono" style="display:flex;justify-content:space-between;margin-top:10px"><span>Websites · ERP · CRM · Apps</span><span>Loading</span></div></div></div>` : ''}
 <div class="prog"></div><div class="cur"><span>View</span></div>
 <header class="hd"><div class="wrap"><a class="logo" href="/" aria-label="Telebuck home">${LOGO}</a>
 <nav class="nav">${NAV.map(([h, t]) => `<a href="${h}" class="${path === h ? 'on' : ''}"><span data-t="${t}">${t}</span></a>`).join('')}</nav>
