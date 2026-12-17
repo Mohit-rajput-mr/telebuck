@@ -81,7 +81,7 @@ function Orb(cv) {
   const kind = cv.dataset.orb, ink = kind === 'ink', ctx = cv.getContext('2d');
   const N = kind === 'hero' ? 1100 : 700, P = [], GA = Math.PI * (3 - Math.sqrt(5));
   for (let i = 0; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = GA * i; P.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
-  const SAT = [[1.42, 0, .9, '#D9825F', 6], [1.55, 2.1, .6, '#9887C2', 6], [1.3, 4.2, 1.25, ink ? '#0b0b0b' : '#C8644F', 4]];
+  const SAT = [[1.42, 0, .9, '#FF6D00', 6], [1.55, 2.1, .6, '#6028F0', 6], [1.3, 4.2, 1.25, ink ? '#0b0b0b' : '#FF7A00', 4]];
   let W = 0, H = 0, dpr = 1, on = false, ry = 0, tx = 0, ty = 0, mx = 0, my = 0, t0 = performance.now();
   const size = () => { const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
   const rot = (p, a, b) => { let [x, y, z] = p; const ca = Math.cos(a), sa = Math.sin(a); [x, z] = [x * ca - z * sa, x * sa + z * ca]; const cb = Math.cos(b), sb = Math.sin(b); [y, z] = [y * cb - z * sb, y * sb + z * cb]; return [x, y, z]; };
@@ -326,17 +326,20 @@ if (cf) {
     requestAnimationFrame(loop);
   }
 })();
-/* moving strip for page headers + light section heads; follows the cursor on desktop */
+/* moving strip: page headers (full) + the head of every section (white on dark, black on light); follows the cursor on desktop */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, desk = matchMedia('(min-width:901px)').matches;
-  const hosts = [...document.querySelectorAll('.ph'), ...document.querySelectorAll('section.lt')];
+  const headOf = sec => { const wrap = sec.querySelector(':scope > .wrap'); if (!wrap) return null; const h2 = wrap.querySelector('h2'); if (!h2) return null; let e = h2; while (e.parentElement && e.parentElement !== wrap) e = e.parentElement; return e.parentElement === wrap ? e : null; };
+  const hosts = [...document.querySelectorAll('.ph'), ...document.querySelectorAll('main section.sec')].filter(x => !x.closest('.hx') && !x.matches('.cta2,.svx'));
   hosts.forEach(host => {
-    const isLt = host.classList.contains('lt');
-    const head = isLt ? host.querySelector(':scope > .wrap > .shx, :scope > .wrap > .sh') : null;
-    if (isLt && !head) return;
+    const isPh = host.classList.contains('ph'), isLt = host.classList.contains('lt');
+    const head = isPh ? null : headOf(host); if (!isPh && !head) return;
     const sp = document.createElement('div'); sp.className = 'sfx'; sp.setAttribute('aria-hidden', 'true'); host.prepend(sp);
-    if (head) { head.classList.add('sfxh'); const fit = () => host.style.setProperty('--sfh', (head.offsetTop + head.offsetHeight + 36) + 'px'); fit(); addEventListener('resize', fit); }
-    const W = desk ? 56 : 70, SK = desk ? (isLt ? 6 : 9) : 4; let c = 50, tc = 50, w = 0, tw = W, run = false, seen = false;
+    if (head) { host.classList.add('sfxhost'); head.classList.add('sfxh');
+      const full = head.matches('.shx,.sh'), h2 = head.querySelector('h2');
+      const fit = () => { const top = host.getBoundingClientRect().top, el = full ? head : h2; host.style.setProperty('--sfh', Math.min(host.offsetHeight, el.getBoundingClientRect().bottom - top + 28) + 'px'); };
+      fit(); addEventListener('resize', fit); addEventListener('load', fit); setTimeout(fit, 1500); }
+    const W = desk ? 56 : 72, SK = desk ? (isPh ? 9 : 6) : 4; let c = 50, tc = 50, w = 0, tw = W, run = false, seen = false;
     const set = () => { const h = w / 2, P = x => x.toFixed(2); host.style.setProperty('--l1', P(c - h + SK)); host.style.setProperty('--r1', P(c + h + SK)); host.style.setProperty('--l2', P(c - h - SK)); host.style.setProperty('--r2', P(c + h - SK)); };
     const tick = () => { c += (tc - c) * .08; w += (tw - w) * .07; set(); if (Math.abs(tc - c) > .05 || Math.abs(tw - w) > .05) requestAnimationFrame(tick); else { c = tc; w = tw; set(); run = false; } };
     const go = () => { if (!run) { run = true; requestAnimationFrame(tick); } };
