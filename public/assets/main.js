@@ -212,7 +212,7 @@ if (cf) {
   cf.addEventListener('submit', e => { e.preventDefault(); const d = new FormData(cf), o = Object.fromEntries(d); o.svc = d.getAll('svc').join(', '); o.at = new Date().toISOString();
     try { const k = 'tb-enquiries', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(o); localStorage.setItem(k, JSON.stringify(a)); } catch (x) {}
     const body = `Name: ${o.name}\nEmail: ${o.email}\nCompany: ${o.company}\nServices: ${o.svc}\nBudget: ${o.budget}\nTimeline: ${o.timeline}\n\n${o.msg}`;
-    cf.parentElement.innerHTML = `<div class="okm"><b>✓</b><h3 class="h3" style="margin:18px 0 10px">Thanks, ${esc(o.name.split(' ')[0])}!</h3><p class="mu">Your enquiry is ready. We reply within 24 hours.</p><a class="btn ac" style="margin-top:26px" href="mailto:hello@telebuck.com?subject=${encodeURIComponent('Project enquiry — ' + o.svc)}&body=${encodeURIComponent(body)}">Send via email ↗</a></div>`;
+    cf.parentElement.innerHTML = `<div class="okm"><b>✓</b><h3 class="h3" style="margin:18px 0 10px">Thanks, ${esc(o.name.split(' ')[0])}!</h3><p class="mu">Your enquiry is ready. We reply within 24 hours.</p><a class="btn ac" style="margin-top:26px" href="mailto:contact@telebuck.com?subject=${encodeURIComponent('Project enquiry — ' + o.svc)}&body=${encodeURIComponent(body)}">Send via email ↗</a></div>`;
   });
 }
 
