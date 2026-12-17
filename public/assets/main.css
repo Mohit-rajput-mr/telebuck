@@ -774,20 +774,10 @@ select option,.form select option,select optgroup{background:#fff!important;colo
 .ph .phc,.ph h1,.ph .lead{position:relative;mix-blend-mode:difference;color:#fff}
 .ph .phc b,.ph .phc .mu,.ph .lead b{color:#fff!important}
 .ph .lead{color:#cfcfcb}
-.lt>.sfx{bottom:auto;height:var(--sfh,260px);background-color:#0b0b0b;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:64px 64px}
-.lt .sfxh h2,.lt .sfxh .lead,.lt .sfxh .tag,.lt .sfxh .idx{position:relative;mix-blend-mode:difference;color:#fff}
-.lt .sfxh .lead,.lt .sfxh .tag,.lt .sfxh .idx{color:#d6d6d2}
 
 /* ---- strip behind the head of every section: white on dark sections, black on light ones ---- */
 .sfxhost{position:relative;overflow:hidden}
 .sfxhost>.wrap{position:relative}
-.sfxhost>.sfx{bottom:auto;height:var(--sfh,260px)}
-.sfxhost:not(.lt)>.sfx{background-color:#ecebe6;background-image:linear-gradient(rgba(0,0,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.07) 1px,transparent 1px);background-size:64px 64px}
-.sfxh h2,.sfxh .h2,.sfxh .lead,.sfxh .tag,.sfxh .idx,.sfxh>p{position:relative;mix-blend-mode:difference;color:#fff!important}
-.sfxh .lead,.sfxh>p,.sfxh .tag,.sfxh .idx{color:#d6d6d2!important}
-.sfxh h2 em,.sfxh h2 .mu{color:inherit!important;background:none!important;-webkit-text-fill-color:currentColor}
-.sfxhost:not(.lt) .sfxh .btn.gh{background:#0b0b0b;color:#fff;border-color:#0b0b0b}
-.lt .sfxh .btn.gh{background:#ecebe6;color:#141413;border-color:#ecebe6}
 /* exact logo colours */
 :root{--lg1:#FF7A00;--lg2:#7A16EE;--lg3:#2457F4;--grad:linear-gradient(90deg,#FF7A00,#7A16EE 55%,#2457F4)}
 .hx .btn.ac{color:#fff;border-color:transparent}
@@ -796,3 +786,8 @@ select option,.form select option,select optgroup{background:#fff!important;colo
 /* side panels sit above the strip with a solid fill */
 .sfxhost .hud,.sfxhost .faq,.sfxhost .tw,.sfxhost .card,.sfxhost .bayv,.sfxhost .abm{position:relative;background-color:var(--bg)}
 .sfxhost .gc{position:relative;background-color:#121212}
+
+/* full-height strip: an inverting band over the whole section (light turns dark, dark turns light) */
+.sfxhost{isolation:isolate}
+.sfxhost>.sfx{top:0;bottom:0;height:auto;background:transparent;-webkit-backdrop-filter:invert(1) hue-rotate(180deg);backdrop-filter:invert(1) hue-rotate(180deg);z-index:5}
+.sfxhost .stack,.sfxhost figure,.sfxhost .btn.ac{position:relative;z-index:6}
