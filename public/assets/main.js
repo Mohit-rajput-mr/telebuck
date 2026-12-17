@@ -127,13 +127,20 @@ const guessCur = () => {
 };
 let curK = (() => { try { const s = localStorage.getItem('tb-cur'); if (s && CUR[s]) return s; } catch (e) {} return guessCur(); })();
 const fmtP = (usd, per = '') => { const [sym, r, loc] = CUR[curK]; let v = usd * r; const step = curK === 'INR' ? (v >= 10000 ? 1000 : 100) : v >= 1000 ? 50 : v >= 100 ? 5 : 1; v = Math.round(v / step) * step; return sym + v.toLocaleString(loc) + per; };
+
+/* budget ranges in the visitor's currency (India starts at ₹5,000) */
+const paintBudget = () => { const b = document.querySelector('[data-budget]'); if (!b) return; const keep = b.selectedIndex;
+  const L = curK === 'INR' ? ['₹5,000 – ₹15,000', '₹15,000 – ₹50,000', '₹50,000 – ₹1.5 lakh', '₹1.5 lakh – ₹5 lakh', '₹5 lakh – ₹15 lakh', '₹15 lakh+']
+    : [[500, 1500], [1500, 5000], [5000, 15000], [15000, 50000], [50000]].map(([a, z]) => z ? fmtP(a) + ' – ' + fmtP(z) : fmtP(a) + '+');
+  b.innerHTML = [...L, 'Not sure yet'].map(x => `<option>${x}</option>`).join(''); b.selectedIndex = keep > 0 && keep < L.length + 1 ? keep : 1; };
 const paintCur = () => {
   $$('[data-p]').forEach(e => e.textContent = fmtP(+e.dataset.p, e.dataset.per || ''));
   const sel = $('[data-currency]'); if (sel) { if (!sel.options.length) sel.innerHTML = Object.entries(CUR).map(([k, v]) => `<option value="${k}">${k} — ${v[3]}</option>`).join(''); sel.value = curK; }
   const n = $('[data-curnote]'); if (n) n.textContent = curK === guessCur() ? '· detected from your location' : '';
   document.dispatchEvent(new Event('tb-cur'));
 };
-const csel = $('[data-currency]'); if (csel) csel.addEventListener('change', () => { curK = csel.value; try { localStorage.setItem('tb-cur', curK); } catch (e) {} paintCur(); });
+const csel = $('[data-currency]'); if (csel) csel.addEventListener('change', () => { curK = csel.value; try { localStorage.setItem('tb-cur', curK); } catch (e) {} paintCur(); paintBudget(); });
+paintBudget();
 paintCur();
 
 /* ---------- estimate builder ---------- */
@@ -204,7 +211,7 @@ if (cf) {
   const est = new URLSearchParams(location.search).get('est'); if (est) cf.querySelector('[name=msg]').value = est + '\n\nAbout my business: ';
   cf.addEventListener('submit', e => { e.preventDefault(); const d = new FormData(cf), o = Object.fromEntries(d); o.svc = d.getAll('svc').join(', '); o.at = new Date().toISOString();
     try { const k = 'tb-enquiries', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(o); localStorage.setItem(k, JSON.stringify(a)); } catch (x) {}
-    const body = `Name: ${o.name}\nEmail: ${o.email}\nCompany: ${o.company}\nServices: ${o.svc}\nTimeline: ${o.timeline}\n\n${o.msg}`;
+    const body = `Name: ${o.name}\nEmail: ${o.email}\nCompany: ${o.company}\nServices: ${o.svc}\nBudget: ${o.budget}\nTimeline: ${o.timeline}\n\n${o.msg}`;
     cf.parentElement.innerHTML = `<div class="okm"><b>✓</b><h3 class="h3" style="margin:18px 0 10px">Thanks, ${esc(o.name.split(' ')[0])}!</h3><p class="mu">Your enquiry is ready. We reply within 24 hours.</p><a class="btn ac" style="margin-top:26px" href="mailto:hello@telebuck.com?subject=${encodeURIComponent('Project enquiry — ' + o.svc)}&body=${encodeURIComponent(body)}">Send via email ↗</a></div>`;
   });
 }
