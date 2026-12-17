@@ -144,12 +144,11 @@ if (EST && window.PRICING) {
   const calc = () => {
     const t = val('type'), s = +val('size'), c = val('care'), f = F('feat').filter(i => i.checked).map(i => i.value);
     const T = PD.TYPES.find(x => x[0] === t), S = PD.SIZES[s][1], C = PD.CARE.find(x => x[0] === c);
-    const one = Math.round((T[2] * S + f.reduce((a, k) => a + PD.FEATURES.find(x => x[0] === k)[2], 0)) / 50) * 50, wk = Math.round(T[3] * (0.6 + S * 0.5) + f.length * .5);
-    $('[data-one]').textContent = fmtP(one); $('[data-one2]').textContent = fmtP(one) + (C[2] ? ' + ' + fmtP(C[2], '/mo') : '');
-    $('[data-mo]').textContent = C[2] ? fmtP(C[2], '/mo') : 'Free'; $('[data-wk]').textContent = Math.max(1, wk - 1) + '–' + (wk + 1) + ' weeks';
+    const wk = Math.round(T[3] * (0.6 + S * 0.5) + f.length * .5), wks = Math.max(1, wk - 1) + '–' + (wk + 1) + ' weeks';
+    $('[data-ty]').textContent = T[1]; $('[data-wk]').textContent = wks; const w2 = $('[data-wk2]'); if (w2) w2.textContent = wks;
     const lines = [T[1] + ' · ' + PD.SIZES[s][0], ...f.map(k => PD.FEATURES.find(x => x[0] === k)[1]), C[1] + ' plan'];
     $('[data-list]').innerHTML = lines.map(l => `<span>✓ ${esc(l)}</span>`).join('');
-    const msg = `Estimate from telebuck.com\n${lines.join('\n')}\nBuild: ${fmtP(one)} · Hosting: ${C[2] ? fmtP(C[2], '/mo') : 'self-hosted'} · ${wk} weeks approx.`;
+    const msg = `Project plan from telebuck.com\n${lines.join('\n')}\nTimeline: ${wks} approx.`;
     $('[data-send]').href = '/contact/?s=' + encodeURIComponent(T[1]) + '&est=' + encodeURIComponent(msg);
     $('[data-see]').href = '/work/?f=' + encodeURIComponent(PD.map[t]);
     $$('.feats input', EST).forEach(i => { const off = (i.value === 'book' && t === 'booking') || (i.value === 'appx' && t === 'app') || (i.value === 'pay' && t === 'shop'); i.disabled = off; if (off) i.checked = false; i.closest('label').classList.toggle('off', off); });
@@ -172,8 +171,9 @@ if (G && window.WORK) {
   const sel = $('[data-ind]'), inp = $('[data-q]'), more = $('[data-more]'), cnt = $('[data-cnt]'), empty = $('[data-empty]');
   sel.value = st.i; inp.value = st.q;
   const U = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=60`;
-  const thumb = x => x.t === 'Website' ? `<img src="/assets/thumbs/s/${x.s.split('/')[2]}.jpg" alt="" loading="lazy" decoding="async" data-l>`
-    : `<img src="/assets/thumbs/${x.s.split('/')[2]}.jpg" alt="" loading="lazy" decoding="async" data-l${x.t === 'Mobile app' ? ' class="mobt"' : ''}>`;
+  const TV = window.THV ? '?v=' + window.THV : '';
+  const thumb = x => x.t === 'Website' ? `<img src="/assets/thumbs/s/${x.s.split('/')[2]}.jpg${TV}" alt="" loading="lazy" decoding="async" data-l>`
+    : `<img src="/assets/thumbs/${x.s.split('/')[2]}.jpg${TV}" alt="" loading="lazy" decoding="async" data-l${x.t === 'Mobile app' ? ' class="mobt"' : ''}>`;
   const card = (x, k) => `<a class="wc" href="${x.s}" style="animation-delay:${(k % PAGE % 6) * .05}s"><div class="im">${thumb(x)}<div class="ov"><div class="tg"><span>${esc(x.t)}</span>${x.t === 'Website' ? `<span>${esc(x.a)}</span>` : `<span>${esc(x.a)}</span>`}</div><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div class="nm">${esc(x.n)}</div>${x.t === 'Website' ? `<div class="sw">${x.c.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : ''}</div></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div><div class="bt"><b>${esc(x.i)}</b><span>${x.t === 'Website' ? 'Client + Admin' : esc(x.t) + ' demo'}</span></div></a>`;
   let list = [], shown = 0;
   const filter = () => { const q = st.q.toLowerCase().trim();
@@ -204,7 +204,7 @@ if (cf) {
   const est = new URLSearchParams(location.search).get('est'); if (est) cf.querySelector('[name=msg]').value = est + '\n\nAbout my business: ';
   cf.addEventListener('submit', e => { e.preventDefault(); const d = new FormData(cf), o = Object.fromEntries(d); o.svc = d.getAll('svc').join(', '); o.at = new Date().toISOString();
     try { const k = 'tb-enquiries', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(o); localStorage.setItem(k, JSON.stringify(a)); } catch (x) {}
-    const body = `Name: ${o.name}\nEmail: ${o.email}\nCompany: ${o.company}\nServices: ${o.svc}\nBudget: ${o.budget}\n\n${o.msg}`;
+    const body = `Name: ${o.name}\nEmail: ${o.email}\nCompany: ${o.company}\nServices: ${o.svc}\nTimeline: ${o.timeline}\n\n${o.msg}`;
     cf.parentElement.innerHTML = `<div class="okm"><b>✓</b><h3 class="h3" style="margin:18px 0 10px">Thanks, ${esc(o.name.split(' ')[0])}!</h3><p class="mu">Your enquiry is ready. We reply within 24 hours.</p><a class="btn ac" style="margin-top:26px" href="mailto:hello@telebuck.com?subject=${encodeURIComponent('Project enquiry — ' + o.svc)}&body=${encodeURIComponent(body)}">Send via email ↗</a></div>`;
   });
 }

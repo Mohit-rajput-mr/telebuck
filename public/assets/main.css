@@ -760,3 +760,6 @@ img.mobt{object-fit:contain!important;background:radial-gradient(ellipse at 50% 
 /* inverse grid on the white strip (aligned with the dark-side grid) */
 .hxsp{background-color:#ecebe6;background-image:linear-gradient(rgba(0,0,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.07) 1px,transparent 1px);background-size:64px 64px}
 .hxgrid{-webkit-mask-image:none;mask-image:none}
+
+select option{background:#fff;color:#111}
+.seg input:checked+span{background:var(--fg);color:var(--bg)}.seg input:checked+span small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
