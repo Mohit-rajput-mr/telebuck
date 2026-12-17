@@ -290,6 +290,30 @@ if (cf) {
     else { const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); io2.unobserve(e.target); } }), { threshold: .2 }); scs.forEach(c => io2.observe(c)); }
     if (matchMedia('(hover:hover) and (min-width:901px)').matches) scs.forEach(c => { const im = c.querySelector('.sci'); if (!im) return;
       im.addEventListener('pointermove', e => { const r = im.getBoundingClientRect(); im.style.setProperty('--gx', (e.clientX - r.left) + 'px'); im.style.setProperty('--gy', (e.clientY - r.top) + 'px'); }, { passive: true }); }); }
+  /* featured work: 3D ring — auto-rotates, drag / arrows / dots, front card opens */
+  { const box = document.querySelector('[data-c3]');
+    if (box) { const ring = box.querySelector('.c3r'), cs = [...ring.children], N = cs.length, st = 360 / N, dots = [...box.querySelectorAll('[data-d]')], stage = box.querySelector('.c3s');
+      let idx = 0, ang = 0, vis = false, hold = false, tm = 0;
+      const geo = () => { const w = ring.offsetWidth, rad = Math.round(w / 2 / Math.tan(Math.PI / N) + 34); box.style.setProperty('--rad', rad + 'px'); box.style.setProperty('--st', st + 'deg'); };
+      const paint = () => { ring.style.setProperty('--ang', ang + 'deg');
+        cs.forEach((c, i) => { let d = ((i * st + ang) % 360 + 360) % 360; if (d > 180) d -= 360; const a = Math.abs(d) / 180;
+          c.style.setProperty('--o', (1 - a * .75).toFixed(2)); c.style.setProperty('--b', (1 - a * .6).toFixed(2)); c.classList.toggle('on', i === idx); c.tabIndex = i === idx ? 0 : -1; });
+        dots.forEach((d, i) => d.setAttribute('aria-selected', i === idx)); };
+      const go = (i, anim = true) => { const tgt = ((i % N) + N) % N; let diff = tgt - idx; if (diff > N / 2) diff -= N; if (diff < -N / 2) diff += N; idx = tgt; ang -= diff * st; ring.classList.toggle('an', anim); paint(); arm(); };
+      const arm = () => { clearTimeout(tm); if (vis && !hold && !RM) tm = setTimeout(() => go(idx + 1), 3200); };
+      geo(); paint(); addEventListener('resize', () => { geo(); });
+      new IntersectionObserver(es => { vis = es[0].isIntersecting; arm(); }, { threshold: .3 }).observe(box);
+      box.addEventListener('pointerenter', () => { hold = true; clearTimeout(tm); }); box.addEventListener('pointerleave', () => { hold = false; arm(); });
+      box.querySelector('[data-cprev]').onclick = () => go(idx - 1); box.querySelector('[data-cnext]').onclick = () => go(idx + 1);
+      dots.forEach((d, i) => d.onclick = () => go(i));
+      box.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { go(idx + 1); e.preventDefault(); } if (e.key === 'ArrowLeft') { go(idx - 1); e.preventDefault(); } });
+      let sx = 0, sa = 0, drag = false, moved = false;
+      stage.addEventListener('pointerdown', e => { if (e.button) return; drag = true; moved = false; sx = e.clientX; sa = ang; ring.classList.remove('an'); clearTimeout(tm); });
+      addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - sx; if (Math.abs(dx) > 6) moved = true; if (moved) { ang = sa + dx * .35; ring.style.setProperty('--ang', ang + 'deg'); } }, { passive: true });
+      addEventListener('pointerup', () => { if (!drag) return; drag = false; if (moved) { const k = Math.round(-ang / st); idx = ((k % N) + N) % N; ang = -k * st; ring.classList.add('an'); paint(); arm(); } });
+      cs.forEach((c, i) => c.addEventListener('click', e => { if (moved || i !== idx) { e.preventDefault(); if (!moved) go(i); } }));
+      stage.addEventListener('dragstart', e => e.preventDefault());
+    } }
   /* HUD coordinates follow pointer over map */
   const co = document.querySelector('[data-coord]'), map = co && co.closest('.hmap');
   if (co && map) map.addEventListener('pointermove', e => { const r = map.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
