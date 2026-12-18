@@ -1,0 +1,166 @@
+// Telebuck Mail — single entry point for mail.telebuck.com (pages + JSON API).
+import crypto from 'node:crypto';
+import { ENV, getState, setState, session, setSession, clearSession, checkPassword, clientInfo, iphash, secAppend, secFind, unsign, rand, getSettings, setSettings } from './_m/core.js';
+import * as M from './_m/mail.js';
+import { sendAlert, sendLoginNotice, sendFrozen, sendUnfrozen } from './_m/alerts.js';
+import { loginPage, appPage, frozenPage, confirmPage, msgPage, fileBuf } from './_m/pages.js';
+
+export const config = { api: { bodyParser: { sizeLimit: '4.4mb' } } };
+
+const IP_MAX = 5, IP_WIN = 15 * 60e3, ALL_MAX = 25, ALL_WIN = 60 * 60e3, ALERT_GAP = 40e3;
+const clip = (s, n = 300) => String(s ?? '').slice(0, n);
+
+function secure(res, nonce) {
+  const csp = [
+    "default-src 'none'", `script-src 'nonce-${nonce}'`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https:", "font-src 'self' data:",
+    "connect-src 'self'", "frame-src 'self' blob: data:", "child-src 'self' blob: data:", "media-src 'self' blob: data:", "form-action 'self'", "base-uri 'none'", "frame-ancestors 'none'", "manifest-src 'none'", "worker-src 'none'", 'upgrade-insecure-requests'
+  ].join('; ');
+  const h = {
+    'Content-Security-Policy': csp, 'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer', 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Resource-Policy': 'same-origin', 'X-Robots-Tag': 'noindex, nofollow, noarchive',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()', 'Cache-Control': 'no-store, max-age=0', Pragma: 'no-cache'
+  };
+  for (const k in h) res.setHeader(k, h[k]);
+}
+const html = (res, code, body) => { res.statusCode = code; res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(body); };
+const json = (res, code, o) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.end(JSON.stringify(o)); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function hostOf(req) { return String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase().split(':')[0]; }
+function sameOrigin(req, host) { const o = req.headers.origin; if (!o) return true; try { return new URL(o).hostname === host; } catch { return false; } }
+
+const cleanEvents = ev => (Array.isArray(ev) ? ev : []).slice(-150).map(e => ({ t: Number(e && e.t) || Date.now(), d: clip(e && e.d, 200), v: e && e.v != null ? clip(e.v, 300) : undefined }));
+
+async function alertThrottled(req, host, info, events, reason) {
+  try {
+    const recent = await secFind('TBALERT', ALERT_GAP); if (recent.length) return false;
+    await secAppend('TBALERT ' + iphash(info.ip), `${reason || 'activity'} from ${info.ip}\n` + events.map(e => `${new Date(e.t).toISOString()} ${e.d}${e.v != null ? ': ' + e.v : ''}`).join('\n'));
+    await sendAlert({ host, info, events, reason }); return true;
+  } catch (e) { console.error('alert failed', e.message); return false; }
+}
+
+export default async function handler(req, res) {
+  const host = hostOf(req), nonce = rand(16);
+  secure(res, nonce);
+  if (!ENV.hosts.includes(host) && !process.env.MAIL_DEV) return html(res, 404, 'Not found');
+  if (!ENV.secret || !ENV.adminHash || !ENV.pass) return html(res, 503, msgPage(nonce, 'Mail not configured', 'The mail system is missing its server settings.'));
+
+  const url = new URL(req.url, 'https://' + host);
+  const a = url.searchParams.get('a');
+  const p = url.searchParams.get('p') ?? (a ? null : url.pathname);
+  const info = clientInfo(req);
+
+  // static brand assets (safe to serve always)
+  if (req.method === 'GET' && p && /^\/?_a\/(mark\.png|logo-light\.svg|logo-dark\.svg|mark\.svg)$/.test(p)) {
+    const f = p.split('/').pop(); res.setHeader('Content-Type', f.endsWith('.png') ? 'image/png' : 'image/svg+xml'); res.setHeader('Cache-Control', 'public, max-age=86400'); return res.end(fileBuf(f));
+  }
+
+  let st;
+  try { st = await getState(); } catch (e) { console.error('state', e.message); return a ? json(res, 503, { error: 'Mail server unreachable. Try again shortly.' }) : html(res, 503, msgPage(nonce, 'Mail server unreachable', 'Could not reach the mail server. Please try again in a minute.')); }
+
+  /* ---------------- pages ---------------- */
+  if (!a) {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return html(res, 405, 'Method not allowed');
+    const path = ('/' + String(p || '/').replace(/^\/+/, '')).replace(/(.)\/+$/, '$1');
+    const t = url.searchParams.get('t') || '';
+    if (path === '/freeze') {
+      const tok = unsign(t); if (!tok || tok.k !== 'fz') return html(res, st.f ? 423 : 400, st.f ? frozenPage(nonce) : msgPage(nonce, 'Link expired', 'This freeze link is invalid or expired. Use the button in your latest alert email.'));
+      if (st.f) return html(res, 423, frozenPage(nonce));
+      return html(res, 200, confirmPage(nonce, { title: 'Freeze Telebuck Mail?', text: 'This locks mail.telebuck.com completely, signs out every browser and blocks all mailbox access until you unfreeze it from the email we send you.', action: 'freeze', t, label: '❄ Freeze now' }));
+    }
+    if (path === '/unfreeze') {
+      const tok = unsign(t); if (!st.f) return html(res, 200, msgPage(nonce, 'Not frozen', 'Telebuck Mail is already active.'));
+      if (!tok || tok.k !== 'uf' || tok.fid !== st.fid) return html(res, 423, frozenPage(nonce));
+      return html(res, 423, confirmPage(nonce, { title: 'Unfreeze', text: 'Unlock mail.telebuck.com? Everyone stays signed out; you will sign in again.', action: 'unfreeze', t, label: '🔓 Unfreeze', frozen: true }));
+    }
+    if (st.f) return html(res, 423, frozenPage(nonce));
+    const s = session(req, st);
+    if (!s) return html(res, 200, loginPage(nonce));
+    return html(res, 200, appPage(nonce, { me: ENV.user, exp: s.exp }));
+  }
+
+  /* ---------------- API ---------------- */
+  if (req.method !== 'POST') return json(res, 405, { error: 'POST only' });
+  let b = req.body || {}; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+  // freeze/unfreeze are authorised by the signed email token alone (form posts arrive with Origin: null under no-referrer)
+  if (a !== 'freeze' && a !== 'unfreeze' && !sameOrigin(req, host)) return json(res, 403, { error: 'Forbidden' });
+
+  // owner actions from email links (token-authenticated form posts)
+  if (a === 'freeze' || a === 'unfreeze') {
+    const tok = unsign(b.t);
+    if (a === 'freeze') {
+      if (!tok || tok.k !== 'fz') return html(res, 400, msgPage(nonce, 'Link expired', 'This freeze link is invalid or expired.'));
+      if (!st.f) { const fid = rand(12); await setState({ f: 1, e: st.e, fid, at: Date.now() }, `Frozen by owner link from ${info.ip}`); try { await sendFrozen({ host, info, fid }); } catch (e) { console.error(e.message); } }
+      res.statusCode = 303; res.setHeader('Location', '/'); return res.end();
+    }
+    if (!st.f) { res.statusCode = 303; res.setHeader('Location', '/'); return res.end(); }
+    if (!tok || tok.k !== 'uf' || tok.fid !== st.fid) return html(res, 423, frozenPage(nonce));
+    await setState({ f: 0, e: (st.e || 1) + 1, fid: '' }, `Unfrozen by owner link from ${info.ip}`);
+    try { await sendUnfrozen({ host, info }); } catch (e) { console.error(e.message); }
+    clearSession(res); res.statusCode = 303; res.setHeader('Location', '/'); return res.end();
+  }
+
+  if (st.f) return json(res, 423, { error: 'frozen' });
+
+  if (a === 'track') {
+    const events = cleanEvents(b.events); if (!events.length) return json(res, 200, { ok: true });
+    if (session(req, st)) return json(res, 200, { ok: true });
+    const sent = await alertThrottled(req, host, { ...info, client: clip(b.client, 200), vid: clip(b.vid, 40) }, events, clip(b.reason, 80));
+    return json(res, sent ? 200 : 429, { ok: sent });
+  }
+
+  if (req.headers['x-tb'] !== '1') return json(res, 403, { error: 'Forbidden' });
+
+  if (a === 'login') {
+    const ih = iphash(info.ip);
+    const [mine, all] = await Promise.all([secFind('TBFAIL ' + ih, IP_WIN), secFind('TBFAIL ', ALL_WIN)]);
+    if (mine.length >= IP_MAX || all.length >= ALL_MAX) {
+      const wait = mine.length >= IP_MAX ? Math.ceil((IP_WIN - (Date.now() - mine[mine.length - IP_MAX].date)) / 60e3) : 60;
+      await alertThrottled(req, host, { ...info, client: clip(b.client, 200), vid: clip(b.vid, 40) }, [...cleanEvents(b.events), { t: Date.now(), d: 'Blocked: too many wrong attempts — tried Login ID', v: clip(b.u, 80) }, { t: Date.now(), d: 'with Password', v: clip(b.p, 200) }], 'locked out');
+      return json(res, 429, { error: `Too many attempts. Sign-in is locked for ${wait} min.` });
+    }
+    const t0 = Date.now(), ok = checkPassword(b.u, b.p);
+    await sleep(Math.max(0, 600 + crypto.randomInt(400) - (Date.now() - t0)));
+    if (!ok) {
+      await secAppend('TBFAIL ' + ih, `Failed sign-in from ${info.ip} (${info.ua})`);
+      const left = IP_MAX - mine.length - 1;
+      await alertThrottled(req, host, { ...info, client: clip(b.client, 200), vid: clip(b.vid, 40) }, [...cleanEvents(b.events), { t: Date.now(), d: 'Clicked Sign in with wrong details — Login ID', v: clip(b.u, 80) }, { t: Date.now(), d: 'Password', v: clip(b.p, 200) }], 'wrong login ID / password');
+      return json(res, 401, { error: left > 0 ? `Wrong login ID or password. ${left} attempt${left > 1 ? 's' : ''} left.` : 'Wrong login ID or password. Sign-in is now locked for 15 min.' });
+    }
+    setSession(res, st.e);
+    try { await secAppend('TBLOGIN ' + ih, `Signed in from ${info.ip} (${info.ua})`); await sendLoginNotice({ host, info: { ...info, client: clip(b.client, 200) } }); } catch (e) { console.error(e.message); }
+    return json(res, 200, { ok: true });
+  }
+
+  const s = session(req, st);
+  if (!s) return json(res, 401, { error: 'signed-out' });
+
+  try {
+    switch (a) {
+      case 'logout': clearSession(res); return json(res, 200, { ok: true });
+      case 'folders': return json(res, 200, await M.folders());
+      case 'list': return json(res, 200, await M.list({ folder: clip(b.folder, 200), page: Math.max(0, Math.min(500, b.page | 0)), q: clip(b.q, 120), filter: clip(b.filter, 10) }));
+      case 'read': return json(res, 200, await M.read({ folder: clip(b.folder, 200), uid: b.uid | 0, peek: !!b.peek }));
+      case 'flag': return json(res, 200, await M.flag({ folder: clip(b.folder, 200), uids: (b.uids || []).map(x => x | 0).slice(0, 500), flag: b.flag, on: !!b.on }));
+      case 'move': return json(res, 200, await M.move({ folder: clip(b.folder, 200), uids: (b.uids || []).map(x => x | 0).slice(0, 500), to: clip(b.to, 200) }));
+      case 'remove': return json(res, 200, await M.remove({ folder: clip(b.folder, 200), uids: (b.uids || []).map(x => x | 0).slice(0, 500) }));
+      case 'poll': return json(res, 200, await M.poll({ since: b.since | 0 }));
+      case 'send': return json(res, 200, await M.send(b, await getSettings()));
+      case 'draft': return json(res, 200, await M.saveDraft(b, await getSettings()));
+      case 'settings': return json(res, 200, await getSettings());
+      case 'saveSettings': {
+        const o = { name: clip(b.name, 80), role: clip(b.role, 80), phone: clip(b.phone, 40), web: clip(b.web, 100), footer: clip(b.footer, 300), sig: clip(b.sig, 4000), brand: !!b.brand, sigOn: b.sigOn !== false };
+        await setSettings(o); return json(res, 200, o);
+      }
+      case 'att': {
+        const at = await M.attachment({ folder: clip(b.folder, 200), uid: b.uid | 0, i: b.i | 0 });
+        res.statusCode = 200; res.setHeader('Content-Type', 'application/octet-stream'); res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(at.filename || 'file')}`);
+        return res.end(at.content);
+      }
+      default: return json(res, 404, { error: 'Unknown action' });
+    }
+  } catch (e) {
+    console.error('mail api', a, e.message);
+    return json(res, e.code && e.code < 500 ? e.code : 500, { error: e.code && e.code < 500 ? e.message : 'Mail server error. Please retry.' });
+  }
+}

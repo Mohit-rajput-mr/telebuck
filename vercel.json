@@ -28,5 +28,36 @@
         }
       ]
     }
-  ]
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "mail.telebuck.com"
+        }
+      ],
+      "destination": "/api/mail?p=/$1"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "telebuck-mail.vercel.app"
+        }
+      ],
+      "destination": "/api/mail?p=/$1"
+    }
+  ],
+  "functions": {
+    "api/mail.js": {
+      "includeFiles": "mailapp/**",
+      "maxDuration": 30
+    },
+    "api/contact.js": {
+      "maxDuration": 15
+    }
+  }
 }
