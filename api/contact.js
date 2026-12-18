@@ -1,0 +1,49 @@
+// Vercel serverless function: contact form -> notify contact@telebuck.com + auto-reply to sender.
+// Env: SMTP_PASS (required), SMTP_USER (default contact@telebuck.com), SMTP_HOST, SMTP_PORT.
+import nodemailer from 'nodemailer';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clip = (s, n) => String(s ?? '').slice(0, n).trim();
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return res.status(405).json({ ok: false, error: 'Method not allowed' }); }
+  let b = req.body;
+  if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
+  b = b || {};
+  if (b.website) return res.status(200).json({ ok: true }); // honeypot
+
+  const f = {
+    name: clip(b.name, 120), email: clip(b.email, 200), company: clip(b.company, 160), svc: clip(b.svc, 300),
+    budget: clip(b.budget, 80), timeline: clip(b.timeline, 80), msg: clip(b.msg, 5000), page: clip(b.page, 300)
+  };
+  if (!f.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return res.status(400).json({ ok: false, error: 'Please enter your name and a valid email.' });
+  if (!process.env.SMTP_PASS) return res.status(500).json({ ok: false, error: 'Mail is not configured yet.' });
+
+  const user = process.env.SMTP_USER || 'contact@telebuck.com';
+  const port = Number(process.env.SMTP_PORT || 465);
+  const tx = nodemailer.createTransport({ host: process.env.SMTP_HOST || 'smtp.hostinger.com', port, secure: port === 465, auth: { user, pass: process.env.SMTP_PASS } });
+
+  const rows = [['Name', f.name], ['Email', f.email], ['Company', f.company], ['Services', f.svc], ['Budget', f.budget], ['Timeline', f.timeline], ['From page', f.page]]
+    .filter(r => r[1]).map(([k, v]) => `<tr><td style="padding:6px 14px 6px 0;color:#666">${k}</td><td style="padding:6px 0"><b>${esc(v)}</b></td></tr>`).join('');
+  const first = esc(f.name.split(' ')[0]);
+  const wrap = inner => `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#111"><div style="height:4px;background:linear-gradient(90deg,#FF7A00,#7A16EE,#2457F4)"></div><div style="padding:24px 4px">${inner}</div><p style="color:#888;font-size:12px;border-top:1px solid #eee;padding-top:12px">Telebuck · Websites, ERP, CRM &amp; apps · <a href="https://telebuck.com" style="color:#6028F0">telebuck.com</a></p></div>`;
+
+  try {
+    await tx.sendMail({
+      from: `"Telebuck Website" <${user}>`, to: user, replyTo: `"${f.name.replace(/"/g, '')}" <${f.email}>`,
+      subject: `New enquiry: ${f.name}${f.svc ? ' — ' + f.svc : ''}`,
+      text: `${rows.replace(/<[^>]+>/g, ' ')}\n\n${f.msg}`,
+      html: wrap(`<h2 style="margin:0 0 14px">New website enquiry</h2><table style="font-size:14px">${rows}</table><p style="white-space:pre-wrap;background:#f6f6f4;padding:14px;border-radius:8px">${esc(f.msg) || '<i>No message</i>'}</p><p style="color:#666;font-size:13px">Hit reply to answer ${first} directly.</p>`)
+    });
+    await tx.sendMail({
+      from: `"Telebuck" <${user}>`, to: f.email, replyTo: user,
+      subject: 'Thanks, we received your enquiry — Telebuck',
+      text: `Hi ${f.name.split(' ')[0]},\n\nThanks for contacting Telebuck. We've received your enquiry${f.svc ? ' about ' + f.svc : ''} and will reply within 24 hours.\n\nYour message:\n${f.msg}\n\n— Team Telebuck\ncontact@telebuck.com · telebuck.com`,
+      html: wrap(`<h2 style="margin:0 0 14px">Thanks, ${first}! 👋</h2><p>We've received your enquiry${f.svc ? ' about <b>' + esc(f.svc) + '</b>' : ''} and our team will get back to you within <b>24 hours</b>.</p>${f.msg ? `<p style="color:#666;font-size:13px;margin-bottom:4px">Your message</p><p style="white-space:pre-wrap;background:#f6f6f4;padding:14px;border-radius:8px">${esc(f.msg)}</p>` : ''}<p>Just reply to this email if you'd like to add anything.</p><p>— Team Telebuck</p>`)
+    });
+    return res.status(200).json({ ok: true });
+  } catch (e) {
+    console.error('contact mail failed:', e && e.message);
+    return res.status(502).json({ ok: false, error: 'Could not send right now.' });
+  }
+}

@@ -2,6 +2,14 @@
   "name": "telebuck",
   "private": true,
   "type": "module",
-  "scripts": { "build": "node build/build.mjs", "dev": "node build/build.mjs && npx serve dist" },
-  "engines": { "node": ">=18" }
+  "scripts": {
+    "build": "node build/build.mjs",
+    "dev": "node build/build.mjs && npx serve dist"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
 }

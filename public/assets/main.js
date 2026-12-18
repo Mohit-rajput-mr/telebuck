@@ -209,10 +209,16 @@ if (cf) {
   const s = new URLSearchParams(location.search).get('s');
   if (s) { const k = s.toLowerCase(), want = /store|commerce/.test(k) ? 'E-commerce' : /erp|crm/.test(k) ? 'ERP / CRM' : /app/.test(k) ? 'Mobile app' : /tool/.test(k) ? 'Internal tool' : /web/.test(k) ? 'Website' : ''; if (want) $$('input[name=svc]', cf).forEach(i => i.checked = i.value === want); }
   const est = new URLSearchParams(location.search).get('est'); if (est) cf.querySelector('[name=msg]').value = est + '\n\nAbout my business: ';
-  cf.addEventListener('submit', e => { e.preventDefault(); const d = new FormData(cf), o = Object.fromEntries(d); o.svc = d.getAll('svc').join(', '); o.at = new Date().toISOString();
+  cf.addEventListener('submit', async e => { e.preventDefault(); const d = new FormData(cf), o = Object.fromEntries(d); o.svc = d.getAll('svc').join(', '); o.at = new Date().toISOString(); o.page = location.pathname;
     try { const k = 'tb-enquiries', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(o); localStorage.setItem(k, JSON.stringify(a)); } catch (x) {}
+    const btn = cf.querySelector('[type=submit]'), lbl = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+    let ok = false, err = '';
+    try { const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); const j = await r.json().catch(() => ({})); ok = r.ok && j.ok; err = j.error || ''; } catch (x) {}
+    if (!ok && /valid email/.test(err)) { if (btn) { btn.disabled = false; btn.innerHTML = lbl; } alert(err); return; }
+    const first = esc((o.name || '').split(' ')[0]);
+    if (ok) { cf.parentElement.innerHTML = `<div class="okm"><b>✓</b><h3 class="h3" style="margin:18px 0 10px">Thanks, ${first}!</h3><p class="mu">We received your enquiry and sent a confirmation to ${esc(o.email)}. We reply within 24 hours.</p></div>`; return; }
     const body = `Name: ${o.name}\nEmail: ${o.email}\nCompany: ${o.company}\nServices: ${o.svc}\nBudget: ${o.budget}\nTimeline: ${o.timeline}\n\n${o.msg}`;
-    cf.parentElement.innerHTML = `<div class="okm"><b>✓</b><h3 class="h3" style="margin:18px 0 10px">Thanks, ${esc(o.name.split(' ')[0])}!</h3><p class="mu">Your enquiry is ready. We reply within 24 hours.</p><a class="btn ac" style="margin-top:26px" href="mailto:contact@telebuck.com?subject=${encodeURIComponent('Project enquiry — ' + o.svc)}&body=${encodeURIComponent(body)}">Send via email ↗</a></div>`;
+    cf.parentElement.innerHTML = `<div class="okm"><b>!</b><h3 class="h3" style="margin:18px 0 10px">Almost there, ${first}</h3><p class="mu">We couldn't send it automatically. Tap below to send it from your email app.</p><a class="btn ac" style="margin-top:26px" href="mailto:contact@telebuck.com?subject=${encodeURIComponent('Project enquiry — ' + o.svc)}&body=${encodeURIComponent(body)}">Send via email ↗</a></div>`;
   });
 }
 
