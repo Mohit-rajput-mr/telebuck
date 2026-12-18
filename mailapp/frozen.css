@@ -1,5 +1,6 @@
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:400;font-display:swap;src:url(/_a/cp-400.woff2) format('woff2')}@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:500;font-display:swap;src:url(/_a/cp-500.woff2) format('woff2')}@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;font-display:swap;src:url(/_a/cp-600.woff2) format('woff2')}@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:700;font-display:swap;src:url(/_a/cp-700.woff2) format('woff2')}
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden}
-body{font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#eaf6ff;background:radial-gradient(1200px 800px at 50% 30%,#0e3a66 0,#06182e 55%,#020812 100%);display:grid;place-items:center;user-select:none}
+body{font:15px/1.55 "Chakra Petch","Segoe UI",system-ui,Arial,sans-serif;color:#eaf6ff;background:radial-gradient(1200px 800px at 50% 30%,#0e3a66 0,#06182e 55%,#020812 100%);display:grid;place-items:center;user-select:none}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .frost{position:fixed;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 120px 40px rgba(200,235,255,.55),inset 0 0 300px 80px rgba(120,190,255,.25);
  background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px),repeating-linear-gradient(35deg,rgba(255,255,255,.03) 0 1px,transparent 1px 22px);animation:fr 3.2s ease-out both}
@@ -12,3 +13,9 @@ body{font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;c
 h1{font-size:34px;margin:14px 0 8px;letter-spacing:.02em;background:linear-gradient(180deg,#fff,#a9dcff);-webkit-background-clip:text;background-clip:text;color:transparent}
 p{color:#bfe3ff}
 .cf{margin-top:24px}.cf p{margin-bottom:16px;color:#dff3ff}.cf button{height:50px;padding:0 30px;border:0;border-radius:12px;font:600 16px inherit;font-family:inherit;color:#fff;cursor:pointer;background:linear-gradient(100deg,#389e0d,#73d13d);box-shadow:0 10px 30px rgba(56,158,13,.4)}
+
+*,*::before,*::after{border-radius:4px!important}.dot,.spin,.sw i::after{border-radius:3px!important}.top::after,.card::before,.fi.on::before,.it.un::before,.lhp i{border-radius:0!important}
+body{background:#031326}.frost{background:none}
+.ice{background:rgba(160,215,255,.1);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 0 60px rgba(140,210,255,.2)}
+h1{background:none;color:#e6f6ff;-webkit-background-clip:border-box;background-clip:border-box;text-transform:uppercase;letter-spacing:.06em}
+.cf button{background:#389e0d;box-shadow:none;text-transform:uppercase;letter-spacing:.06em}

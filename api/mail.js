@@ -51,8 +51,8 @@ export default async function handler(req, res) {
   const info = clientInfo(req);
 
   // static brand assets (safe to serve always)
-  if (req.method === 'GET' && p && /^\/?_a\/(mark\.png|logo-light\.svg|logo-dark\.svg|mark\.svg)$/.test(p)) {
-    const f = p.split('/').pop(); res.setHeader('Content-Type', f.endsWith('.png') ? 'image/png' : 'image/svg+xml'); res.setHeader('Cache-Control', 'public, max-age=86400'); return res.end(fileBuf(f));
+  if (req.method === 'GET' && p && /^\/?_a\/(mark\.png|logo-light\.svg|logo-dark\.svg|mark\.svg|cp-[4-7]00\.woff2)$/.test(p)) {
+    const f = p.split('/').pop(); res.setHeader('Content-Type', f.endsWith('.png') ? 'image/png' : f.endsWith('.woff2') ? 'font/woff2' : 'image/svg+xml'); res.setHeader('Cache-Control', 'public, max-age=604800'); return res.end(fileBuf(f));
   }
 
   let st;

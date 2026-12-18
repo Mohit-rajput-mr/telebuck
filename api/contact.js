@@ -26,20 +26,20 @@ export default async function handler(req, res) {
   const rows = [['Name', f.name], ['Email', f.email], ['Company', f.company], ['Services', f.svc], ['Budget', f.budget], ['Timeline', f.timeline], ['From page', f.page]]
     .filter(r => r[1]).map(([k, v]) => `<tr><td style="padding:6px 14px 6px 0;color:#666">${k}</td><td style="padding:6px 0"><b>${esc(v)}</b></td></tr>`).join('');
   const first = esc(f.name.split(' ')[0]);
-  const wrap = inner => `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#111"><div style="height:4px;background:linear-gradient(90deg,#FF7A00,#7A16EE,#2457F4)"></div><div style="padding:24px 4px">${inner}</div><p style="color:#888;font-size:12px;border-top:1px solid #eee;padding-top:12px">Telebuck · Websites, ERP, CRM &amp; apps · <a href="https://telebuck.com" style="color:#6028F0">telebuck.com</a></p></div>`;
+  const wrap = inner => `<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#111"><div style="height:4px;background:#6028F0"></div><div style="padding:24px 4px">${inner}</div><p style="color:#888;font-size:12px;border-top:1px solid #eee;padding-top:12px">Telebuck · Websites, ERP, CRM &amp; apps · <a href="https://telebuck.com" style="color:#6028F0">telebuck.com</a></p></div>`;
 
   try {
     await tx.sendMail({
       from: `"Telebuck Website" <${user}>`, to: user, replyTo: `"${f.name.replace(/"/g, '')}" <${f.email}>`,
       subject: `New enquiry: ${f.name}${f.svc ? ' — ' + f.svc : ''}`,
       text: `${rows.replace(/<[^>]+>/g, ' ')}\n\n${f.msg}`,
-      html: wrap(`<h2 style="margin:0 0 14px">New website enquiry</h2><table style="font-size:14px">${rows}</table><p style="white-space:pre-wrap;background:#f6f6f4;padding:14px;border-radius:8px">${esc(f.msg) || '<i>No message</i>'}</p><p style="color:#666;font-size:13px">Hit reply to answer ${first} directly.</p>`)
+      html: wrap(`<h2 style="margin:0 0 14px">New website enquiry</h2><table style="font-size:14px">${rows}</table><p style="white-space:pre-wrap;background:#f6f6f4;padding:14px;">${esc(f.msg) || '<i>No message</i>'}</p><p style="color:#666;font-size:13px">Hit reply to answer ${first} directly.</p>`)
     });
     await tx.sendMail({
       from: `"Telebuck" <${user}>`, to: f.email, replyTo: user,
       subject: 'Thanks, we received your enquiry — Telebuck',
       text: `Hi ${f.name.split(' ')[0]},\n\nThanks for contacting Telebuck. We've received your enquiry${f.svc ? ' about ' + f.svc : ''} and will reply within 24 hours.\n\nYour message:\n${f.msg}\n\n— Team Telebuck\ncontact@telebuck.com · telebuck.com`,
-      html: wrap(`<h2 style="margin:0 0 14px">Thanks, ${first}! 👋</h2><p>We've received your enquiry${f.svc ? ' about <b>' + esc(f.svc) + '</b>' : ''} and our team will get back to you within <b>24 hours</b>.</p>${f.msg ? `<p style="color:#666;font-size:13px;margin-bottom:4px">Your message</p><p style="white-space:pre-wrap;background:#f6f6f4;padding:14px;border-radius:8px">${esc(f.msg)}</p>` : ''}<p>Just reply to this email if you'd like to add anything.</p><p>— Team Telebuck</p>`)
+      html: wrap(`<h2 style="margin:0 0 14px">Thanks, ${first}! 👋</h2><p>We've received your enquiry${f.svc ? ' about <b>' + esc(f.svc) + '</b>' : ''} and our team will get back to you within <b>24 hours</b>.</p>${f.msg ? `<p style="color:#666;font-size:13px;margin-bottom:4px">Your message</p><p style="white-space:pre-wrap;background:#f6f6f4;padding:14px;">${esc(f.msg)}</p>` : ''}<p>Just reply to this email if you'd like to add anything.</p><p>— Team Telebuck</p>`)
     });
     return res.status(200).json({ ok: true });
   } catch (e) {

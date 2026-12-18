@@ -114,8 +114,8 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 export function letterhead(inner, opt = {}) {
   const logo = `${ENV.site}/assets/brand/logo-dark.png`;
   return `<!doctype html><html><body style="margin:0;padding:0;background:#f4f4f6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f6;padding:24px 0"><tr><td align="center">
-<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:10px;overflow:hidden;font-family:Segoe UI,Arial,Helvetica,sans-serif;color:#1b1b1f">
-<tr><td style="height:5px;background:#6028F0;background-image:linear-gradient(90deg,#FF7A00,#7A16EE 45%,#2457F4)"></td></tr>
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;overflow:hidden;border-radius:4px;font-family:Arial,Helvetica,sans-serif;color:#1b1b1f">
+<tr><td style="height:5px;background:#6028F0"></td></tr>
 <tr><td style="padding:22px 32px 14px;border-bottom:1px solid #eee"><a href="${ENV.site}" style="text-decoration:none"><img src="${logo}" alt="Telebuck" width="168" style="display:block;width:168px;height:auto;border:0"></a></td></tr>
 <tr><td style="padding:26px 32px 8px;font-size:15px;line-height:1.6">${inner}</td></tr>
 <tr><td style="padding:18px 32px 22px;border-top:1px solid #eee;font-size:12px;color:#777;line-height:1.6">${opt.footer || 'Telebuck · Websites, ERP, CRM, internal tools &amp; mobile apps'}<br><a href="${ENV.site}" style="color:#6028F0;text-decoration:none">telebuck.com</a> · <a href="mailto:${ENV.user}" style="color:#6028F0;text-decoration:none">${ENV.user}</a></td></tr>
@@ -130,7 +130,7 @@ function buildMail(b, settings) {
   const bad = [...to, ...cc, ...bcc].find(a => !valid(a)); if (bad) throw Object.assign(new Error(`"${bad}" is not a valid address.`), { code: 400 });
   if (to.length + cc.length + bcc.length > 50) throw Object.assign(new Error('Too many recipients (max 50).'), { code: 400 });
   let body = String(b.html || '').slice(0, 2e6);
-  const html = b.brand ? letterhead(body, { footer: settings.footer ? esc(settings.footer) : '' }) : `<!doctype html><html><body style="font-family:Segoe UI,Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1b1b1f">${body}</body></html>`;
+  const html = b.brand ? letterhead(body, { footer: settings.footer ? esc(settings.footer) : '' }) : `<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#1b1b1f">${body}</body></html>`;
   const attachments = (Array.isArray(b.attachments) ? b.attachments : []).slice(0, 20).map(a => ({ filename: String(a.name || 'file').slice(0, 150), contentType: String(a.type || 'application/octet-stream'), content: Buffer.from(String(a.data || ''), 'base64') }));
   const messageId = `<${rand(12)}@telebuck.com>`;
   return {

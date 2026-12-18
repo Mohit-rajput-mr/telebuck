@@ -1,7 +1,8 @@
+@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:400;font-display:swap;src:url(/_a/cp-400.woff2) format('woff2')}@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:500;font-display:swap;src:url(/_a/cp-500.woff2) format('woff2')}@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;font-display:swap;src:url(/_a/cp-600.woff2) format('woff2')}@font-face{font-family:'Chakra Petch';font-style:normal;font-weight:700;font-display:swap;src:url(/_a/cp-700.woff2) format('woff2')}
 :root{--bg:#f3f3f6;--pane:#fff;--pane2:#fafafc;--line:#e6e6ec;--fg:#1b1b22;--mu:#6b6b78;--mu2:#9a9aa6;--hov:#f2f1fb;--sel:#e9e4ff;--acc:#6028F0;--acc2:#7A16EE;--or:#FF7A00;--blue:#2457F4;--unread:#6028F0;--shadow:0 8px 28px rgba(20,16,50,.12);--top:#13111f;--topfg:#fff;--chip:#f0eefb;--danger:#d4380d;--ok:#389e0d;--r:10px}
-html[data-theme=dark]{--bg:#0d0d14;--pane:#16161f;--pane2:#1b1b26;--line:#2a2a37;--fg:#ececf3;--mu:#a2a2b3;--mu2:#74748a;--hov:#21202e;--sel:#2c2550;--chip:#26243a;--shadow:0 10px 30px rgba(0,0,0,.5);--top:#0a0a10}
+html[data-theme=dark]{--bg:#000;--pane:#000;--pane2:#070707;--line:#222;--fg:#f2f2f2;--mu:#a0a0a8;--mu2:#6e6e78;--hov:#121212;--sel:#1a1330;--chip:#151515;--shadow:0 0 0 1px #2a2a2a;--top:#000}
 *{box-sizing:border-box;margin:0}html,body{height:100%}
-body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--fg);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+body{font:14px/1.45 "Chakra Petch","Segoe UI",system-ui,Arial,sans-serif;color:var(--fg);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
 svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mu2) 45%,transparent);border-radius:10px;border:3px solid transparent;background-clip:content-box}
@@ -117,3 +118,22 @@ html[data-theme=dark] .lhp{background:#fff}
 .av .ck{display:none}.it .av .ck{display:none}
 .ed pre{font:inherit;white-space:pre-wrap}.it time{align-self:start;padding-top:2px}
 @media(max-width:780px){.rt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rt::-webkit-scrollbar{display:none}.rt .grow{display:none}.mf{flex-wrap:wrap}.mf time{width:100%;padding-left:56px;margin-top:-4px}.mh h1{font-size:19px}}
+
+/* ===== boxy, solid-colour design ===== */
+*,*::before,*::after{border-radius:4px!important}.dot,.spin,.sw i::after{border-radius:3px!important}.top::after,.card::before,.fi.on::before,.it.un::before,.lhp i{border-radius:0!important}
+svg.i{stroke-linecap:square;stroke-linejoin:miter;stroke-width:2}
+.top::after{background:var(--acc)}
+.new,.new:hover{background:var(--acc);box-shadow:none;text-transform:uppercase;letter-spacing:.06em;font-size:13px}.new:hover{background:#4d1fd0}
+.me{background:var(--acc)}.ch .send,.btn.p{background:var(--acc)}.ch .send:hover,.btn.p:hover{filter:none;background:#4d1fd0}
+.lhp i{background:var(--acc)}.sk i{background:var(--line);animation:none}
+.lh h2,.mh h1,.modal header h3,.zero h3{text-transform:uppercase;letter-spacing:.03em}
+.fi.on::before{top:0;bottom:0;width:4px}.it.un::before{width:4px}
+.card,.cmp,.att,.qr button,.modal,.menu,.toast{box-shadow:none;border:1px solid var(--line)}
+.search input{border:1px solid rgba(255,255,255,.18)}
+html[data-theme=dark] .search input{background:#111}html[data-theme=dark] .search input:focus{background:#fff}
+html[data-theme=dark] .rt,html[data-theme=dark] .ch,html[data-theme=dark] .tb{background:#000}
+html[data-theme=dark] .it.on{background:var(--sel)}html[data-theme=dark] .lhp{background:#fff}
+html[data-theme=dark] .mbody iframe{outline:1px solid #222}
+.toast{background:#111;border-color:#333}.sw i::after{box-shadow:none}
+html[data-theme=dark] .edw{background:#fff;color:#1b1b22}html[data-theme=dark] .ed:empty::before{color:#888}html[data-theme=dark] .ed blockquote{border-color:#ddd;color:#555}
+html[data-theme=dark] .lhp{border-color:#ddd}

@@ -10,8 +10,8 @@
     inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
     sent: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
     drafts: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>',
-    archive: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
-    junk: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    archive: '<rect x="2" y="3" width="20" height="5"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+    junk: '<rect x="3" y="3" width="18" height="18"/><path d="M3 3l18 18"/>',
     trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/>',
     folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     move: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m12 15 3-3-3-3M8 12h7"/>',
@@ -21,17 +21,17 @@
     replyAll: '<path d="M7 17 2 12l5-5"/><path d="M12 17 7 12l5-5"/><path d="M22 18v-2a4 4 0 0 0-4-4H7"/>',
     forward: '<path d="m15 17 5-5-5-5"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/>',
     refresh: '<path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/>',
-    search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-    moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
-    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+    search: '<rect x="4" y="4" width="13" height="13"/><path d="m21 21-4-4"/>',
+    gear: '<rect x="9" y="9" width="6" height="6"/><path d="M10 2h4v3l2 1 2-2 3 3-2 2 1 2h3v4h-3l-1 2 2 2-3 3-2-2-2 1v3h-4v-3l-2-1-2 2-3-3 2-2-1-2H2v-4h3l1-2-2-2 3-3 2 2 2-1z"/>',
+    sun: '<rect x="8" y="8" width="8" height="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+    moon: '<path d="M10 3H3v18h18v-7H10z"/>',
+    bell: '<path d="M6 3h12v13l3 2H3l3-2z"/><path d="M10 21h4"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', back: '<path d="m15 18-6-6 6-6"/>',
-    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    more: '<rect x="4" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="18" y="11" width="2" height="2"/>',
     check: '<path d="M20 6 9 17l-5-5"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', plus: '<path d="M12 5v14M5 12h14"/>',
     pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
     print: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
-    mail: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+    mail: '<rect x="2" y="4" width="20" height="16"/><path d="m22 7-10 6L2 7"/>',
     mailOpen: '<path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6Z"/><path d="m22 10-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"/>',
     download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
     bold: '<path d="M6 4h8a4 4 0 0 1 0 8H6zM6 12h9a4 4 0 0 1 0 8H6z"/>', italic: '<path d="M19 4h-9M14 20H5M15 4 9 20"/>',
@@ -42,16 +42,17 @@
     alignL: '<path d="M17 10H3M21 6H3M21 14H3M17 18H3"/>', alignC: '<path d="M18 10H6M21 6H3M21 14H3M18 18H6"/>',
     eraser: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
     expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>', shrink: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>',
-    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    image: '<rect x="3" y="3" width="18" height="18"/><rect x="7" y="7" width="4" height="4"/><path d="M21 15l-5-5L5 21"/>',
     logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
-    keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
-    selAll: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-4 1.5"/><path d="M4 5v7c0 6 8 10 8 10"/>'
+    keyboard: '<rect x="2" y="6" width="20" height="12"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    selAll: '<rect x="3" y="3" width="18" height="18"/><path d="m8 12 3 3 5-6"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-4 1.5"/><path d="M4 5v7c0 6 8 10 8 10"/>'
   };
   const ic = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[n] || P.folder}</svg>`;
   const ROLEIC = { inbox: 'inbox', sent: 'sent', drafts: 'drafts', archive: 'archive', junk: 'junk', trash: 'trash' };
   const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+  const PAL = ['#6028F0', '#2457F4', '#FF6D00', '#0E8A5F', '#C0262D', '#7A16EE', '#0B7285', '#9A6700'];
   const ini = (n, a) => { const s = String(n || a || '?').replace(/["']/g, '').trim(); const p = s.split(/[\s.@_-]+/).filter(Boolean); return ((p[0] || '?')[0] + (p[1] ? p[1][0] : '')).toUpperCase(); };
-  const avatar = (n, a, cls = '') => `<span class="av ${cls}" style="background:hsl(${hue(a || n)} 55% 48%)">${esc(ini(n, a))}<span class="ck">${ic('check')}</span></span>`;
+  const avatar = (n, a, cls = '') => `<span class="av ${cls}" style="background:${PAL[hue(a || n) % PAL.length]}">${esc(ini(n, a))}<span class="ck">${ic('check')}</span></span>`;
   const who = x => x ? (x.name || x.address || '') : '';
   const fmtAddr = x => x.name ? `${x.name} <${x.address}>` : x.address;
   const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(0) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
@@ -80,7 +81,7 @@
   const learn = arr => { let ch = 0; (arr || []).forEach(x => { if (!x || !x.address || x.address.toLowerCase() === ME) return; const k = x.address.toLowerCase(); const c = contacts[k] || { n: '', c: 0 }; c.n = x.name || c.n; c.c++; contacts[k] = c; ch++; }); if (ch) LS.set('contacts', contacts); };
 
   /* ================= theme ================= */
-  const applyTheme = () => { const t = LS.get('theme', 'system'); const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light'; const b = $('[data-a=theme]'); if (b) b.innerHTML = ic(dark ? 'sun' : 'moon'); };
+  const applyTheme = () => { const t = LS.get('theme', 'black'); const dark = t === 'black' || t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.dataset.theme = dark ? 'dark' : 'light'; const b = $('[data-a=theme]'); if (b) b.innerHTML = ic(dark ? 'sun' : 'moon'); };
 
   /* ================= shell ================= */
   const root = $('#root');
@@ -195,7 +196,7 @@
   $('#items').addEventListener('scroll', e => { const el = e.target; if (!S.loading && S.page + 1 < S.pages && el.scrollTop + el.clientHeight > el.scrollHeight - 300) { S.loading = true; loadList({ more: true, keep: true }).finally(() => S.loading = false); } });
 
   /* ================= read ================= */
-  const BASE_CSS = '<style>html,body{margin:0;padding:0;background:#fff}body{font:14.5px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#1b1b22;word-break:break-word;overflow-wrap:anywhere;padding:2px}img{max-width:100%;height:auto}a{color:#2457F4}pre{white-space:pre-wrap;font:inherit;margin:0}blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #ddd;color:#555}table{max-width:100%}</style>';
+  const BASE_CSS = '<style>@font-face{font-family:\'Chakra Petch\';font-weight:400;src:url(/_a/cp-400.woff2) format(\'woff2\')}@font-face{font-family:\'Chakra Petch\';font-weight:600;src:url(/_a/cp-600.woff2) format(\'woff2\')}@font-face{font-family:\'Chakra Petch\';font-weight:700;src:url(/_a/cp-700.woff2) format(\'woff2\')}html,body{margin:0;padding:0;background:#fff}body{font:14.5px/1.55 "Chakra Petch","Segoe UI",Arial,sans-serif;color:#1b1b22;word-break:break-word;overflow-wrap:anywhere;padding:2px}img{max-width:100%;height:auto}a{color:#2457F4}pre{white-space:pre-wrap;font:inherit;margin:0}blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #ddd;color:#555}table{max-width:100%}</style>';
   function clean(html, allowImg) {
     const d = new DOMParser().parseFromString(html, 'text/html'); let blocked = 0;
     d.querySelectorAll('script,iframe,frame,frameset,object,embed,applet,form,base,meta,link,noscript,template,portal').forEach(e => e.remove());
@@ -255,7 +256,7 @@
       <div class="mh"><h1>${esc(m.subject || '(no subject)')}</h1><div class="mf">${avatar(f.name, f.address)}<div class="w"><div class="n">${esc(f.name || f.address)} <span>&lt;${esc(f.address)}&gt;</span></div><div class="to" title="${esc(rcpt)}">${esc(rcpt)}</div></div><time>${esc(dLong(m.date))}</time></div></div>
       ${c.blocked ? `<div class="imgs">${ic('image')}<span style="flex:1">Pictures and remote content were blocked to protect your privacy.</span><button data-a="showImg">Show</button><button data-a="trustImg">Always show from sender</button></div>` : ''}
       <div class="mbody" id="mbody"></div>
-      ${m.atts.length ? `<div class="atts">${m.atts.map(a => `<button class="att" data-a="att" data-i="${a.i}" title="Download ${esc(a.name)}"><span class="ft" style="background:hsl(${hue(a.name.split('.').pop())} 55% 46%)">${esc((a.name.split('.').pop() || 'file').slice(0, 4))}</span><div><b>${esc(a.name)}</b><small>${fmtSize(a.size)}</small></div>${ic('download')}</button>`).join('')}</div>` : ''}
+      ${m.atts.length ? `<div class="atts">${m.atts.map(a => `<button class="att" data-a="att" data-i="${a.i}" title="Download ${esc(a.name)}"><span class="ft" style="background:${PAL[hue(a.name.split('.').pop()) % PAL.length]}">${esc((a.name.split('.').pop() || 'file').slice(0, 4))}</span><div><b>${esc(a.name)}</b><small>${fmtSize(a.size)}</small></div>${ic('download')}</button>`).join('')}</div>` : ''}
     </article>
     <div class="qr"><button data-a="reply">${ic('reply')} Reply to ${esc(f.name || f.address)}</button><button data-a="forward" style="flex:none">${ic('forward')} Forward</button></div></div>`;
     frame($('#mbody'), c.doc);
@@ -428,12 +429,12 @@
       <label class="sw ${s.brand ? 'on' : ''}" data-t="brand" style="margin:0"><i></i>Use Telebuck letterhead by default</label>
       <div class="full"><div style="font-size:12.5px;color:var(--mu);margin-bottom:6px">Signature preview</div><div class="pv" id="pv"></div></div>
       <div class="full" style="font-weight:600;margin-top:6px">Appearance &amp; alerts</div>
-      <label>Theme<select name="theme"><option value="system">Match system</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Theme<select name="theme"><option value="black">Black (default)</option><option value="light">Light</option><option value="system">Match system</option></select></label>
       <label>New-mail sound<select name="sound"><option value="1">On</option><option value="0">Off</option></select></label>
       <div class="full" style="font-size:13px;color:var(--mu)">Desktop notifications: <b>${notif}</b> ${notif === 'default' ? '<button class="btn" data-a="notify" style="height:30px;margin-left:8px">Enable</button>' : ''}</div>
     </div>`, `<button class="btn" data-x>Cancel</button><button class="btn p" data-save>Save</button>`);
     const el = m.el, tg = { sigOn: s.sigOn !== false, brand: !!s.brand };
-    el.querySelector('[name=theme]').value = LS.get('theme', 'system'); el.querySelector('[name=sound]').value = LS.get('sound', 1) ? '1' : '0';
+    el.querySelector('[name=theme]').value = LS.get('theme', 'black') === 'dark' ? 'black' : LS.get('theme', 'black'); el.querySelector('[name=sound]').value = LS.get('sound', 1) ? '1' : '0';
     const val = () => { const o = { ...tg }; $$('input[name],textarea[name]', el).forEach(i => o[i.name] = i.value.trim()); return o; };
     const pv = () => { $('#pv', el).innerHTML = sigHTML({ ...val(), sigOn: true }); }; pv();
     el.addEventListener('input', pv);
@@ -485,10 +486,10 @@
       case 'folder': goFolder(t.dataset.p); break;
       case 'new': $('#nav').classList.remove('open'); compose('new', null); break;
       case 'refresh': { const b = $('[data-a=refresh]'); b && (b.innerHTML = '<span class="spin"></span>'); try { await loadFolders(); await loadList({ keep: false }); await poll(); } catch (er) { fail(er); } b && (b.innerHTML = ic('refresh')); break; }
-      case 'theme': { const dark = document.documentElement.dataset.theme === 'dark'; LS.set('theme', dark ? 'light' : 'dark'); applyTheme(); break; }
+      case 'theme': { const dark = document.documentElement.dataset.theme === 'dark'; LS.set('theme', dark ? 'light' : 'black'); applyTheme(); break; }
       case 'notify': if ('Notification' in window) { const p = await Notification.requestPermission(); toast(p === 'granted' ? 'Desktop notifications on' : 'Notifications are blocked in this browser'); } break;
       case 'settings': openSettings(); break;
-      case 'me': menu(t, [{ info: `<b style="color:var(--fg)">${esc(ME)}</b><br>Signed in · session until ${esc(new Date(BOOT.exp || Date.now()).toLocaleDateString([], { day: 'numeric', month: 'short' }))}` }, '-', { icon: 'gear', label: 'Settings', fn: openSettings }, { icon: 'keyboard', label: 'Keyboard shortcuts', fn: shortcuts }, { icon: document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon', label: 'Toggle theme', fn: () => { LS.set('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); applyTheme(); } }, '-', { icon: 'logout', label: 'Sign out', fn: async () => { try { await api('logout'); } catch (er) {} location.replace('/'); } }]); break;
+      case 'me': menu(t, [{ info: `<b style="color:var(--fg)">${esc(ME)}</b><br>Signed in · session until ${esc(new Date(BOOT.exp || Date.now()).toLocaleDateString([], { day: 'numeric', month: 'short' }))}` }, '-', { icon: 'gear', label: 'Settings', fn: openSettings }, { icon: 'keyboard', label: 'Keyboard shortcuts', fn: shortcuts }, { icon: document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon', label: 'Toggle theme', fn: () => { LS.set('theme', document.documentElement.dataset.theme === 'dark' ? 'light' : 'black'); applyTheme(); } }, '-', { icon: 'logout', label: 'Sign out', fn: async () => { try { await api('logout'); } catch (er) {} location.replace('/'); } }]); break;
       case 'qx': $('#q').value = ''; $('#q').dispatchEvent(new Event('input')); break;
       case 'filter': $$('.tab').forEach(x => x.classList.toggle('on', x === t)); S.filter = t.dataset.f; loadList(); break;
       case 'selall': if (S.sel.size === S.items.length) S.sel.clear(); else S.items.forEach(x => S.sel.add(x.uid)); renderList(); updBulk(); break;
