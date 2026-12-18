@@ -364,3 +364,9 @@ addEventListener('hashchange', () => { const k = location.hash.slice(1); if (M.s
 if (location.hash && M.some(m => m[0] === location.hash.slice(1))) cur.m = location.hash.slice(1);
 applyTheme(); full();
 })();
+
+/* Preload all images after first load (smooth scrolling; iOS skips lazy images inside transforms). */
+(() => { let ready = false; const eager = r => r.querySelectorAll && r.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
+  const start = () => { ready = true; eager(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.tagName === 'IMG' && n.loading === 'lazy') n.loading = 'eager'; else eager(n); }))).observe(document.body, { childList: true, subtree: true }); };
+  const later = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 600));
+  if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); })();

@@ -67,7 +67,8 @@ ${footer()}
     const extra = [pick('ERP', 3)[2], pick('CRM', 3)[2], INDEX.filter(x => x.t === 'Mobile app')[1], INDEX.filter(x => x.t === 'Internal tool')[1], pick('ERP', 6)[5], INDEX.filter(x => x.t === 'Mobile app')[2]];
     const step = Math.max(1, Math.floor(webs.length / 12)); let w = 0;
     while (featured.length < 18 && (w < webs.length || extra.length)) { add(webs[w]); w += step; if (featured.length % 3 === 0 && extra.length) add(extra.shift()); if (w >= webs.length && !extra.length) break; } }
-  const thumb = (x, w = 900) => x.t === 'Website' ? `<img src="/assets/thumbs/s/${x.s.split('/')[2]}.jpg?v=${THV}" alt="${escA(x.n)} preview" loading="lazy" decoding="async" data-l>` : `<img src="/assets/thumbs/${x.s.split('/')[2]}.jpg?v=${THV}" alt="${escA(x.n)} dashboard" loading="lazy" decoding="async" data-l${x.t === 'Mobile app' ? ' class="mobt"' : ''}>`;
+  const thumb = (x, w = 900, eager = false) => { const d = x.t === 'Website' ? 's/' : '', n = x.s.split('/')[2];
+    return `<img src="/assets/thumbs/${d}${n}.jpg?v=${THV}" srcset="/assets/thumbs/${d}m/${n}.webp?v=${THV} 480w, /assets/thumbs/${d}w/${n}.webp?v=${THV} 960w" sizes="(max-width:700px) 82vw, 440px" alt="${escA(x.n)} ${x.t === 'Website' ? 'preview' : 'dashboard'}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" data-l${x.t === 'Mobile app' ? ' class="mobt"' : ''}>`; };
   const appThumb = x => x.t === 'Mobile app' ? `<div class="ath mob" style="--ta:${x.c[2]};--tb:${x.c[0]};--tp:${x.c[4]}"><div class="ph"><i></i><i></i><i></i><i></i></div></div>`
     : `<div class="ath" style="--ta:${x.c[2]};--tb:${x.c[0]};--ts:${x.c[3]};--tp:${x.c[4]}"><div class="s ${/^#f|^#e|^#ff/i.test(x.c[3]) ? 'lt' : ''}"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="m"><div class="k"><i></i><i></i><i></i><i></i></div><div class="c">${[40, 65, 50, 85, 60, 95, 72].map(h => `<i style="height:${h}%"></i>`).join('')}</div><div></div></div></div>`;
 

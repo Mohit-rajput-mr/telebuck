@@ -179,8 +179,8 @@ if (G && window.WORK) {
   sel.value = st.i; inp.value = st.q;
   const U = (id, w) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=60`;
   const TV = window.THV ? '?v=' + window.THV : '';
-  const thumb = x => x.t === 'Website' ? `<img src="/assets/thumbs/s/${x.s.split('/')[2]}.jpg${TV}" alt="" loading="lazy" decoding="async" data-l>`
-    : `<img src="/assets/thumbs/${x.s.split('/')[2]}.jpg${TV}" alt="" loading="lazy" decoding="async" data-l${x.t === 'Mobile app' ? ' class="mobt"' : ''}>`;
+  const thumb = x => { const d = x.t === 'Website' ? 's/' : '', n = x.s.split('/')[2];
+    return `<img src="/assets/thumbs/${d}${n}.jpg${TV}" srcset="/assets/thumbs/${d}m/${n}.webp${TV} 480w, /assets/thumbs/${d}w/${n}.webp${TV} 960w" sizes="(max-width:700px) 92vw, 440px" alt="" loading="eager" decoding="async" data-l${x.t === 'Mobile app' ? ' class="mobt"' : ''}>`; };
   const card = (x, k) => `<a class="wc" href="${x.s}" style="animation-delay:${(k % PAGE % 6) * .05}s"><div class="im">${thumb(x)}<div class="ov"><div class="tg"><span>${esc(x.t)}</span>${x.t === 'Website' ? `<span>${esc(x.a)}</span>` : `<span>${esc(x.a)}</span>`}</div><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><div class="nm">${esc(x.n)}</div>${x.t === 'Website' ? `<div class="sw">${x.c.map(c => `<i style="background:${c}"></i>`).join('')}</div>` : ''}</div></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"/></svg></span></div><div class="bt"><b>${esc(x.i)}</b><span>${x.t === 'Website' ? 'Client + Admin' : esc(x.t) + ' demo'}</span></div></a>`;
   let list = [], shown = 0;
   const filter = () => { const q = st.q.toLowerCase().trim();
@@ -388,3 +388,9 @@ if (cf) {
     if (desk) { host.addEventListener('pointermove', e => { const r = host.getBoundingClientRect(); tc = Math.min(78, Math.max(22, (e.clientX - r.left) / r.width * 100)); go(); }); host.addEventListener('pointerleave', () => { tc = 50; go(); }); }
   });
 })();
+
+/* Preload: once the page has loaded, fetch every remaining lazy image (and any added later) so nothing pops in while scrolling. */
+(() => { const eager = r => r.querySelectorAll && r.querySelectorAll('img[loading="lazy"]').forEach(i => { i.loading = 'eager'; });
+  const start = () => { eager(document); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.tagName === 'IMG' && n.loading === 'lazy') n.loading = 'eager'; else eager(n); }))).observe(document.body, { childList: true, subtree: true }); };
+  const later = () => ('requestIdleCallback' in window ? requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 600));
+  if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }); })();
