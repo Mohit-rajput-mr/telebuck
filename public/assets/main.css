@@ -892,3 +892,5 @@ select option,.form select option,select optgroup{background:#fff!important;colo
 .mdk .hud{background:transparent}
 }
 @media(max-width:900px){.mlt .c3h span{color:var(--fg)}.mlt .c3h{color:var(--mu)}}
+@media(max-width:700px){.c3{margin-inline:calc(50% - 50vw);margin-top:0}.c3stk{top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center}.c3s{height:calc(var(--chh) + 60px)}.c3n{padding-inline:16px}.stk.sec{padding-bottom:0}}
+@media(max-width:700px){.c3{--cw:80vw;--chh:min(118vw,62svh)}.c3m h3{font-size:22px}.c3l{font-size:10.5px}}
