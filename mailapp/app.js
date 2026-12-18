@@ -196,7 +196,8 @@
   $('#items').addEventListener('scroll', e => { const el = e.target; if (!S.loading && S.page + 1 < S.pages && el.scrollTop + el.clientHeight > el.scrollHeight - 300) { S.loading = true; loadList({ more: true, keep: true }).finally(() => S.loading = false); } });
 
   /* ================= read ================= */
-  const BASE_CSS = '<style>@font-face{font-family:\'Chakra Petch\';font-weight:400;src:url(/_a/cp-400.woff2) format(\'woff2\')}@font-face{font-family:\'Chakra Petch\';font-weight:600;src:url(/_a/cp-600.woff2) format(\'woff2\')}@font-face{font-family:\'Chakra Petch\';font-weight:700;src:url(/_a/cp-700.woff2) format(\'woff2\')}html,body{margin:0;padding:0;background:#fff}body{font:14.5px/1.55 "Chakra Petch","Segoe UI",Arial,sans-serif;color:#1b1b22;word-break:break-word;overflow-wrap:anywhere;padding:2px}img{max-width:100%;height:auto}a{color:#2457F4}pre{white-space:pre-wrap;font:inherit;margin:0}blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #ddd;color:#555}table{max-width:100%}</style>';
+  const BASE_CSS = '<style>@font-face{font-family:\'Chakra Petch\';font-weight:400;src:url(/_a/cp-400.woff2) format(\'woff2\')}@font-face{font-family:\'Chakra Petch\';font-weight:600;src:url(/_a/cp-600.woff2) format(\'woff2\')}@font-face{font-family:\'Chakra Petch\';font-weight:700;src:url(/_a/cp-700.woff2) format(\'woff2\')}html,body{margin:0;padding:0;background:#fff}body{font:14.5px/1.55 "Chakra Petch","Segoe UI",Arial,sans-serif;color:#1b1b22;word-break:break-word;overflow-wrap:anywhere;padding:16px 18px}img{max-width:100%;height:auto}a{color:#2457F4}pre{white-space:pre-wrap;font:inherit;margin:0}blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #ddd;color:#555}table{max-width:100%}</style>';
+  const OWN = /^\s*(https?:)?\/\/([a-z0-9-]+\.)*(telebuck\.com|telebuck\.vercel\.app|telebuck-mail\.vercel\.app)(\/|$)/i;
   function clean(html, allowImg) {
     const d = new DOMParser().parseFromString(html, 'text/html'); let blocked = 0;
     d.querySelectorAll('script,iframe,frame,frameset,object,embed,applet,form,base,meta,link,noscript,template,portal').forEach(e => e.remove());
@@ -204,9 +205,11 @@
       for (const a of [...el.attributes]) { const n = a.name.toLowerCase(), v = a.value;
         if (n.startsWith('on') || n === 'srcdoc' || n === 'formaction' || n === 'ping') el.removeAttribute(a.name);
         else if (/^(href|src|xlink:href|action|background|poster|lowsrc|dynsrc|srcset)$/.test(n) && /^\s*(javascript|vbscript|data:(?!image\/(png|jpe?g|gif|webp|bmp)))/i.test(v)) el.removeAttribute(a.name); }
+      if (el.tagName === 'IMG' && !/^\s*(https?:|\/\/|data:image\/)/i.test(el.getAttribute('src') || '')) el.setAttribute('style', 'display:none');
       if (el.tagName === 'A') { el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); }
       if (!allowImg) {
-        if ((el.tagName === 'IMG' || el.tagName === 'SOURCE') && /^\s*(https?:)?\/\//i.test(el.getAttribute('src') || el.getAttribute('srcset') || '')) { el.removeAttribute('src'); el.removeAttribute('srcset'); blocked++; }
+        const src = el.getAttribute('src') || el.getAttribute('srcset') || '';
+        if ((el.tagName === 'IMG' || el.tagName === 'SOURCE') && /^\s*(https?:)?\/\//i.test(src) && !OWN.test(src)) { el.removeAttribute('src'); el.removeAttribute('srcset'); el.setAttribute('style', 'display:none'); blocked++; }
         const bg = el.getAttribute('background'); if (bg && /^\s*(https?:)?\/\//i.test(bg)) { el.removeAttribute('background'); blocked++; }
         const st = el.getAttribute('style'); if (st && /url\(/i.test(st)) { el.setAttribute('style', st.replace(/url\([^)]*\)/gi, 'none')); blocked++; }
       }
@@ -250,7 +253,7 @@
   }
   function renderMsg() {
     const m = S.msg, rd = $('#read'), f = m.from[0] || {}, sender = (f.address || '').toLowerCase();
-    const allow = S.imgOk.has(sender) || S.imgOk.has('*') || m._img; const c = clean(bodyHTML(m), allow);
+    const allow = S.imgOk.has(sender) || S.imgOk.has('*') || m._img || /@telebuck\.com$/i.test(sender); const c = clean(bodyHTML(m), allow);
     const rcpt = [m.to.length ? 'To: ' + m.to.map(fmtAddr).join(', ') : '', m.cc.length ? 'Cc: ' + m.cc.map(fmtAddr).join(', ') : ''].filter(Boolean).join('  ·  ');
     rd.innerHTML = `${toolbar()}<div class="rb"><article class="card">
       <div class="mh"><h1>${esc(m.subject || '(no subject)')}</h1><div class="mf">${avatar(f.name, f.address)}<div class="w"><div class="n">${esc(f.name || f.address)} <span>&lt;${esc(f.address)}&gt;</span></div><div class="to" title="${esc(rcpt)}">${esc(rcpt)}</div></div><time>${esc(dLong(m.date))}</time></div></div>
