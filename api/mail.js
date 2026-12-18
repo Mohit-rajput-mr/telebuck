@@ -43,8 +43,6 @@ export default async function handler(req, res) {
   const host = hostOf(req), nonce = rand(16);
   secure(res, nonce);
   if (!ENV.hosts.includes(host) && !process.env.MAIL_DEV) return html(res, 404, 'Not found');
-  if (!ENV.secret || !ENV.adminHash || !ENV.pass) return html(res, 503, msgPage(nonce, 'Mail not configured', 'The mail system is missing its server settings.'));
-
   const url = new URL(req.url, 'https://' + host);
   const a = url.searchParams.get('a');
   const p = url.searchParams.get('p') ?? (a ? null : url.pathname);
@@ -54,6 +52,8 @@ export default async function handler(req, res) {
   if (req.method === 'GET' && p && /^\/?_a\/(mark\.png|logo-light\.svg|logo-dark\.svg|mark\.svg|cp-[4-7]00\.woff2)$/.test(p)) {
     const f = p.split('/').pop(); res.setHeader('Content-Type', f.endsWith('.png') ? 'image/png' : f.endsWith('.woff2') ? 'font/woff2' : 'image/svg+xml'); res.setHeader('Cache-Control', 'public, max-age=604800'); return res.end(fileBuf(f));
   }
+
+  if (!ENV.secret || !ENV.adminHash || !ENV.pass) return a ? json(res, 503, { error: 'Mail is not configured yet.' }) : html(res, 503, msgPage(nonce, 'Mail not configured', 'The mailbox password (SMTP_PASS) has not been added in Vercel yet.'));
 
   let st;
   try { st = await getState(); } catch (e) { console.error('state', e.message); return a ? json(res, 503, { error: 'Mail server unreachable. Try again shortly.' }) : html(res, 503, msgPage(nonce, 'Mail server unreachable', 'Could not reach the mail server. Please try again in a minute.')); }
