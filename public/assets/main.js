@@ -213,7 +213,7 @@ if (cf) {
     try { const k = 'tb-enquiries', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(o); localStorage.setItem(k, JSON.stringify(a)); } catch (x) {}
     const btn = cf.querySelector('[type=submit]'), lbl = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
     let ok = false, err = '';
-    try { const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); const j = await r.json().catch(() => ({})); ok = r.ok && j.ok; err = j.error || ''; } catch (x) {}
+    try { const r = await fetch('/api/contact/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); const j = await r.json().catch(() => ({})); ok = r.ok && j.ok; err = j.error || ''; } catch (x) {}
     if (!ok && /valid email/.test(err)) { if (btn) { btn.disabled = false; btn.innerHTML = lbl; } alert(err); return; }
     const first = esc((o.name || '').split(' ')[0]);
     if (ok) { cf.parentElement.innerHTML = `<div class="okm"><b>✓</b><h3 class="h3" style="margin:18px 0 10px">Thanks, ${first}!</h3><p class="mu">We received your enquiry and sent a confirmation to ${esc(o.email)}. We reply within 24 hours.</p></div>`; return; }
