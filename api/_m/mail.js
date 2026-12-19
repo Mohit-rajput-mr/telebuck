@@ -12,7 +12,7 @@ let folderCache = null, folderAt = 0;
 async function folderList(fresh) {
   if (!fresh && folderCache && Date.now() - folderAt < 60000) return folderCache;
   const c = await imap(); const l = await c.list();
-  const out = l.filter(b => b.path !== SEC && b.name !== SEC && !String(b.path).endsWith(SEC) && !(b.flags && b.flags.has('\\Noselect'))).map(b => {
+  const HIDE = [SEC, 'Telebuck-Outreach']; const out = l.filter(b => !HIDE.some(h => b.path === h || b.name === h || String(b.path).endsWith(h)) && !(b.flags && b.flags.has('\\Noselect'))).map(b => {
     let role = ROLE[b.specialUse] || ''; if (!role) for (const [re, r] of GUESS) if (re.test(b.name)) { role = r; break; }
     return { path: b.path, name: role ? role[0].toUpperCase() + role.slice(1) : b.name, role, delim: b.delimiter };
   });

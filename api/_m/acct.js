@@ -78,7 +78,8 @@ export async function connect({ email, password, name, daily, smtpHost, smtpPort
     throw Object.assign(new Error(auth ? `Server found, but it rejected the password. ${hint || 'Check the password, or use an app password if 2-step login is on.'}` : `Could not find this account's mail server automatically. Open "Manual server settings" and enter the SMTP host.`), { code: 400 });
   }
   const imapOk = await tryImap(found.imap, found.user, password);
-  const a = { id: rand(8), email, user: found.user, name: String(name || '').slice(0, 80), provider: found.name, smtp: found.smtp, imap: imapOk ? found.imap : null, pass: enc(password), daily: Math.max(1, Math.min(500, Number(daily) || 40)), createdAt: Date.now() };
+  const prev = (await S.getMany('acct:')).map(x => x.data).find(x => x.email === email); // reconnecting the same mailbox updates it instead of adding a duplicate
+  const a = { id: prev ? prev.id : rand(8), email, user: found.user, name: String(name || '').slice(0, 80), provider: found.name, smtp: found.smtp, imap: imapOk ? found.imap : null, pass: enc(password), daily: Math.max(1, Math.min(500, Number(daily) || 40)), createdAt: Date.now() };
   await S.put('acct:' + a.id, a);
   return pub(a);
 }

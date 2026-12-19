@@ -71,105 +71,113 @@ export async function check({ items = [], accounts = [] }) {
   return { rows: out, global, ok: out.filter(r => !r.issues.some(x => x.lvl === 'err')).length, warn: out.filter(r => r.issues.some(x => x.lvl === 'warn') && !r.issues.some(x => x.lvl === 'err')).length, err: out.filter(r => r.issues.some(x => x.lvl === 'err')).length };
 }
 
-/* ---------- random time distribution ---------- */
-// local time = UTC + tzOff minutes. Window: allowed weekdays + from..to (minutes since midnight).
+/* ---------- pacing: a fresh random gap before every message, weighted toward the short end ---------- */
+const GAPS = [[0, 0.043, 55], [0.043, 0.217, 25], [0.217, 0.652, 15], [0.652, 1, 5]]; // fractions of the min..max window, weight %
+export function nextGap(p) {
+  const min = Math.max(2, Number(p.min) || 5) * 1e3, max = Math.max(min, (Number(p.max) || 120) * 1e3);
+  if (p.random === false) return min;
+  let roll = Math.random() * 100, b = GAPS[GAPS.length - 1]; for (const g of GAPS) { if (roll < g[2]) { b = g; break; } roll -= g[2]; }
+  return Math.round(min + (b[0] + Math.random() * (b[1] - b[0])) * (max - min));
+}
 const local = (t, off) => new Date(t + off * 60e3);
 const dayKey = (t, off) => local(t, off).toISOString().slice(0, 10);
-function fit(t, sc) {
-  const jit = Math.min(sc.gapMax * 60e3, (sc.to - sc.from) * 30e3);
-  for (let n = 0; n < 30; n++) {
-    const L = local(t, sc.tzOff), dow = L.getUTCDay(), m = L.getUTCHours() * 60 + L.getUTCMinutes();
-    const mid = t - (m * 60e3 + L.getUTCSeconds() * 1e3 + L.getUTCMilliseconds());
-    if (sc.days.includes(dow)) { if (m >= sc.from && m < sc.to) return t; if (m < sc.from) return mid + sc.from * 60e3 + rnd(0, jit); }
-    t = mid + 864e5 + sc.from * 60e3 + rnd(0, jit);
+const hourKey = (t, off) => local(t, off).toISOString().slice(0, 13);
+// optional sending window: returns t if allowed, else the next allowed moment
+function fitWindow(t, p) {
+  const w = p.window; if (!w || !w.on) return t;
+  for (let n = 0; n < 10; n++) {
+    const L = local(t, p.tzOff), dow = L.getUTCDay(), m = L.getUTCHours() * 60 + L.getUTCMinutes(), mid = t - (m * 60e3 + L.getUTCSeconds() * 1e3 + L.getUTCMilliseconds());
+    if (w.days.includes(dow)) { if (m >= w.from && m < w.to) return t; if (m < w.from) return mid + w.from * 60e3 + nextGap(p); }
+    t = mid + 864e5 + w.from * 60e3 + nextGap(p);
   }
   return t;
 }
-async function dayCounts(ids, off) { const today = dayKey(Date.now(), off), m = {}; await Promise.all(ids.map(async id => { const c = await S.get(`cnt:${id}:${today}`); m[id] = { [today]: c ? c.n : 0 }; })); return m; }
-function scheduleItems(st, idxs, meta, accts, counts, start) {
-  const sc = meta.sched; let t = Math.max(start, Date.now()) + (process.env.MAIL_DEV ? 0 : rnd(10e3, 90e3)); let rr = Math.floor(Math.random() * accts.length);
-  const order = meta.random ? [...idxs].sort(() => Math.random() - 0.5) : idxs;
-  for (const i of order) {
-    t = fit(t, sc);
-    let pick = null;
-    for (let guard = 0; guard < 60 && !pick; guard++) {
-      const dk = dayKey(t, sc.tzOff);
-      for (let k = 0; k < accts.length; k++) { const a = accts[(rr + k) % accts.length]; const c = (counts[a.id] = counts[a.id] || {}); if ((c[dk] || 0) < a.daily) { pick = a; rr = (rr + k + 1) % accts.length; c[dk] = (c[dk] || 0) + 1; break; } }
-      if (!pick) { const L = local(t, sc.tzOff); t = fit(t - (L.getUTCHours() * 3600e3 + L.getUTCMinutes() * 60e3) + 864e5, sc); }
-    }
-    st.items[i].at = Math.round(t); st.items[i].acct = pick ? pick.id : accts[0].id; st.items[i].st = 'q';
-    t += rnd(sc.gapMin * 60e3, sc.gapMax * 60e3);
-  }
-}
+const logp = (st, kind, msg, i) => { st.log = st.log || []; st.log.push({ t: Date.now(), k: kind, m: String(msg).slice(0, 220), ...(i != null ? { i } : {}) }); if (st.log.length > 400) st.log = st.log.slice(-400); };
 
 /* ---------- index of live campaigns ---------- */
 async function idx() { return (await S.get('idx')) || { run: [], track: [] }; }
-async function setIdx(f) { const x = await idx(); f(x); x.run = [...new Set(x.run)]; x.track = x.track.filter(t => t.until > Date.now()); await S.put('idx', x); }
+async function setIdx(f) { const x = await idx(); f(x); x.run = [...new Set(x.run)]; x.track = (x.track || []).filter(t => t.until > Date.now()); await S.put('idx', x); }
 
 /* ---------- campaigns ---------- */
-function cleanSched(s = {}) {
+function cleanPace(p = {}) {
   const hm = v => { const [h, m] = String(v || '').split(':').map(Number); return Math.max(0, Math.min(1440, (h || 0) * 60 + (m || 0))); };
-  const days = (Array.isArray(s.days) ? s.days : [1, 2, 3, 4, 5]).map(Number).filter(d => d >= 0 && d <= 6);
-  let gapMin = Math.max(0.5, Math.min(600, Number(s.gapMin) || 3)), gapMax = Math.max(gapMin, Math.min(1440, Number(s.gapMax) || 9));
-  const from = hm(s.from || '10:00'), to = hm(s.to || '18:00');
-  if (to <= from) throw E('Sending hours: "to" must be after "from".'); if (!days.length) throw E('Pick at least one sending day.');
-  return { tzOff: Number.isFinite(Number(s.tzOff)) ? Number(s.tzOff) : 330, days, from, to, gapMin, gapMax, start: Number(s.start) || Date.now() };
+  const min = Math.max(2, Math.min(3600, Number(p.min) || 5)), max = Math.max(min, Math.min(7200, Number(p.max) || 120));
+  const w = p.window || {}; const win = { on: !!w.on, days: (Array.isArray(w.days) ? w.days : [1, 2, 3, 4, 5]).map(Number).filter(d => d >= 0 && d <= 6), from: hm(w.from || '09:00'), to: hm(w.to || '19:00') };
+  if (win.on && (win.to <= win.from || !win.days.length)) throw E('Check the sending window: pick days, and an end time after the start time.');
+  return { min, max, random: p.random !== false, hourly: Math.max(1, Math.min(2000, Number(p.hourly) || 200)), daily: Math.max(1, Math.min(10000, Number(p.daily) || 1500)), window: win, tzOff: Number.isFinite(Number(p.tzOff)) ? Number(p.tzOff) : 330 };
 }
 export async function launch(b) {
   const items = (b.items || []).filter(x => !x.skip);
   if (!items.length) throw E('No emails to send — every row has an error.');
-  if (items.length > 2000) throw E('Up to 2,000 emails per campaign.');
-  const all = await A.list(); const accts = all.filter(a => (b.accounts || []).includes(a.id)); if (!accts.length) throw E('Choose at least one sending account.');
-  const id = rand(7), sched = cleanSched(b.sched);
-  const meta = { id, name: String(b.name || 'Campaign').slice(0, 120), status: 'running', accounts: accts.map(a => a.id), sched, random: b.random !== false, track: { open: b.trackOpen !== false, click: b.trackClick !== false }, unsub: b.unsub !== false, sig: b.sig !== false, createdAt: Date.now(), total: items.length };
-  const content = { items: items.map(x => ({ to: String(x.to).trim().toLowerCase(), name: String(x.name || '').slice(0, 120), subject: String(x.subject || '').slice(0, 300), body: String(x.body || '').slice(0, 60000), files: (x.files || []).slice(0, 10) })) };
-  const st = { items: content.items.map(() => ({ st: 'q', at: 0, acct: '' })) };
-  scheduleItems(st, st.items.map((_, i) => i), meta, accts, await dayCounts(accts.map(a => a.id), sched.tzOff), sched.start);
+  if (items.length > 3000) throw E('Up to 3,000 emails per campaign.');
+  const all = await A.list(); const accts = all.filter(a => (b.accounts || []).includes(a.id)); if (!accts.length) throw E('Connect and choose a sending mailbox first.');
+  const id = rand(7), pace = cleanPace(b.pace), start = Math.max(Date.now(), Number(b.start) || 0);
+  const unsub = new Set((await S.keys('unsub:')).map(k => k.slice(6)));
+  const meta = { id, name: String(b.name || 'Campaign').slice(0, 120), status: 'running', accounts: accts.map(a => a.id), pace, shuffle: !!b.shuffle, track: { open: !!b.trackOpen, click: !!b.trackClick }, unsub: b.unsub !== false, sig: b.sig !== false, createdAt: Date.now(), startAt: start, total: items.length };
+  const content = { items: items.map(x => ({ to: String(x.to).trim().toLowerCase(), name: String(x.name || '').slice(0, 120), subject: String(x.subject || '').slice(0, 300), body: String(x.body || '').slice(0, 80000), files: (x.files || []).slice(0, 10) })) };
+  const order = content.items.map((_, i) => i); if (meta.shuffle) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const st = { order, next: fitWindow(start, pace), items: content.items.map(x => ({ st: unsub.has(ehash(x.to)) ? 'x' : 'p' })), log: [] };
+  logp(st, 'info', `Campaign created · ${items.length} recipients · gaps ${pace.min}s–${pace.max}s${pace.random ? ' (random)' : ''}`);
   await S.put(`camp:${id}:content`, content); await S.put(`camp:${id}:st`, st); await S.put(`camp:${id}:meta`, meta);
   await setIdx(x => { x.run.push(id); });
-  return { id, first: Math.min(...st.items.map(x => x.at)), last: Math.max(...st.items.map(x => x.at)) };
+  return { id };
 }
 async function metaOf(id) { const m = await S.get(`camp:${id}:meta`); if (!m) throw E('Campaign not found', 404); return m; }
-async function waitLock() { for (let n = 0; n < 12; n++) { const lk = await S.lock('tick', 120e3); if (lk) return lk; await sleep(4500); } throw E('The sender is busy right now — try again in a few seconds.', 409); }
+async function waitLock() { for (let n = 0; n < 14; n++) { const lk = await S.lock('tick', 120e3); if (lk) return lk; await sleep(4000); } throw E('The sender is busy right now — try again in a few seconds.', 409); }
 export async function control({ id, op }) {
   const m = await metaOf(id);
   if (op === 'pause') { if (m.status !== 'running') throw E('Only a running campaign can be paused.'); m.status = 'paused'; await S.put(`camp:${id}:meta`, m); await setIdx(x => { x.run = x.run.filter(c => c !== id); }); return { ok: true, status: m.status }; }
-  if (op === 'cancel') { if (!['running', 'paused'].includes(m.status)) throw E('Nothing to cancel.'); m.status = 'cancelled'; await S.put(`camp:${id}:meta`, m); await setIdx(x => { x.run = x.run.filter(c => c !== id); x.track.push({ id, until: Date.now() + 14 * 864e5 }); }); return { ok: true, status: m.status }; }
+  if (op === 'stop') { if (!['running', 'paused'].includes(m.status)) throw E('Nothing to stop.'); m.status = 'stopped'; m.endedAt = Date.now(); await S.put(`camp:${id}:meta`, m); await setIdx(x => { x.run = x.run.filter(c => c !== id); x.track.push({ id, until: Date.now() + 14 * 864e5 }); }); return { ok: true, status: m.status }; }
   const lk = await waitLock();
   try {
-    if (op === 'resume') {
-      if (m.status !== 'paused') throw E('Only a paused campaign can be resumed.');
-      const st = await S.get(`camp:${id}:st`); const accts = (await A.list()).filter(a => m.accounts.includes(a.id)); if (!accts.length) throw E('Its sending accounts were removed. Add an account first.');
-      const left = st.items.map((x, i) => x.st === 'q' || x.st === 'w' ? i : -1).filter(i => i >= 0); m.accounts = accts.map(a => a.id); delete m.note;
-      scheduleItems(st, left, m, accts, await dayCounts(m.accounts, m.sched.tzOff), Date.now()); await S.put(`camp:${id}:st`, st);
-      m.status = 'running'; await S.put(`camp:${id}:meta`, m); await setIdx(x => { x.run.push(id); }); return { ok: true, status: m.status };
+    const st = await S.get(`camp:${id}:st`);
+    if (op === 'resume' || op === 'retry') {
+      if (op === 'resume' && m.status !== 'paused') throw E('Only a paused campaign can be resumed.');
+      if (op === 'retry') { const f = st.items.filter(x => x.st === 'f'); if (!f.length) throw E('No failed messages to retry.'); f.forEach(x => { x.st = 'p'; x.tries = 0; delete x.err; }); logp(st, 'info', `Retrying ${f.length} failed message(s)`); }
+      const accts = (await A.list()).filter(a => m.accounts.includes(a.id)); if (!accts.length) throw E('Its sending mailbox was removed. Connect one first.');
+      st.items.forEach(x => { if (x.st === 'w') x.st = 'p'; }); st.next = fitWindow(Date.now() + 3e3, m.pace); delete m.note; logp(st, 'info', op === 'resume' ? 'Resumed' : 'Restarted for retries');
+      m.status = 'running'; delete m.endedAt; await S.put(`camp:${id}:st`, st); await S.put(`camp:${id}:meta`, m); await setIdx(x => { x.run.push(id); }); return { ok: true, status: m.status };
     }
     if (op === 'delete') {
-      if (m.status === 'running') throw E('Pause or cancel it first.');
+      if (m.status === 'running') throw E('Pause or stop it first.');
       await S.remove(`camp:${id}:`, false); await S.remove(`ev:${id}:`, false);
       await setIdx(x => { x.run = x.run.filter(c => c !== id); x.track = x.track.filter(t => t.id !== id); }); return { ok: true, deleted: true };
     }
     throw E('Unknown action');
   } finally { await lk.release(); }
 }
-async function events(id) { const ks = await S.keys(`ev:${id}:`); const o = new Map(), c = new Map(); for (const k of ks) { const [, , i, t] = k.split(':'); const mp = t === 'o' ? o : c; mp.set(Number(i), (mp.get(Number(i)) || 0) + 1); } return { o, c }; }
-// keys() returns unique keys; count each event type once per item, plus keep separate counter docs for totals
+async function events(id) { const ks = await S.keys(`ev:${id}:`); const o = new Set(), c = new Set(); for (const k of ks) { const [, , i, t] = k.split(':'); (t === 'o' ? o : c).add(Number(i)); } return { o, c }; }
 function summary(m, st, ev) {
-  const s = { total: st.items.length, queued: 0, sent: 0, failed: 0, bounced: 0, replied: 0, opened: ev.o.size, clicked: ev.c.size, cancelled: 0, next: 0, last: 0 };
-  for (const x of st.items) { if (x.st === 'q' && m.status === 'cancelled') s.cancelled++; else if (x.st === 'q') { s.queued++; if (!s.next || x.at < s.next) s.next = x.at; if (x.at > s.last) s.last = x.at; } else if (x.st === 's' || x.st === 'r') s.sent++; else if (x.st === 'f') s.failed++; else if (x.st === 'x') s.cancelled++; if (x.bnc) s.bounced++; if (x.rep) s.replied++; }
+  const s = { total: st.items.length, pending: 0, sending: 0, sent: 0, failed: 0, skipped: 0, bounced: 0, replied: 0, opened: ev ? ev.o.size : 0, clicked: ev ? ev.c.size : 0, next: m.status === 'running' ? st.next : 0, rate: 0, eta: 0, started: st.firstAt || 0, ended: m.endedAt || 0 };
+  const pc = m.pace || { min: 5, max: 120, tzOff: 330 }, off = pc.tzOff ?? 330, today = dayKey(Date.now(), off), since = Date.now() - 14 * 864e5; s.today = 0; s.days = {};
+  for (const x of st.items) if (x.sentAt && x.sentAt > since) { const k = dayKey(x.sentAt, off); s.days[k] = (s.days[k] || 0) + 1; if (k === today) s.today++; }
+  for (const x of st.items) { if (x.st === 'p') s.pending++; else if (x.st === 'w') s.sending++; else if (x.st === 's' || x.st === 'r') s.sent++; else if (x.st === 'f') s.failed++; else if (x.st === 'x') s.skipped++; if (x.bnc) s.bounced++; if (x.rep) s.replied++; }
+  const recent = st.items.filter(x => x.sentAt && Date.now() - x.sentAt < 15 * 60e3).length; s.rate = Math.round(recent / 15 * 60); // per hour
+  const avg = (pc.min + (pc.max - pc.min) * 0.151) * 1e3; s.eta = s.pending ? Math.round(s.pending * avg) : 0;
   return s;
 }
 export async function campaigns() {
   const ks = (await S.keys('camp:')).filter(k => k.endsWith(':meta'));
-  const out = await Promise.all(ks.map(async k => { const id = k.split(':')[1]; const [m, st, ev] = await Promise.all([S.get(k), S.get(`camp:${id}:st`), events(id)]); return m && st ? { ...m, stats: summary(m, st, ev) } : null; }));
+  const out = await Promise.all(ks.map(async k => { const id = k.split(':')[1]; const [m, st] = await Promise.all([S.get(k), S.get(`camp:${id}:st`)]); return m && st ? { ...m, stats: summary(m, st, null) } : null; }));
   return out.filter(Boolean).sort((a, b) => b.createdAt - a.createdAt);
 }
-export async function campaign({ id }) {
+export async function campaign({ id, log = true }) {
   const [m, st, content, ev] = await Promise.all([metaOf(id), S.get(`camp:${id}:st`), S.get(`camp:${id}:content`), events(id)]);
   const accts = Object.fromEntries((await A.list()).map(a => [a.id, a.email]));
-  return { ...m, stats: summary(m, st, ev), rows: content.items.map((x, i) => ({ i, to: x.to, name: x.name, subject: x.subject, files: x.files.length, ...st.items[i], from: accts[st.items[i].acct] || '', opens: ev.o.get(i) || 0, clicks: ev.c.get(i) || 0 })) };
+  return { ...m, from: m.accounts.map(a => accts[a]).filter(Boolean), stats: summary(m, st, ev), log: log ? (st.log || []).slice(-150) : [], rows: content.items.map((x, i) => ({ i, to: x.to, name: x.name, subject: x.subject, files: x.files.length, st: st.items[i].st, sentAt: st.items[i].sentAt, tries: st.items[i].tries || 0, err: st.items[i].err, retryAt: st.items[i].retryAt, rep: st.items[i].rep, bnc: st.items[i].bnc, opened: ev.o.has(i), clicked: ev.c.has(i) })) };
 }
 export async function preview({ id, i }) { const content = await S.get(`camp:${id}:content`); const x = content && content.items[i | 0]; if (!x) throw E('Not found', 404); const s = await getSettings().catch(() => ({})); return { to: x.to, subject: x.subject, html: (isHtml(x.body) ? x.body : textToHtml(x.body)) + (s && s.sigOn !== false ? sigHtml(s, '') : '') }; }
+export async function replies() {
+  const ks = (await S.keys('camp:')).filter(k => k.endsWith(':meta')); const out = [];
+  for (const k of ks) { const id = k.split(':')[1]; const [m, st, content] = await Promise.all([S.get(k), S.get(`camp:${id}:st`), S.get(`camp:${id}:content`)]); if (!m || !st || !content) continue;
+    st.items.forEach((x, i) => { if (x.rep || x.bnc) out.push({ cid: id, camp: m.name, i, to: content.items[i].to, name: content.items[i].name, subject: content.items[i].subject, kind: x.bnc && !x.rep ? 'bounce' : 'reply', at: x.rep || x.bnc, rs: x.rs || '', rx: x.rx || '' }); }); }
+  return out.sort((a, b) => b.at - a.at);
+}
+export async function suppression(op, email) {
+  if (op === 'add') { const e = String(email || '').trim().toLowerCase(); if (!validEmail(e)) throw E('Enter a valid email.'); await S.put('unsub:' + ehash(e), { at: Date.now(), e }); }
+  if (op === 'remove') await S.remove('unsub:' + String(email || ''));
+  return (await S.getMany('unsub:')).map(x => ({ key: x.key.slice(6), e: x.data.e || '(unsubscribed via link)', at: x.data.at })).sort((a, b) => b.at - a.at);
+}
 
 /* ---------- building + sending one email ---------- */
 async function buildMail(m, x, i, acct, settings, test) {
@@ -197,55 +205,61 @@ export async function testSend({ acct: aid, to, item }) {
   await A.transport(a).sendMail(opts); return { ok: true };
 }
 
-/* ---------- the scheduler tick (called every few minutes + while the dashboard is open) ---------- */
-export async function tick(budget = 48e3) {
-  const t0 = Date.now(), log = { sent: 0, failed: 0, rescheduled: 0, checked: 0 };
+/* ---------- the worker: sends at a human pace, persists after every message, chains itself ---------- */
+async function chain() { try { await Promise.race([fetch(`${BASE()}/api/mail/?a=tick`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', keepalive: true }).catch(() => {}), sleep(1500)]); } catch {} }
+export async function tick(budget = 50e3) {
+  const t0 = Date.now(), log = { sent: 0, failed: 0, waiting: 0, checked: 0 }; const left = () => budget - (Date.now() - t0);
   const lk = await S.lock('tick', 120e3); if (!lk) return { busy: true };
+  let soonest = Infinity;
   try {
     const x = await idx(); const settings = await getSettings().catch(() => ({}));
     const acctMap = Object.fromEntries((await A.list()).map(a => [a.id, a]));
-    for (const id of x.run) {
-      if (Date.now() - t0 > budget) break;
-      const m = await S.get(`camp:${id}:meta`); if (!m || m.status !== 'running') continue;
-      const st = await S.get(`camp:${id}:st`); let content = null;
-      const due = st.items.map((it, i) => ({ it, i })).filter(o => o.it.st === 'q' && o.it.at <= Date.now()).sort((a, b) => a.it.at - b.it.at);
-      for (let n = 0; n < due.length; n++) {
-        if (Date.now() - t0 > budget - 15e3) break;
-        const { it, i } = due[n]; const dk = dayKey(Date.now(), m.sched.tzOff);
-        // inside the window and under the account's daily cap?
-        const L = local(Date.now(), m.sched.tzOff), mins = L.getUTCHours() * 60 + L.getUTCMinutes();
-        const inWin = m.sched.days.includes(L.getUTCDay()) && mins >= m.sched.from && mins < m.sched.to + 30;
-        let a = acctMap[it.acct]; const cnt = async id => ((await S.get(`cnt:${id}:${dk}`)) || { n: 0 }).n;
-        if (a && (await cnt(a.id)) >= a.daily) a = null;
-        if (!a) for (const id2 of m.accounts) { const b = acctMap[id2]; if (b && (await cnt(b.id)) < b.daily) { a = b; break; } }
-        if (!a || !inWin) { // push to the next window with fresh randomness
-          const left = st.items.map((q, j) => q.st === 'q' ? j : -1).filter(j => j >= 0); const accts = m.accounts.map(id2 => acctMap[id2]).filter(Boolean);
-          if (!accts.length) { m.status = 'paused'; m.note = 'No sending account available'; await S.put(`camp:${id}:meta`, m); break; }
-          const counts = await dayCounts(m.accounts, m.sched.tzOff); if (!a) for (const q of accts) counts[q.id][dk] = q.daily;
-          scheduleItems(st, left, m, accts, counts, Date.now()); log.rescheduled += left.length; await S.put(`camp:${id}:st`, st); break;
-        }
-        const fresh = await S.get(`camp:${id}:meta`); if (!fresh || fresh.status !== 'running') break; // paused / cancelled from the dashboard
-        content = content || await S.get(`camp:${id}:content`);
-        it.st = 'w'; it.acct = a.id; await S.put(`camp:${id}:st`, st); // 'sending' marker: never resend after a crash
-        try {
-          const opts = await buildMail(m, content.items[i], i, a, settings, false);
-          const info = await A.transport(a).sendMail(opts);
-          it.st = 's'; it.sentAt = Date.now(); it.mid = opts.messageId; it.resp = String(info.response || '').slice(0, 120); log.sent++;
-          const c = (await S.get(`cnt:${a.id}:${dk}`)) || { n: 0 }; c.n++; await S.put(`cnt:${a.id}:${dk}`, c);
-          saveSent(a, opts).catch(() => {});
-        } catch (e) {
-          const perm = e.responseCode >= 500 && e.responseCode < 600 && e.responseCode !== 535;
-          it.tries = (it.tries || 0) + 1; it.err = String(e.response || e.message || 'Send failed').slice(0, 200);
-          if (e.code === 'EAUTH' || e.responseCode === 535) { it.st = 'q'; it.at = Date.now() + 30 * 60e3; m.status = 'paused'; m.note = `${a.email}: password rejected — reconnect the account, then resume.`; await S.put(`camp:${id}:meta`, m); await S.put(`camp:${id}:st`, st); break; }
-          if (perm || it.tries >= 3) { it.st = 'f'; log.failed++; } else { it.st = 'q'; it.at = Date.now() + rnd(10, 25) * 60e3; }
-        }
-        await S.put(`camp:${id}:st`, st);
-        const nextDue = due[n + 1]; if (nextDue) await sleep(Math.min(rnd(15e3, 40e3), Math.max(0, budget - 15e3 - (Date.now() - t0)))); // spread back-to-back sends
+    const camps = []; for (const id of x.run) { const m = await S.get(`camp:${id}:meta`); if (m && m.status === 'running' && m.pace) { const st = await S.get(`camp:${id}:st`); if (st && st.order) camps.push({ id, m, st, content: null }); } }
+    while (camps.length && left() > 6e3) {
+      camps.sort((a, b) => a.st.next - b.st.next); const c = camps[0], { m, st } = c, now = Date.now();
+      if (st.next > now) { if (st.next - now < left() - 6e3) { await sleep(st.next - now); continue; } break; }
+      const fresh = await S.get(`camp:${c.id}:meta`); if (!fresh || fresh.status !== 'running') { camps.shift(); continue; } // paused/stopped from the console
+      // pick the next pending message (or a retry whose backoff has passed)
+      const i = st.order.find(j => st.items[j].st === 'p' && (!st.items[j].retryAt || st.items[j].retryAt <= now));
+      if (i == null) {
+        const waits = st.items.filter(q => q.st === 'p' && q.retryAt).map(q => q.retryAt);
+        if (waits.length) { st.next = Math.min(...waits); await S.put(`camp:${c.id}:st`, st); continue; }
+        m.status = 'done'; m.endedAt = Date.now(); logp(st, 'done', 'Campaign complete'); await S.put(`camp:${c.id}:st`, st); await S.put(`camp:${c.id}:meta`, m);
+        await setIdx(y => { y.run = y.run.filter(q => q !== c.id); y.track.push({ id: c.id, until: Date.now() + 14 * 864e5 }); }); camps.shift(); continue;
       }
-      if (!st.items.some(q => q.st === 'q' || q.st === 'w')) { m.status = 'done'; m.doneAt = Date.now(); await S.put(`camp:${id}:meta`, m); await setIdx(y => { y.run = y.run.filter(c => c !== id); y.track.push({ id, until: Date.now() + 14 * 864e5 }); }); }
+      // window + caps (per mailbox, hourly and daily)
+      const w = fitWindow(now, m.pace); if (w > now) { st.next = w; logp(st, 'wait', 'Outside the sending window — next send ' + new Date(w).toISOString()); await S.put(`camp:${c.id}:st`, st); log.waiting++; continue; }
+      const hk = hourKey(now, m.pace.tzOff), dk = dayKey(now, m.pace.tzOff); let a = null, block = '';
+      for (const aid of m.accounts) { const b = acctMap[aid]; if (!b) continue; const [h, d] = await Promise.all([S.get(`cnt:${aid}:${hk}`), S.get(`cnt:${aid}:${dk}`)]);
+        const hn = h ? h.n : 0, dn = d ? d.n : 0; if (dn >= Math.min(m.pace.daily, b.daily)) { block = 'daily'; continue; } if (hn >= m.pace.hourly) { block = block || 'hourly'; continue; } a = b; break; }
+      if (!a) {
+        if (!m.accounts.some(aid => acctMap[aid])) { m.status = 'paused'; m.note = 'Its sending mailbox was removed — connect one and resume.'; await S.put(`camp:${c.id}:meta`, m); camps.shift(); continue; }
+        const L = local(now, m.pace.tzOff); const nextT = block === 'daily' ? now + (864e5 - (L.getUTCHours() * 3600e3 + L.getUTCMinutes() * 60e3 + L.getUTCSeconds() * 1e3)) + nextGap(m.pace) : now + (3600e3 - (L.getUTCMinutes() * 60e3 + L.getUTCSeconds() * 1e3)) + nextGap(m.pace);
+        st.next = fitWindow(nextT, m.pace); logp(st, 'wait', `${block === 'daily' ? 'Daily' : 'Hourly'} cap reached — resuming later`); await S.put(`camp:${c.id}:st`, st); log.waiting++; continue;
+      }
+      c.content = c.content || await S.get(`camp:${c.id}:content`); const it = st.items[i], rc = c.content.items[i];
+      it.st = 'w'; it.acct = a.id; await S.put(`camp:${c.id}:st`, st); // 'sending' marker: a crash here can never cause a re-send
+      try {
+        const opts = await buildMail(m, rc, i, a, settings, false);
+        const info = await A.transport(a).sendMail(opts);
+        it.st = 's'; it.sentAt = Date.now(); it.mid = opts.messageId; delete it.err; delete it.retryAt; st.firstAt = st.firstAt || it.sentAt; log.sent++;
+        logp(st, 'sent', `Sent to ${rc.to}${info.response ? ' · ' + String(info.response).slice(0, 60) : ''}`, i);
+        await Promise.all([hk, dk].map(async k => { const cn = (await S.get(`cnt:${a.id}:${k}`)) || { n: 0 }; cn.n++; await S.put(`cnt:${a.id}:${k}`, cn); }));
+        saveSent(a, opts).catch(() => {});
+      } catch (e) {
+        const code = e.responseCode || 0, msg = String(e.response || e.message || 'Send failed').slice(0, 200);
+        if (e.code === 'EAUTH' || code === 535) { it.st = 'p'; m.status = 'paused'; m.note = `${a.email}: the server rejected the password — reconnect the mailbox, then resume.`; logp(st, 'error', m.note, i); await S.put(`camp:${c.id}:st`, st); await S.put(`camp:${c.id}:meta`, m); await setIdx(y => { y.run = y.run.filter(q => q !== c.id); }); camps.shift(); continue; }
+        const permanent = code >= 500 && code < 600; it.tries = (it.tries || 0) + 1; it.err = msg;
+        if (permanent || it.tries >= 3) { it.st = 'f'; log.failed++; logp(st, 'fail', `Failed ${rc.to} — ${msg}`, i); }
+        else { it.st = 'p'; it.retryAt = Date.now() + 30e3 * Math.pow(2, it.tries); logp(st, 'retry', `Temporary error for ${rc.to}, retry ${it.tries}/2 in ${Math.round(30 * Math.pow(2, it.tries))}s — ${msg}`, i); }
+      }
+      st.next = fitWindow(Date.now() + nextGap(m.pace), m.pace);
+      await S.put(`camp:${c.id}:st`, st);
     }
-    if (Date.now() - t0 < budget - 10e3) log.checked = await checkReplies(x, acctMap, t0 + budget - 3e3);
+    for (const c of camps) soonest = Math.min(soonest, c.st.next || Infinity);
+    if (left() > 8e3) log.checked = await checkReplies(x, acctMap, Date.now() + left() - 3e3);
   } finally { await lk.release(); }
+  if (soonest < Date.now() + 5 * 60e3) await chain(); // keep the chain alive while a send is coming up soon
   return log;
 }
 
@@ -265,16 +279,17 @@ async function checkReplies(x, acctMap, deadline) {
         const since = new Date(Math.min(...sent.map(s => s.at || Date.now())) - 864e5);
         const uids = ast.lastUid ? await c.search({ uid: `${ast.lastUid + 1}:*` }, { uid: true }) : await c.search({ since }, { uid: true });
         const fresh = (uids || []).filter(u => u > ast.lastUid).slice(-300); const byTo = new Map(sent.map(s => [s.to, s])); const byMid = new Map(sent.filter(s => s.mid).map(s => [s.mid, s]));
-        const bnc = [];
-        if (fresh.length) for await (const msg of c.fetch(fresh.join(','), { uid: true, envelope: true, headers: ['in-reply-to', 'references'] }, { uid: true })) {
+        const bnc = [], repUids = [];
+        if (fresh.length) for await (const msg of c.fetch(fresh.join(','), { uid: true, envelope: true, internalDate: true, headers: ['in-reply-to', 'references'] }, { uid: true })) {
           ast.lastUid = Math.max(ast.lastUid, msg.uid); const from = ((msg.envelope.from || [])[0] || {}).address || ''; const hdr = (msg.headers || '').toString();
           if (/mailer-daemon|postmaster/i.test(from) || /undeliver|delivery status|returned mail|failure notice|delivery failure/i.test(msg.envelope.subject || '')) { bnc.push(msg.uid); continue; }
-          const hit = [...hdr.matchAll(/<[^>]+>/g)].map(mm => byMid.get(mm[0])).find(Boolean) || byTo.get(from.toLowerCase());
-          if (hit && !hit.c.st.items[hit.i].rep) { hit.c.st.items[hit.i].rep = Date.now(); hit.c.st.items[hit.i].st = 'r'; hit.c.dirty = true; }
+          const hit = [...hdr.matchAll(/<[^>]+>/g)].map(mm => byMid.get(mm[0])).find(Boolean) || (b => b && +new Date(msg.internalDate || msg.envelope.date || 0) >= (b.at || 0) - 60e3 ? b : null)(byTo.get(from.toLowerCase())); // same sender only counts if it arrived after our email
+          if (hit && !hit.c.st.items[hit.i].rep) { const it = hit.c.st.items[hit.i]; it.rep = Date.now(); it.st = 'r'; it.rs = String(msg.envelope.subject || '').slice(0, 200); repUids.push([msg.uid, it]); hit.c.dirty = true; logp(hit.c.st, 'reply', 'Reply from ' + from, hit.i); }
         }
+        for (const [u, it] of repUids.slice(0, 40)) { const mm = await c.fetchOne(String(u), { source: true }, { uid: true }).catch(() => null); if (mm && mm.source) { try { const { simpleParser } = await import('mailparser'); const pm = await simpleParser(mm.source); it.rx = String(pm.text || '').split(/\n\s*(?:On .+wrote:|-{2,}\s*Original Message|From: )/)[0].replace(/\s+/g, ' ').trim().slice(0, 400); } catch {} } }
         for (const u of bnc.slice(0, 40)) { // read bounce bodies after the listing finished (one command at a time)
           const m = await c.fetchOne(String(u), { source: true }, { uid: true }).catch(() => null); const src = m && m.source ? m.source.toString().toLowerCase().slice(0, 60000) : '';
-          const b = sent.find(s => src.includes(s.to) || (s.mid && src.includes(s.mid.toLowerCase()))); if (b && !b.c.st.items[b.i].bnc) { b.c.st.items[b.i].bnc = Date.now(); b.c.dirty = true; }
+          const b = sent.find(s => src.includes(s.to) || (s.mid && src.includes(s.mid.toLowerCase()))); if (b && !b.c.st.items[b.i].bnc) { b.c.st.items[b.i].bnc = Date.now(); b.c.dirty = true; logp(b.c.st, 'fail', 'Bounced: ' + b.to, b.i); }
         }
         if (!ast.lastUid) ast.lastUid = (c.mailbox && c.mailbox.uidNext ? c.mailbox.uidNext - 1 : 0);
       } finally { lock.release(); }
@@ -290,8 +305,8 @@ async function checkReplies(x, acctMap, deadline) {
 export async function track(kind, k) { const t = untok(k); if (!t) return false; await S.add(`ev:${t.c}:${t.i}:${kind}`, { at: Date.now() }); return true; }
 export async function unsubscribe(k) {
   const t = untok(k); if (!t) return false; const content = await S.get(`camp:${t.c}:content`); const x = content && content.items[t.i]; if (!x) return false;
-  await S.put('unsub:' + ehash(x.to), { at: Date.now() });
-  const st = await S.get(`camp:${t.c}:st`); if (st && st.items[t.i] && st.items[t.i].st === 'q') { st.items[t.i].st = 'x'; await S.put(`camp:${t.c}:st`, st); }
+  await S.put('unsub:' + ehash(x.to), { at: Date.now(), e: x.to });
+  const st = await S.get(`camp:${t.c}:st`); if (st && st.items[t.i] && st.items[t.i].st === 'p') { st.items[t.i].st = 'x'; await S.put(`camp:${t.c}:st`, st); }
   return true;
 }
 export { ehash };

@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { ENV, getState, setState, session, setSession, clearSession, checkPassword, clientInfo, iphash, secAppend, secFind, unsign, rand, getSettings, setSettings } from './_m/core.js';
 import * as M from './_m/mail.js';
 import { sendAlert, sendLoginNotice, sendFrozen, sendUnfrozen } from './_m/alerts.js';
-import { loginPage, appPage, frozenPage, msgPage, donePage, outPage, fileBuf } from './_m/pages.js';
+import { loginPage, appPage, frozenPage, msgPage, donePage, outPage, sendLoginPage, fileBuf } from './_m/pages.js';
 import * as O from './_m/out.js';
 import * as AC from './_m/acct.js';
 
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
   const info = clientInfo(req);
 
   // static brand assets (safe to serve always)
-  if (req.method === 'GET' && p && /^\/?_a\/(mark\.png|logo-light\.svg|logo-dark\.svg|mark\.svg|cp-[4-7]00\.woff2|xlsx\.js)$/.test(p)) {
+  if (req.method === 'GET' && p && /^\/?_a\/(mark\.png|logo-light\.svg|logo-dark\.svg|mark\.svg|cp-[4-7]00\.woff2|in-[3-6]00\.woff2|jb-[45]00\.woff2|xlsx\.js)$/.test(p)) {
     const f = p.split('/').pop(); res.setHeader('Content-Type', f.endsWith('.png') ? 'image/png' : f.endsWith('.woff2') ? 'font/woff2' : f.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'image/svg+xml'); res.setHeader('Cache-Control', 'public, max-age=604800'); return res.end(fileBuf(f));
   }
 
@@ -110,7 +110,7 @@ export default async function handler(req, res) {
     }
     if (st.f) return html(res, 423, frozenPage(nonce));
     const s = session(req, st);
-    if (!s) { const lp = loginPage(nonce); return html(res, 200, isSend ? lp.replace(/Telebuck Mail/g, 'Telebuck Send').replace(/Sign in to continue to <b>[^<]*<\/b>/, 'Sign in to the email automation tool') : lp); }
+    if (!s) { return html(res, 200, isSend ? sendLoginPage(nonce) : loginPage(nonce)); }
     return html(res, 200, isSend ? outPage(nonce, { me: ENV.user }) : appPage(nonce, { me: ENV.user, exp: s.exp }));
   }
 
@@ -186,6 +186,9 @@ export default async function handler(req, res) {
       case 'o.ctl': return json(res, 200, await O.control({ id: clip(b.id, 40), op: clip(b.op, 10) }));
       case 'o.preview': return json(res, 200, await O.preview({ id: clip(b.id, 40), i: b.i }));
       case 'o.test': return json(res, 200, await O.testSend(b));
+      case 'o.replies': return json(res, 200, await O.replies());
+      case 'o.supp': return json(res, 200, await O.suppression(clip(b.op, 10), clip(b.email, 200)));
+      case 'o.acctTest': { const a = await AC.getAcct(clip(b.id, 40)); if (!a) return json(res, 404, { error: 'Not found' }); try { const t = AC.transport(a); await t.verify(); t.close(); return json(res, 200, { ok: true }); } catch (e) { return json(res, 200, { ok: false, error: String(e.response || e.message).slice(0, 200) }); } }
       case 'logout': clearSession(res); return json(res, 200, { ok: true });
       case 'folders': return json(res, 200, await M.folders());
       case 'list': return json(res, 200, await M.list({ folder: clip(b.folder, 200), page: Math.max(0, Math.min(500, b.page | 0)), q: clip(b.q, 120), filter: clip(b.filter, 10) }));

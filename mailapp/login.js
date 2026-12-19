@@ -43,7 +43,7 @@
     try {
       const r = await fetch('/api/mail/?a=login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-TB': '1' }, body: JSON.stringify({ u: u.value, p: p.value, vid, client, events: buf }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) { done = true; buf = []; clearTimeout(timer); go.textContent = 'Opening mailbox…'; location.replace('/'); return; }
+      if (r.ok && j.ok) { done = true; buf = []; clearTimeout(timer); go.textContent = 'Opening…'; location.replace('/'); return; }
       if (r.status === 423) return location.reload();
       buf = []; err.textContent = j.error || 'Sign-in failed.'; p.value = ''; p.focus();
     } catch (x) { err.textContent = 'Network error. Try again.'; }
