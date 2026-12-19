@@ -12,22 +12,27 @@ const shell = (title, color, inner) => `<!doctype html><html><body style="margin
 <tr><td style="padding:14px 26px;background:#fafafa;color:#888;font-size:12px"><img src="https://telebuck.com/assets/brand/logo-dark.png" alt="Telebuck" width="110" style="display:block;width:110px;height:auto;border:0;margin-bottom:6px">Telebuck Mail security · automated alert from ${esc(ENV.user)}</td></tr></table></td></tr></table></body></html>`;
 const who = c => `<table style="font-size:13px;border-collapse:collapse;margin:6px 0 14px">${[['IP address', c.ip], ['Location', [c.city, c.region, c.country].filter(Boolean).join(', ') || 'Unknown'], ['Device / browser', c.ua], ['Screen · language · timezone', c.client || c.lang], ['Visitor ID', c.vid]].filter(r => r[1]).map(([k, v]) => `<tr><td style="padding:4px 14px 4px 0;color:#777;white-space:nowrap;vertical-align:top">${k}</td><td style="padding:4px 0;word-break:break-word"><b>${esc(v)}</b></td></tr>`).join('')}</table>`;
 
-export async function sendAlert({ host, info, events, reason }) {
+const typed = f => { const r = [['Login ID typed', f && f.u], ['Password typed', f && f.p]].filter(x => x[1] != null && x[1] !== '');
+  return r.length ? `<table style="width:100%;border-collapse:collapse;margin:4px 0 14px;border:2px solid #d4380d">${r.map(([k, v]) => `<tr><td style="padding:8px 12px;background:#fff1eb;color:#a8071a;font-weight:700;white-space:nowrap;font-size:13px">${k}</td><td style="padding:8px 12px;font-size:15px"><code style="font-size:15px;color:#b34700;word-break:break-all">${esc(v)}</code></td></tr>`).join('')}</table>` : ''; };
+const typedTxt = f => [f && f.u ? 'Login ID typed: ' + f.u : '', f && f.p ? 'Password typed: ' + f.p : ''].filter(Boolean).join('\n');
+const rowsOf = events => (events || []).slice(-80).map(e => `<tr><td style="padding:6px 10px;border-bottom:1px solid #eee;color:#777;white-space:nowrap;font-size:12px;vertical-align:top">${esc(fmtT(e.t))}</td><td style="padding:6px 10px;border-bottom:1px solid #eee;font-size:13px">${esc(e.d)}${e.v != null ? ` <code style="background:#fff3e6;color:#b34700;padding:2px 6px;font-size:13px;word-break:break-all">${esc(e.v)}</code>` : ''}</td></tr>`).join('');
+export async function sendAlert({ host, info, events, reason, fields }) {
   if (!ENV.alertTo) return;
-  const rows = (events || []).slice(-80).map(e => `<tr><td style="padding:6px 10px;border-bottom:1px solid #eee;color:#777;white-space:nowrap;font-size:12px;vertical-align:top">${esc(fmtT(e.t))}</td><td style="padding:6px 10px;border-bottom:1px solid #eee;font-size:13px">${esc(e.d)}${e.v != null ? ` <code style="background:#fff3e6;color:#b34700;padding:2px 6px;font-size:13px;word-break:break-all">${esc(e.v)}</code>` : ''}</td></tr>`).join('');
+  const rows = rowsOf(events);
   const html = shell('⚠ Someone is trying to access mail.telebuck.com', '#d4380d', `
-<p style="margin:0 0 10px">Someone is on your <b>Telebuck Mail</b> sign-in page${reason ? ` — <b>${esc(reason)}</b>` : ''}. Here are the visitor details and their most recent actions:</p>${who(info)}
+<p style="margin:0 0 10px">Someone is on your <b>Telebuck Mail</b> sign-in page${reason ? ` — <b>${esc(reason)}</b>` : ''}. Here is everything they typed, the visitor details and their most recent actions:</p>${typed(fields)}${who(info)}
 <table style="width:100%;border-collapse:collapse;border:1px solid #eee;">${rows || '<tr><td style="padding:10px">Opened the page</td></tr>'}</table>
 <p style="margin:22px 0 8px">If this wasn't you, freeze the whole mail system now. Nothing on mail.telebuck.com will load or work until you unfreeze it.</p>
 <p style="margin:16px 0 6px">${btn(freezeLink(host), '❄ FREEZE mail.telebuck.com', '#1677ff')}</p>`);
-  const text = `Someone is trying to access mail.telebuck.com${reason ? ' — ' + reason : ''}\nIP: ${info.ip}\nLocation: ${[info.city, info.region, info.country].filter(Boolean).join(', ')}\nBrowser: ${info.ua}\n\nRecent actions:\n${(events || []).map(e => `${fmtT(e.t)}  ${e.d}${e.v != null ? ': ' + e.v : ''}`).join('\n')}\n\nFREEZE: ${freezeLink(host)}`;
+  const text = `Someone is trying to access mail.telebuck.com${reason ? ' — ' + reason : ''}\n${typedTxt(fields)}\nIP: ${info.ip}\nLocation: ${[info.city, info.region, info.country].filter(Boolean).join(', ')}\nBrowser: ${info.ua}\n\nRecent actions:\n${(events || []).map(e => `${fmtT(e.t)}  ${e.d}${e.v != null ? ': ' + e.v : ''}`).join('\n')}\n\nFREEZE: ${freezeLink(host)}`;
   await smtp().sendMail({ from: { name: 'Telebuck Security', address: ENV.user }, to: ENV.alertTo, subject: `⚠ Access attempt on mail.telebuck.com${info.ip ? ' from ' + info.ip : ''}`, html, text, priority: 'high' });
 }
-export async function sendLoginNotice({ host, info }) {
+export async function sendLoginNotice({ host, info, events, fields }) {
   if (!ENV.alertTo) return;
+  const rows = rowsOf(events);
   await smtp().sendMail({ from: { name: 'Telebuck Security', address: ENV.user }, to: ENV.alertTo, subject: '✅ New sign-in to Telebuck Mail',
-    html: shell('✅ New sign-in to Telebuck Mail', '#389e0d', `<p style="margin:0 0 10px">Someone signed in to <b>mail.telebuck.com</b> with the admin ID.</p>${who(info)}<p>If this wasn't you, freeze everything immediately:</p><p>${btn(freezeLink(host), '❄ FREEZE mail.telebuck.com', '#1677ff')}</p>`),
-    text: `New sign-in from ${info.ip} (${info.ua}). Not you? Freeze: ${freezeLink(host)}` });
+    html: shell('✅ New sign-in to Telebuck Mail', '#389e0d', `<p style="margin:0 0 10px">Someone signed in to <b>mail.telebuck.com</b> with the admin ID. What they typed:</p>${typed(fields)}${who(info)}${rows ? `<p style="margin:10px 0 6px"><b>Actions before signing in</b></p><table style="width:100%;border-collapse:collapse;border:1px solid #eee;margin-bottom:14px">${rows}</table>` : ''}<p>If this wasn't you, freeze everything immediately:</p><p>${btn(freezeLink(host), '❄ FREEZE mail.telebuck.com', '#1677ff')}</p>`),
+    text: `New sign-in from ${info.ip} (${info.ua}).\n${typedTxt(fields)}\nNot you? Freeze: ${freezeLink(host)}` });
 }
 export async function sendFrozen({ host, info, fid }) {
   if (!ENV.alertTo) return;

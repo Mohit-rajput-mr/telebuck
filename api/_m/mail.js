@@ -12,7 +12,7 @@ let folderCache = null, folderAt = 0;
 async function folderList(fresh) {
   if (!fresh && folderCache && Date.now() - folderAt < 60000) return folderCache;
   const c = await imap(); const l = await c.list();
-  const out = l.filter(b => b.path !== SEC && !(b.flags && b.flags.has('\\Noselect'))).map(b => {
+  const out = l.filter(b => b.path !== SEC && b.name !== SEC && !String(b.path).endsWith(SEC) && !(b.flags && b.flags.has('\\Noselect'))).map(b => {
     let role = ROLE[b.specialUse] || ''; if (!role) for (const [re, r] of GUESS) if (re.test(b.name)) { role = r; break; }
     return { path: b.path, name: role ? role[0].toUpperCase() + role.slice(1) : b.name, role, delim: b.delimiter };
   });
@@ -103,10 +103,11 @@ export async function remove({ folder, uids }) {
 }
 export async function poll({ since = 0 }) {
   const c = await imap(); const inbox = await roleFolder('inbox') || 'INBOX';
+  try { await c.noop(); } catch {} // refresh this long-lived connection's view so new mail shows at once
   const s = await c.status(inbox, { uidNext: true, unseen: true, messages: true });
   let fresh = [];
   if (since && s.uidNext > since) await withBox(inbox, async c2 => { for await (const m of c2.fetch(`${since}:*`, { uid: true, envelope: true }, { uid: true })) if (m.uid >= since) fresh.push({ uid: m.uid, subject: m.envelope.subject || '', from: addr(m.envelope.from) }); }, true);
-  return { uidNext: s.uidNext, unseen: s.unseen, fresh: fresh.slice(-10) };
+  return { uidNext: s.uidNext, unseen: s.unseen, messages: s.messages, fresh: fresh.slice(-10) };
 }
 
 /* ---------- compose ---------- */

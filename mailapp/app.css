@@ -4,7 +4,7 @@ html[data-theme=dark]{--bg:#000;--pane:#000;--pane2:#070707;--line:#222;--fg:#f2
 *{box-sizing:border-box;margin:0}html,body{height:100%}
 body{font:14px/1.45 "Chakra Petch","Segoe UI",system-ui,Arial,sans-serif;color:var(--fg);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}
-svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mu2) 45%,transparent);border-radius:10px;border:3px solid transparent;background-clip:content-box}
 #root{height:100%;display:grid;grid-template-rows:52px 1fr}
 /* top bar */
@@ -79,7 +79,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .ac div{padding:7px 10px;border-radius:7px;cursor:pointer;display:flex;gap:10px;align-items:center}.ac div.on,.ac div:hover{background:var(--hov)}.ac .av{width:28px;height:28px;font-size:11px}.ac small{color:var(--mu);display:block;font-size:12px}
 .tb{display:flex;flex-wrap:wrap;gap:1px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--pane2);align-items:center}.tb .ib{width:32px;height:32px}.tb .ib.on{background:var(--sel);color:var(--acc)}.tb .sep{width:1px;height:20px;background:var(--line);margin:0 5px}
 .tb select{height:30px;border:1px solid var(--line);border-radius:7px;background:var(--pane);padding:0 6px;margin:0 2px}.tb input[type=color]{width:30px;height:30px;border:0;padding:3px;background:none;cursor:pointer}
-.sw{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:12.5px;color:var(--mu);padding:0 6px;cursor:pointer;user-select:none}.sw i{width:34px;height:20px;border-radius:12px;background:var(--line);position:relative;transition:.2s}.sw i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}.sw.on i{background:var(--acc)}.sw.on i::after{left:16px}
+.sw{display:inline-flex;align-items:center;gap:8px;margin-left:auto;font-size:12.5px;color:var(--mu);padding:0 6px;cursor:pointer;user-select:none}.modal label.sw,.sw{display:inline-flex}.sw i{display:block;flex:none;width:34px;height:20px;border-radius:12px;background:var(--line);position:relative;transition:.2s}.sw i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}.sw.on i{background:var(--acc)}.sw.on i::after{left:16px}
 .edw{flex:1;overflow:auto;position:relative;background:var(--pane)}.lhp{display:none;margin:16px 20px 0;border-radius:8px 8px 0 0;overflow:hidden;border:1px solid var(--line);border-bottom:0}.lhp.on{display:block}.lhp i{display:block;height:4px;background:linear-gradient(90deg,var(--or),var(--acc2),var(--blue))}.lhp img{height:26px;margin:12px 18px;display:block}
 html[data-theme=dark] .lhp{background:#fff}
 .ed{min-height:260px;padding:18px 22px 30px;outline:none;font-size:15px;line-height:1.6;word-break:break-word}.ed:empty::before{content:attr(data-ph);color:var(--mu2)}
@@ -121,7 +121,7 @@ html[data-theme=dark] .lhp{background:#fff}
 
 /* ===== boxy, solid-colour design ===== */
 *,*::before,*::after{border-radius:4px!important}.dot,.spin,.sw i::after{border-radius:3px!important}.top::after,.card::before,.fi.on::before,.it.un::before,.lhp i{border-radius:0!important}
-svg.i{stroke-linecap:square;stroke-linejoin:miter;stroke-width:2}
+svg.i{stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75}
 .top::after{background:var(--acc)}
 .new,.new:hover{background:var(--acc);box-shadow:none;text-transform:uppercase;letter-spacing:.06em;font-size:13px}.new:hover{background:#4d1fd0}
 .me{background:var(--acc)}.ch .send,.btn.p{background:var(--acc)}.ch .send:hover,.btn.p:hover{filter:none;background:#4d1fd0}

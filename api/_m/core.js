@@ -73,7 +73,7 @@ export async function withBox(path, fn, readOnly = false) {
 let secReady = false;
 async function ensureSec() {
   if (secReady) return; const c = await imap();
-  const l = await c.list(); if (!l.some(b => b.path === SEC)) { try { await c.mailboxCreate(SEC); } catch {} }
+  const l = await c.list(); if (!l.some(b => b.path === SEC || b.name === SEC)) { try { await c.mailboxCreate(SEC); } catch {} }
   secReady = true;
 }
 const rec = (subject, body = '') => `From: Telebuck Security <${ENV.user}>\r\nTo: ${ENV.user}\r\nSubject: ${subject}\r\nDate: ${new Date().toUTCString()}\r\nMessage-ID: <${rand(9)}@telebuck.com>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: 8bit\r\n\r\n${body}\r\n`;
@@ -82,6 +82,7 @@ export async function secAppend(subject, body) { await ensureSec(); const c = aw
 export async function secFind(key, ms) {
   await ensureSec();
   return withBox(SEC, async c => {
+    try { await c.noop(); } catch {}
     const since = new Date(Date.now() - ms - 864e5);
     const uids = await c.search({ subject: key, since }, { uid: true }); if (!uids || !uids.length) return [];
     const out = []; for await (const m of c.fetch(uids.slice(-200).join(','), { uid: true, envelope: true, internalDate: true }, { uid: true })) {
@@ -92,18 +93,22 @@ export async function secFind(key, ms) {
 }
 export async function secDelete(uids) { if (!uids.length) return; await withBox(SEC, c => c.messageDelete(uids.join(','), { uid: true })); }
 
-let stCache = null, stAt = 0;
+// Freeze state must be instant across every warm instance: a cheap IMAP STATUS on the security
+// folder tells us whether anything changed since our cached read; if so, re-read.
+let stCache = null, stKey = '';
+async function secKey() { await ensureSec(); const c = await imap(); const s = await c.status(SEC, { uidNext: true, messages: true }); return s.uidNext + ':' + s.messages; }
 export async function getState(fresh = false) {
-  if (!fresh && stCache && Date.now() - stAt < 3000) return stCache;
+  let key = ''; try { key = await secKey(); } catch { fresh = true; }
+  if (!fresh && stCache && key && key === stKey) return stCache;
   const all = await secFind('TBSTATE ', 3650 * 864e5);
   let st = { f: 0, e: 1, fid: '' };
   const last = all[all.length - 1]; if (last) { try { st = { ...st, ...JSON.parse(last.subject.slice(last.subject.indexOf('{'))) }; } catch {} }
-  stCache = st; stAt = Date.now(); return st;
+  stCache = st; stKey = key; return st;
 }
 export async function setState(st, note) {
   const old = await secFind('TBSTATE ', 3650 * 864e5);
   await secAppend('TBSTATE ' + JSON.stringify(st), note || '');
-  await secDelete(old.map(o => o.uid)); stCache = st; stAt = Date.now();
+  await secDelete(old.map(o => o.uid)); stCache = null; stKey = '';
 }
 export async function getSettings() {
   const a = await secFind('TBCFG', 3650 * 864e5); const l = a[a.length - 1]; if (!l) return {};

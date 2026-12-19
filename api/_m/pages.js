@@ -15,7 +15,7 @@ export const loginPage = (nonce, msg = '') => `${head('Telebuck Mail · Sign in'
   <h1>Telebuck Mail</h1><p class="sub">Sign in to continue to <b>contact@telebuck.com</b></p>
   <form id="f" autocomplete="off" novalidate>
     <label><span>Login ID</span><input id="u" name="u" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="80" data-field="Login ID"></label>
-    <label><span>Password</span><div class="pw"><input id="p" name="p" type="password" autocomplete="current-password" required maxlength="200" data-field="Password"><button type="button" id="eye" aria-label="Show password" data-act="Show/hide password button">👁</button></div></label>
+    <label><span>Password</span><div class="pw"><input id="p" name="p" type="password" autocomplete="current-password" required maxlength="200" data-field="Password"><button type="button" id="eye" aria-label="Show password" data-act="Show/hide password button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></svg></button></div></label>
     <p id="err" class="err" role="alert">${esc(msg)}</p>
     <button class="go" id="go" type="submit" data-act="Sign in button">Sign in</button>
   </form>
@@ -38,4 +38,5 @@ export const confirmPage = (nonce, { title, text, action, t, label, frozen }) =>
   if (frozen) return frozenPage(nonce, inner);
   return `${head('Telebuck Mail · ' + title, nonce, file('login.css'))}<body><div class="bg"><i></i><i></i><i></i></div><main class="card"><img class="logo" src="/_a/logo-light.svg" alt="Telebuck" width="190"><h1>${esc(title)}</h1>${inner.replace('class="cf"', 'class="cf conf"')}</main></body></html>`;
 };
+export const donePage = (nonce, title, text, frozen) => frozen ? frozenPage(nonce, `<p class="cf" style="margin-top:18px"><b>✓ ${esc(title)}</b><br>${esc(text)}</p>`) : `${head('Telebuck Mail', nonce, file('login.css'))}<body><div class="bg"><i></i><i></i><i></i></div><main class="card"><img class="logo" src="/_a/logo-light.svg" alt="Telebuck" width="190"><h1>✓ ${esc(title)}</h1><p class="sub">${esc(text)}</p></main></body></html>`;
 export const msgPage = (nonce, title, text) => `${head('Telebuck Mail', nonce, file('login.css'))}<body><div class="bg"><i></i><i></i><i></i></div><main class="card"><img class="logo" src="/_a/logo-light.svg" alt="Telebuck" width="190"><h1>${esc(title)}</h1><p class="sub">${esc(text)}</p><p><a class="go" style="display:block;text-align:center;text-decoration:none" href="/">Continue</a></p></main></body></html>`;
