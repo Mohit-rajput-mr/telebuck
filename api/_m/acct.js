@@ -49,7 +49,7 @@ async function candidates(email) {
   for (const h of ['smtp.' + domain, 'mail.' + domain]) list.push({ smtp: [h, 465, true], imap: [h.replace(/^smtp\./, 'imap.'), 993, true], name: h, alt: [[h, 587, false]] });
   return { list, mx };
 }
-const tport = (smtp, user, pass) => nodemailer.createTransport({ host: smtp[0], port: smtp[1], secure: !!smtp[2], requireTLS: !smtp[2], auth: { user, pass }, connectionTimeout: 9000, greetingTimeout: 9000, socketTimeout: 20000 });
+const tport = (smtp, user, pass) => nodemailer.createTransport({ host: smtp[0], port: smtp[1], secure: !!smtp[2], requireTLS: smtp[1] === 587, auth: { user, pass }, connectionTimeout: 9000, greetingTimeout: 9000, socketTimeout: 20000 });
 async function trySmtp(smtp, user, pass) { const t = tport(smtp, user, pass); try { await t.verify(); return null; } catch (e) { return e; } finally { t.close(); } }
 async function tryImap(imap, user, pass) {
   if (!imap || !imap[0]) return false; const c = new ImapFlow({ host: imap[0], port: imap[1], secure: !!imap[2], auth: { user, pass }, logger: false, connectionTimeout: 9000 });
@@ -60,7 +60,7 @@ export async function connect({ email, password, name, daily, smtpHost, smtpPort
   email = String(email || '').trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw Object.assign(new Error('Enter a valid email address.'), { code: 400 });
   if (!password) throw Object.assign(new Error('Enter the password (or app password).'), { code: 400 });
   let list, hint = '';
-  if (smtpHost) list = [{ smtp: [smtpHost, Number(smtpPort) || 465, Number(smtpPort || 465) === 465], imap: imapHost ? [imapHost, Number(imapPort) || 993, true] : null, name: smtpHost }];
+  if (smtpHost) list = [{ smtp: [smtpHost, Number(smtpPort) || 465, Number(smtpPort || 465) === 465], imap: imapHost ? [imapHost, Number(imapPort) || 993, (Number(imapPort) || 993) === 993] : null, name: smtpHost }];
   else list = (await candidates(email)).list;
   let found = null, lastErr = null;
   outer: for (const cfg of list) {
@@ -89,4 +89,4 @@ export async function update(id, o) { const a = await getAcct(id); if (!a) throw
 export async function removeAcct(id) { await S.remove('acct:' + id); await S.remove('acst:' + id); }
 export const transport = a => tport(a.smtp, a.user, dec(a.pass));
 export const imapClient = a => a.imap ? new ImapFlow({ host: a.imap[0], port: a.imap[1], secure: !!a.imap[2], auth: { user: a.user, pass: dec(a.pass) }, logger: false, connectionTimeout: 9000, socketTimeout: 30000 }) : null;
-export async function mxOk(domain) { try { const r = await dns.resolveMx(domain); return r.length > 0; } catch (e) { if (e.code === 'ENODATA') { try { return (await dns.resolve4(domain)).length > 0; } catch { return false; } } return e.code === 'ENOTFOUND' ? false : null; } }
+export async function mxOk(domain) { try { const r = await dns.resolveMx(domain); return r.some(x => x.exchange && x.exchange !== '.'); } catch (e) { if (e.code === 'ENODATA') { try { return (await dns.resolve4(domain)).length > 0; } catch { return false; } } return e.code === 'ENOTFOUND' ? false : null; } }

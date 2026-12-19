@@ -1,5 +1,5 @@
 // Routes every request on the mail hosts to the Telebuck Mail function (runs before static files).
-const MAIL_HOSTS = new Set(['mail.telebuck.com', 'telebuck-mail.vercel.app']);
+const MAIL_HOSTS = new Set(['mail.telebuck.com', 'telebuck-mail.vercel.app', 'send.telebuck.com']);
 export const config = { matcher: '/((?!assets/).*)' };
 export default function middleware(req) {
   const u = new URL(req.url);

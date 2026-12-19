@@ -14,7 +14,7 @@ export const ENV = {
   adminHash: process.env.MAIL_ADMIN_HASH || '',   // scrypt: "<saltHex>:<hashHex>"
   secret: process.env.MAIL_SECRET || '',
   alertTo: process.env.ALERT_TO || '',
-  hosts: (process.env.MAIL_HOSTS || 'mail.telebuck.com,telebuck-mail.vercel.app').split(',').map(s => s.trim()).filter(Boolean),
+  hosts: (process.env.MAIL_HOSTS || 'mail.telebuck.com,telebuck-mail.vercel.app,send.telebuck.com').split(',').map(s => s.trim()).filter(Boolean),
   site: process.env.SITE_URL || 'https://telebuck.vercel.app',
   name: process.env.MAIL_FROM_NAME || 'Telebuck'
 };

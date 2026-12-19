@@ -49,12 +49,22 @@
         }
       ],
       "destination": "/api/mail?p=/$1"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "send.telebuck.com"
+        }
+      ],
+      "destination": "/api/mail?p=/$1"
     }
   ],
   "functions": {
     "api/mail.js": {
       "includeFiles": "mailapp/**",
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/contact.js": {
       "maxDuration": 15

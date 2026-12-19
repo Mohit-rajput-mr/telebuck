@@ -3,7 +3,9 @@ import crypto from 'node:crypto';
 import { ENV, getState, setState, session, setSession, clearSession, checkPassword, clientInfo, iphash, secAppend, secFind, unsign, rand, getSettings, setSettings } from './_m/core.js';
 import * as M from './_m/mail.js';
 import { sendAlert, sendLoginNotice, sendFrozen, sendUnfrozen } from './_m/alerts.js';
-import { loginPage, appPage, frozenPage, msgPage, donePage, fileBuf } from './_m/pages.js';
+import { loginPage, appPage, frozenPage, msgPage, donePage, outPage, fileBuf } from './_m/pages.js';
+import * as O from './_m/out.js';
+import * as AC from './_m/acct.js';
 
 export const config = { api: { bodyParser: { sizeLimit: '4.4mb' } } };
 
@@ -59,14 +61,35 @@ export default async function handler(req, res) {
   const info = clientInfo(req);
 
   // static brand assets (safe to serve always)
-  if (req.method === 'GET' && p && /^\/?_a\/(mark\.png|logo-light\.svg|logo-dark\.svg|mark\.svg|cp-[4-7]00\.woff2)$/.test(p)) {
-    const f = p.split('/').pop(); res.setHeader('Content-Type', f.endsWith('.png') ? 'image/png' : f.endsWith('.woff2') ? 'font/woff2' : 'image/svg+xml'); res.setHeader('Cache-Control', 'public, max-age=604800'); return res.end(fileBuf(f));
+  if (req.method === 'GET' && p && /^\/?_a\/(mark\.png|logo-light\.svg|logo-dark\.svg|mark\.svg|cp-[4-7]00\.woff2|xlsx\.js)$/.test(p)) {
+    const f = p.split('/').pop(); res.setHeader('Content-Type', f.endsWith('.png') ? 'image/png' : f.endsWith('.woff2') ? 'font/woff2' : f.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'image/svg+xml'); res.setHeader('Cache-Control', 'public, max-age=604800'); return res.end(fileBuf(f));
   }
 
   if (!ENV.secret || !ENV.adminHash || !ENV.pass) return a ? json(res, 503, { error: 'Mail is not configured yet.' }) : html(res, 503, msgPage(nonce, 'Mail not configured', 'The mailbox password (SMTP_PASS) has not been added in Vercel yet.'));
 
   let st;
   try { st = await getState(); } catch (e) { console.error('state', e.message); return a ? json(res, 503, { error: 'Mail server unreachable. Try again shortly.' }) : html(res, 503, msgPage(nonce, 'Mail server unreachable', 'Could not reach the mail server. Please try again in a minute.')); }
+
+  const isSend = host.startsWith('send.') || process.env.MAIL_DEV_SEND === '1';
+  /* ---------------- public tracking links in sent emails (send host) ---------------- */
+  const tp = !a && ('/' + String(p || '').replace(/^\/+/, '')).replace(/\/+$/, '');
+  if (isSend && tp && /^\/t\/[ocu]$/.test(tp)) {
+    const k = url.searchParams.get('k') || '';
+    if (tp === '/t/o') {
+      if (!st.f) await O.track('o', k).catch(() => {});
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'); res.setHeader('Content-Type', 'image/gif');
+      return res.end(Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64'));
+    }
+    if (tp === '/t/c') {
+      const u = url.searchParams.get('u') || '';
+      if (!/^https?:\/\//i.test(u) || url.searchParams.get('s') !== O.linkSig(k, u)) return html(res, 400, msgPage(nonce, 'Invalid link', 'This link is not valid.'));
+      if (!st.f) await O.track('c', k).catch(() => {});
+      res.statusCode = 302; res.setHeader('Location', u); return res.end();
+    }
+    const ok = await O.unsubscribe(k).catch(() => false);
+    if (req.method === 'POST') return json(res, 200, { ok });
+    return html(res, ok ? 200 : 400, ok ? donePage(nonce, 'Unsubscribed', 'You will not receive further emails from this campaign sender. You can close this tab.') : msgPage(nonce, 'Invalid link', 'This unsubscribe link is not valid.'));
+  }
 
   /* ---------------- pages ---------------- */
   if (!a) {
@@ -87,8 +110,8 @@ export default async function handler(req, res) {
     }
     if (st.f) return html(res, 423, frozenPage(nonce));
     const s = session(req, st);
-    if (!s) return html(res, 200, loginPage(nonce));
-    return html(res, 200, appPage(nonce, { me: ENV.user, exp: s.exp }));
+    if (!s) { const lp = loginPage(nonce); return html(res, 200, isSend ? lp.replace(/Telebuck Mail/g, 'Telebuck Send').replace(/Sign in to continue to <b>[^<]*<\/b>/, 'Sign in to the email automation tool') : lp); }
+    return html(res, 200, isSend ? outPage(nonce, { me: ENV.user }) : appPage(nonce, { me: ENV.user, exp: s.exp }));
   }
 
   /* ---------------- API ---------------- */
@@ -112,6 +135,8 @@ export default async function handler(req, res) {
   }
 
   if (st.f) return json(res, 423, { error: 'frozen' });
+
+  if (a === 'tick') { try { return json(res, 200, await O.tick()); } catch (e) { console.error('tick', e.message); return json(res, 500, { error: 'tick failed' }); } }
 
   if (a === 'track') {
     const events = cleanEvents(b.events); if (!events.length) return json(res, 200, { ok: true });
@@ -149,6 +174,18 @@ export default async function handler(req, res) {
   try {
     switch (a) {
       case 'ping': return json(res, 200, { ok: true });
+      case 'o.accts': return json(res, 200, (await AC.list()).map(AC.pub));
+      case 'o.acctAdd': return json(res, 200, await AC.connect({ email: clip(b.email, 200), password: clip(b.password, 300), name: clip(b.name, 80), daily: b.daily, smtpHost: clip(b.smtpHost, 200), smtpPort: b.smtpPort, imapHost: clip(b.imapHost, 200), imapPort: b.imapPort }));
+      case 'o.acctUpd': return json(res, 200, await AC.update(clip(b.id, 40), { daily: b.daily, name: b.name }));
+      case 'o.acctDel': await AC.removeAcct(clip(b.id, 40)); return json(res, 200, { ok: true });
+      case 'o.file': return json(res, 200, await O.uploadFile(b));
+      case 'o.check': return json(res, 200, await O.check(b));
+      case 'o.launch': return json(res, 200, await O.launch(b));
+      case 'o.list': return json(res, 200, await O.campaigns());
+      case 'o.get': return json(res, 200, await O.campaign({ id: clip(b.id, 40) }));
+      case 'o.ctl': return json(res, 200, await O.control({ id: clip(b.id, 40), op: clip(b.op, 10) }));
+      case 'o.preview': return json(res, 200, await O.preview({ id: clip(b.id, 40), i: b.i }));
+      case 'o.test': return json(res, 200, await O.testSend(b));
       case 'logout': clearSession(res); return json(res, 200, { ok: true });
       case 'folders': return json(res, 200, await M.folders());
       case 'list': return json(res, 200, await M.list({ folder: clip(b.folder, 200), page: Math.max(0, Math.min(500, b.page | 0)), q: clip(b.q, 120), filter: clip(b.filter, 10) }));

@@ -1,0 +1,12 @@
+# Wakes the Telebuck Send scheduler. It only sends emails that are already due, so extra calls are harmless.
+name: send-scheduler
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: curl -fsS -m 70 -X POST -H 'Content-Type: application/json' -d '{}' 'https://send.telebuck.com/api/mail/?a=tick' || true
