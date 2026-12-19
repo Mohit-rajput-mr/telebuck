@@ -118,7 +118,7 @@ export function letterhead(inner, opt = {}) {
 <tr><td style="height:5px;background:#6028F0"></td></tr>
 <tr><td style="padding:22px 32px 14px;border-bottom:1px solid #eee"><a href="${ENV.site}" style="text-decoration:none"><img src="${logo}" alt="Telebuck" width="168" style="display:block;width:168px;height:auto;border:0"></a></td></tr>
 <tr><td style="padding:26px 32px 8px;font-size:15px;line-height:1.6">${inner}</td></tr>
-<tr><td style="padding:18px 32px 22px;border-top:1px solid #eee;font-size:12px;color:#777;line-height:1.6">${opt.footer || 'Telebuck · Websites, ERP, CRM, internal tools &amp; mobile apps'}<br><a href="${ENV.site}" style="color:#6028F0;text-decoration:none">telebuck.com</a> · <a href="mailto:${ENV.user}" style="color:#6028F0;text-decoration:none">${ENV.user}</a></td></tr>
+<tr><td style="padding:18px 32px 22px;border-top:1px solid #eee;font-size:12px;color:#777;line-height:1.6"><a href="${ENV.site}" style="text-decoration:none;display:inline-block;margin-bottom:8px"><img src="${ENV.site}/assets/brand/mark.png" alt="Telebuck" width="26" height="26" style="display:block;width:26px;height:26px;border:0"></a>${opt.footer || 'Telebuck · Websites, ERP, CRM, internal tools &amp; mobile apps'}<br><a href="${ENV.site}" style="color:#6028F0;text-decoration:none">telebuck.com</a> · <a href="mailto:${ENV.user}" style="color:#6028F0;text-decoration:none">${ENV.user}</a></td></tr>
 </table></td></tr></table></body></html>`;
 }
 const norm = v => (Array.isArray(v) ? v : String(v || '').split(/[,;]/)).map(s => String(s).trim()).filter(Boolean);
