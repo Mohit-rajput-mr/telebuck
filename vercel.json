@@ -68,6 +68,35 @@
     },
     "api/contact.js": {
       "maxDuration": 15
+    },
+    "api/cron.js": {
+      "maxDuration": 60
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron",
+      "schedule": "35 4 * * 1-6"
+    },
+    {
+      "path": "/api/cron",
+      "schedule": "5 6 * * 1-6"
+    },
+    {
+      "path": "/api/cron",
+      "schedule": "35 7 * * 1-6"
+    },
+    {
+      "path": "/api/cron",
+      "schedule": "5 9 * * 1-6"
+    },
+    {
+      "path": "/api/cron",
+      "schedule": "35 10 * * 1-6"
+    },
+    {
+      "path": "/api/cron",
+      "schedule": "5 12 * * 1-6"
+    }
+  ]
 }
