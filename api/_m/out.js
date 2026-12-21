@@ -257,7 +257,8 @@ export async function tick(budget = 50e3) {
       await S.put(`camp:${c.id}:st`, st);
     }
     for (const c of camps) soonest = Math.min(soonest, c.st.next || Infinity);
-    if (left() > 8e3) log.checked = await checkReplies(x, acctMap, Date.now() + left() - 3e3);
+    if (left() > 8e3) { try { log.checked = await checkReplies(x, acctMap, Date.now() + left() - 3e3); } catch (e) { console.error('replies', e.message); } }
+  } catch (e) { console.error('tick loop', e.message); log.error = String(e.message).slice(0, 120); soonest = Math.min(soonest, Date.now() + 60e3);
   } finally { await lk.release(); }
   if (soonest < Date.now() + 5 * 60e3) await chain(); // keep the chain alive while a send is coming up soon
   return log;
@@ -281,7 +282,7 @@ async function checkReplies(x, acctMap, deadline) {
         const fresh = (uids || []).filter(u => u > ast.lastUid).slice(-300); const byTo = new Map(sent.map(s => [s.to, s])); const byMid = new Map(sent.filter(s => s.mid).map(s => [s.mid, s]));
         const bnc = [], repUids = [];
         if (fresh.length) for await (const msg of c.fetch(fresh.join(','), { uid: true, envelope: true, internalDate: true, headers: ['in-reply-to', 'references'] }, { uid: true })) {
-          ast.lastUid = Math.max(ast.lastUid, msg.uid); const from = ((msg.envelope.from || [])[0] || {}).address || ''; const hdr = (msg.headers || '').toString();
+          ast.lastUid = Math.max(ast.lastUid, msg.uid); if (!msg.envelope) msg.envelope = {}; const from = ((msg.envelope.from || [])[0] || {}).address || ''; const hdr = (msg.headers || '').toString();
           if (/mailer-daemon|postmaster/i.test(from) || /undeliver|delivery status|returned mail|failure notice|delivery failure/i.test(msg.envelope.subject || '')) { bnc.push(msg.uid); continue; }
           const hit = [...hdr.matchAll(/<[^>]+>/g)].map(mm => byMid.get(mm[0])).find(Boolean) || (b => b && +new Date(msg.internalDate || msg.envelope.date || 0) >= (b.at || 0) - 60e3 ? b : null)(byTo.get(from.toLowerCase())); // same sender only counts if it arrived after our email
           if (hit && !hit.c.st.items[hit.i].rep) { const it = hit.c.st.items[hit.i]; it.rep = Date.now(); it.st = 'r'; it.rs = String(msg.envelope.subject || '').slice(0, 200); repUids.push([msg.uid, it]); hit.c.dirty = true; logp(hit.c.st, 'reply', 'Reply from ' + from, hit.i); }
