@@ -68,7 +68,7 @@ export default async function handler(req, res) {
   if (!ENV.secret || !ENV.adminHash || !ENV.pass) return a ? json(res, 503, { error: 'Mail is not configured yet.' }) : html(res, 503, msgPage(nonce, 'Mail not configured', 'The mailbox password (SMTP_PASS) has not been added in Vercel yet.'));
 
   let st;
-  try { st = await getState(); } catch (e) { console.error('state', e.message); return a ? json(res, 503, { error: 'Mail server unreachable. Try again shortly.' }) : html(res, 503, msgPage(nonce, 'Mail server unreachable', 'Could not reach the mail server. Please try again in a minute.')); }
+  try { st = await getState(); } catch (e) { console.error('state', e.message, e.responseText || '', e.serverResponseCode || '', e.authenticationFailed ? 'AUTHFAIL' : '', e.code || ''); return a ? json(res, 503, { error: 'Mail server unreachable. Try again shortly.' }) : html(res, 503, msgPage(nonce, 'Mail server unreachable', 'Could not reach the mail server. Please try again in a minute.')); }
 
   const isSend = host.startsWith('send.') || process.env.MAIL_DEV_SEND === '1';
   /* ---------------- public tracking links in sent emails (send host) ---------------- */
