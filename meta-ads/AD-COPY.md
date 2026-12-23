@@ -22,3 +22,10 @@ Use the `feed-4x5` image for Feed and the `story-9x16` image for Stories and Ree
 - **Description:** Free 30-minute call
 - **Button:** Contact Us
 - **Link:** https://telebuck.com/contact/?utm_source=meta&utm_campaign=free-call
+
+## 4. Video: `Telebuck-film-30s-9x16.mp4` (Reels, Stories, Feed)
+- **Primary text:** Stock in one sheet. Orders in another. Follow-ups in someone's head. We replace all of it with software built around your business: ERP, CRM, websites and mobile apps. Book a free 30-minute call and get a fixed quote within 48 hours.
+- **Headline:** Software built around your business
+- **Description:** Free 30-minute call
+- **Button:** Contact Us
+- **Link:** https://telebuck.com/contact/?utm_source=meta&utm_campaign=film
