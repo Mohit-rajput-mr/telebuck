@@ -896,3 +896,12 @@ select option,.form select option,select optgroup{background:#fff!important;colo
 @media(max-width:700px){.c3{--cw:80vw;--chh:min(118vw,62svh)}.c3m h3{font-size:22px}.c3l{font-size:10.5px}}
 /* phones & tablets: no globe / floating squares behind the hero text (they clashed with the headline) */
 @media(max-width:900px){.hx .hxr,.hx .hxq{display:none!important}}
+
+/* WhatsApp */
+.ftph{margin-top:10px;display:flex;align-items:center;gap:12px}.ftph a{color:var(--fg);font-size:18px}
+.ftg .wai,.wai{display:inline-grid;place-items:center;flex:0 0 34px;padding:0;line-height:0;width:34px;height:34px;border-radius:50%;background:#25D366;color:#fff!important;transition:transform .2s}.wai:hover{transform:scale(1.08)}.wai svg{width:19px;height:19px}
+.ctph{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin:10px 0 40px}.ctph>a:first-child{font:700 clamp(22px,2.2vw,32px)/1.1 var(--fd)}
+.wab{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#25D366;color:#fff!important;font-weight:600;font-size:15px;transition:transform .2s,box-shadow .2s}.wab:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(37,211,102,.35)}.wab svg{width:18px;height:18px}
+.waf{position:fixed;right:18px;bottom:18px;z-index:400;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#25D366;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .2s}.waf:hover{transform:scale(1.08)}.waf svg{width:27px;height:27px}
+body:has(.sumbar) .waf{bottom:86px}
+@media(max-width:600px){.waf{width:46px;height:46px;right:14px;bottom:14px}.waf svg{width:25px;height:25px}}
