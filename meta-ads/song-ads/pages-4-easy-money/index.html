@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><body><script type="module">
+import {setup,T,cl,mix,ex,io,rng,sn,canvasTex} from '../lib/pages.js';
+// "EASY MONEY (Slowed)": 90 BPM. One heavy hit per beat 0-21, music drops out 21.7-23.75, then lands. Heavy industry, ERP.
+const V=await setup({bpm:90,s0:0}),{at,env,since,e,S,steps,scene,cam,bg,card,load,pop,frame,mat,pl,shadow,round}=V;
+const K=[...rng(0,22),23.75,25,26],SUB=[.75,4.75,5.5,8.75,9.5,12.75,13.5,16.75,17.5,20.75,24.75,25.5];
+const N=['dash','orders','inventory','analytics','customers'],TX={};for(const s of 'abc')for(const n of N)TX[s+n]=await load(`e${s}-${n}.jpg`);
+// image is 1260x2520 = 700x1400 CSS px. u = world units per CSS px
+const u=4.0/700,GOLD=0xf4b73f,PW=4.0,PH=8.0;
+const piece=(t,x,y,w,h,p)=>{const g=card(t,w*u,p,{crop:[x*1.8,y*1.8,w*1.8,h*1.8],r:.05,sh:.28});g.hx=(x+w/2)*u-PW/2;g.hy=PH/2-(y+h/2)*u;g.f=frame(g.w+.05,g.h+.05,GOLD,g);return g};
+const make=(key,rects)=>{const G=new T.Group();scene.add(G);G.sh=shadow(PW,PH,G,.8);G.base=pl(PW,PH,mat(canvasTex(500,1000,(g,w,h)=>{g.beginPath();g.roundRect(0,0,w,h,16);g.fillStyle='#0d0d0e';g.fill()})),G);G.p=rects.map(r=>piece(TX[key],...r,G));return G};
+const KPI=[[28,92,314,130],[358,92,314,130],[28,220,314,130],[358,220,314,130]];
+const D1=make('cdash',[[0,0,700,64],...KPI,[28,392,644,336],[28,744,644,404]]);
+const D2=make('corders',[[0,0,700,64],[28,92,672,130],[28,220,672,130],[28,352,672,140],...rng(0,10).map(i=>[28,506+i*59,672,59])]);
+const D3=make('cinventory',[[0,0,700,64],...KPI,[28,364,644,400],[28,780,644,158]]);
+const STK=['cdash','corders','ccustomers','cinventory','canalytics','bdash','borders','bcustomers','binventory','banalytics'].map(k=>card(TX[k],4,scene,{r:.05,sh:.16}));
+const three=['bdash','cdash','adash'].map(k=>card(TX[k],3.3,scene,{r:.05,sh:.8}));
+const cap=V.caps([[0,'Your whole','factory.',{gap:1,color:'#0b0b0c'}],[4,'Every order.','Counted.',{gap:1,color:'#0b0b0c'}],[8,'Every item.','In stock.',{gap:1,color:'#0b0b0c'}],[12,'Every team.','One system.',{gap:1,color:'#0b0b0c'}],[16,'It just','runs.',{gap:1,color:'#0b0b0c'}],[21.7,'',{hide:1}],[23.75,'ERP, built','around you.',{gap:.25,color:'#0b0b0c'}]],{size:136,color:'#0b0b0c'}),end=V.end(25,25.5,{dark:1});
+// slow, weighty landing: fast in, tiny settle, no bounce
+const land=(t,b,d=.16)=>{const s=t-at(b);return s<=0?0:1-Math.exp(-s*26)};
+const draw=t=>{const b=t/V.B+1e-3,k=env(K,t,5),sb=env(SUB,t,7),dead=b>=21.7&&b<23.75;
+ const BC=dead?'#050505':b>=23.75?'#efebe2':(b>=4&&b<8)||(b>=12&&b<16)?'#efebe2':'#f5b021';bg.c.value.set(BC);bg.g.value.set(BC).lerp(new T.Color('#fff'),.55);bg.k.value=dead?0:.12+.75*k+.4*sb;
+ [D1,D2,D3].forEach((G,n)=>{const T0=n*4,on=b>=T0&&b<T0+4;G.visible=on;if(!on)return;const j=b-T0,o=e(t,T0+3.75,.17),side=n%2?-1:1;G.position.set(0,-2.75-.04*k,0-.12*k);G.rotation.set(-.12+.03*j,side*(-.30+.12*j),0);G.scale.setScalar(1-o*.0);G.position.y-=o*11;
+  G.p.forEach((g,i)=>{let tb;if(n===0)tb=[0,0,.75,1,1,2,3][i];else if(n===1)tb=[0,0,.75,1][i]??1.5+(i-4)*.25;else tb=[0,0,0,.75,.75,1.5,3][i];const q=land(t,T0+tb),pre=t<at(T0+tb)-1e-3;g.visible=!pre;let x=0,y=0,z=.04+i*.004;if(n===1&&i>3){x=(1-q)*(i%2?6:-6)}else z+=(1-q)*(T0+tb?7:.6);const lift=n===0&&i===5?.35*env([T0+2,T0+2.75],t,4):n===2&&i>0&&i<5?.5*env([T0+2+[0,0,.0,.0][i-1]],t,4):0;g.position.set(g.hx+x,g.hy+y,z+lift);const h=n===1&&i>3&&b>=T0+3.4?env([T0+3.4+(i-4)*.03],t,6)*.3:0;g.position.z+=h;pop(g.f,t-at(T0+tb))})});
+ // 12-16: ten real screens slam onto one stack, the camera steps round it
+ STK.forEach((g,i)=>{const on=b>=12&&b<16;g.visible=false;if(!on)return;const tb=12+[0,.5,.75,1,1.5,2,2.25,2.5,2.75,3][i],q=land(t,tb);g.visible=t>=at(tb)-1e-3;const sp=e(t,15,.5),ry=mix(0,.62,e(t,14,.3));g.position.set((i-4.5)*.36*sp,-2.6-(1-q)*7,mix(i*.12,i*.75-3.6,sp)+(1-q)*.8);g.rotation.set(-.5+.5*sp*.55,-.55*sp,-.42+.42*sp);g.scale.setScalar(.86)});
+ // 16-21.7: slow push across three industries, one per two beats; everything stops dead with the music
+ three.forEach((g,i)=>{g.visible=false;if(b>=16&&b<21.7){const m=steps(t,[18,20],.28),o=i-m;g.visible=Math.abs(o)<1.9;g.position.set(o*3.45,-2.2-Math.abs(o)*.15,-Math.abs(o)*1.3+.1*k);g.rotation.set(0,-cl(o,-1,1)*.55,0);g.scale.setScalar(1.05+.035*k);g.a.material.color.setScalar(1-.45*cl(Math.abs(o)))}
+  if(b>=23.75){const tb=[24,23.75,24.75][i],q=land(t,tb),x=[-1.62,0,1.62][i];g.visible=t>=at(tb)-1e-3;g.a.material.color.setScalar(1);g.position.set(x,-2.75-(i===1?0:.35)-(1-q)*0,(i===1?.5:-.5-i*.05)+(1-q)*6);g.rotation.set(0,[.34,0,-.34][i],0);g.scale.setScalar(.80+.02*k)}});
+ const shx=k*k*.05;cam.fov=30-1.7*k-.8*sb;cam.position.set(Math.sin(t*70)*shx,Math.cos(t*61)*shx,16);cam.lookAt(0,0,0)};
+// the silence: black, with a single blinking text cursor from the site's own search box
+V.ui.insertAdjacentHTML('beforeend','<div id="cur" style="left:528px;top:850px;width:24px;height:150px;background:#f4b73f"></div>');const cur=document.getElementById('cur');
+V.run(draw,t=>{const b=t/V.B+1e-3;cur.style.opacity=b>=21.7&&b<23.75&&((b-21.7)%.68<.4)?1:0;cap(t);end(t)});
+</script>

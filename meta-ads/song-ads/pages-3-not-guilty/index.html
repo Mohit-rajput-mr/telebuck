@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><body><script type="module">
+import {setup,T,cl,mix,ex,io,rng,sn,canvasTex} from '../lib/pages.js';
+// "Не виновен": 139.74 BPM, starts on song beat 17; heavy bass enters on beat 33 (6.87 s). Hard cuts, street store.
+const V=await setup({bpm:139.74,s0:17}),{at,env,since,e,S,steps,scene,cam,bg,card,page,load,pop,frame,mat,pl}=V;
+const bars=rng(17,60,8),K=bars.flatMap(b=>[b,b+1.5,b+3.5,b+5]),C=bars.flatMap(b=>[b+2,b+6]),H=rng(17,60);
+const RED='#ff3b1f',YEL='#ffe100',CR='#f3efe6',BLK='#0c0c0c';
+// screen-wide product strips (three rows of real product cards)
+const kc=await Promise.all(rng(0,8).map(i=>load(`kc${i}.png`))),cc=await Promise.all(rng(0,8).map(i=>load(`cc${i}.png`)));
+const big=[0,2,4,5].map(i=>card(kc[i],4.1,scene,{sh:.55,r:.03}));
+const strips=[0,1,2].map(r=>{const g=new T.Group();scene.add(g);g.c=rng(0,8).map(i=>{const k=card((r===1?cc:kc)[(i*3+r*2)%8],2.05,g,{sh:0,r:.03});return k});return g});
+const kult=await page('x1',scene,CR),circ=await page('x2',scene,'#05060b');
+// page sliced in 8 bands that shear apart
+const SL=8,sl=new T.Group();scene.add(sl);const st=await load('w01-f.jpg'),st2=await load('w14-f.jpg'),bands=rng(0,SL).map(i=>{const mk=t=>{const g=new T.PlaneGeometry(4.0,8/SL),u=g.attributes.uv;for(let n=0;n<4;n++)u.setY(n,1-(i+1-u.getY(n))/SL);const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t}));sl.add(m);m.position.y=4-(i+.5)*8/SL;return m};return[mk(st),mk(st2)]});
+const IDS=['01','14','03','16','02','13','08','07'],W=await Promise.all(IDS.map(async i=>card(await load(`w${i}-f.jpg`),2.1,scene,{back:await load(`w${i}-b.jpg`),r:.03,sh:.5})));
+const cap=V.caps([[17,'Good shop.','No website?',{gap:2,color:'#fff'}],[23,'Fix that.',{color:BLK}],[25,'Your page,','cut to fit.',{gap:2,color:BLK}],[31,'Hold on.',{color:'#fff'}],[33,'Loud store.','Loud website.',{gap:2,color:'#fff'}],[41,'Every tap','sells.',{gap:2,color:BLK}],[49,'Built to','stand out.',{gap:2,color:'#fff'}]],{weight:900,size:140}),end=V.end(55,56,{y:600});
+const BG=[[17,BLK],[19,RED],[21,BLK],[23,YEL],[25,CR],[29,YEL],[31,BLK],[33,RED],[35,BLK],[37,RED],[39,BLK],[41,YEL],[43,CR],[45,YEL],[47,CR],[49,BLK],[51,RED],[53,BLK]];
+const draw=t=>{const b=t/V.B+17+1e-3,k=env(K,t,8),c=env(C,t,9),h=env(H,t,14);let i0=BG[0];for(const x of BG)if(b>=x[0])i0=x;bg.c.value.set(i0[1]);bg.g.value.set(i0[1]).lerp(new T.Color('#fff'),b>=49?0:.16);bg.k.value=.3+.7*k;
+ // 17-25 one product per hit, slammed square into frame
+ const PB=[[17,18.5],[18.5,20.5],[20.5,22],[22,25]];big.forEach((g,i)=>{const[a,z]=PB[i];g.visible=b>=a&&b<z;const q=S(t,a);g.position.set((i%2?1:-1)*(1-q)*(i?5:.5),-1.75,.2);g.rotation.set(0,0,(i%2?-.035:.035)*q);g.scale.setScalar(.96+.05*env([a],t,7)+.05*c+.03*k)});
+ // 25-31 the page as eight bands that shear on every kick and swap on the clap
+ sl.visible=b>=25&&b<33;if(sl.visible){sl.position.set(0,-2.55,0);const drop=e(t,32,.2),sh1=env([25,28.5],t,5.5),sh2=env([26.5,30,31],t,5.5);bands.forEach((m,i)=>{const d=i%2?1:-1,sw=b>=27&&b<29||b>=31;const x=d*(sh1*2.3-sh2*2.3)+d*.12*h;m[0].visible=!sw;m[1].visible=sw;for(const o of m){o.position.x=x*(.7+.3*Math.sin(i*2.3))+ (b>=31?d*.5:0)+d*drop*7;o.position.z=(i%3)*.02}});sl.rotation.z=.0+(b>=31?.06:0);sl.scale.setScalar(1+.04*c)}
+ // 33-41 heavy bass: store pieces slam in, product strips race behind
+ const on3=b>=33&&b<41;kult.visible=on3;strips.forEach((g,r)=>{g.visible=(b>=37&&b<41)||(b>=41&&b<49);const mv=steps(t,rng(37,49,b<41?1:.5),.2)*(r%2?-1:1);g.position.set(0,b<41?[.0,-2.75,-5.5][r]:[.55,-2.45,-5.45][r],b<41?-3:-1.2);g.rotation.set(0,0,0);g.c.forEach((o,i)=>{o.position.x=((i+mv*(b<41?1:.5))%8+16)%8*2.2-8.8+(r%2)*1.1;const near=1-cl(Math.abs(o.position.x)/2.4);o.scale.setScalar(1+(b>=41?.10*near*(.4+k):0));o.position.z=near*.3;o.a.material.color.setScalar(b<41?.45:1)})});
+ if(on3){kult.position.set(0,-2.55,.3);const o3=e(t,40.5,.2);kult.rotation.set(0,.32*Math.sin((b-33)*.5)*(1-e(t,37,.3)),0);kult.scale.setScalar((1+.05*k+.03*c)*(1-o3)+.001);const TB=[33,33.5,33.5,34,36.5,34.5,35,38];kult.c.forEach((q,i)=>{const T0=TB[i]??36.5,s=S(t,T0),d=i%2?1:-1;q.visible=t>=at(T0)-1e-3;q.position.set(q.hx+d*(1-s)*6,q.hy,.03+i*.01+(q.tag==='H1'?.5*env([38,39],t,7):0));q.rotation.set(0,0,i===4?steps(t,[36,37,38,39,40],.25)*.8:d*(1-s)*.2);q.scale.setScalar(1+.10*env([T0],t,9)+(i===6?.05*env([38,39],t,8):0))})}
+ // 41-49 rows of products, then the electronics site drops over them on beat 45
+ circ.visible=b>=45&&b<49;if(circ.visible){const q=S(t,45),o=e(t,48.5,.2);circ.position.set(0,mix(-14,-2.55,q),1.2+o*3);circ.rotation.set(0,0,-.03+(1-q)*.4);circ.scale.setScalar((.92+.03*k)*(1-o)+.001);circ.c.forEach((q2,i)=>{const T0=45+Math.min(3,Math.floor(i/3)*.5+.5*(i>0)),s=S(t,T0);q2.position.set(q2.hx,q2.hy,.03+i*.008);q2.scale.setScalar(Math.max(.001,s)*(1+.10*env([T0],t,9)))})}
+ // 49- eight sites, two at a time, hard flips
+ W.forEach((g,i)=>{const on=b>=49;g.visible=on;if(!on)return;const T0=49+[0,.5,1,1.5,2,2.5,3,3.5][i]*.5,q=S(t,T0),sc=steps(t,[51,52.5,53,54.5,57,58.5],.24),col=i%2,row=Math.floor(i/2);let y=((row+(col?-1:1)*sc)%4+8)%4;y=-y*4.4+3.0;g.visible=q>0;g.position.set((col?1:-1)*1.18,y-1.6-(1-q)*0,(1-q)*7);const f=ex((t-at(55)-row*.01)/.25)+ex((t-at(57)-row*.01)/.25);g.rotation.set(0,Math.PI*f,0);g.sh.position.z=-.06*Math.sign(Math.cos(Math.PI*f)||1);g.scale.setScalar(Math.max(.001,q)*(1+.025*k))});
+ cam.fov=30-2.1*k-1.2*c;cam.position.set(Math.sin(t*90)*.05*k,Math.cos(t*83)*.06*k,16);cam.lookAt(0,0,0)};
+const ui=V.ui;ui.insertAdjacentHTML('afterbegin','<div id="sd" style="left:0;top:0;width:1080px;height:800px;background:linear-gradient(var(--c) 0,var(--c) 90%,transparent)"></div>');const sd=document.getElementById('sd');
+V.run(draw,t=>{const b=t/V.B+17+1e-3;sd.style.opacity=b>=49?1:0;let q=BG[0];for(const x of BG)if(b>=x[0])q=x;sd.style.setProperty('--c',q[1]);cap(t);end(t)});
+</script>
