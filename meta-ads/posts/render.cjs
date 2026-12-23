@@ -1,0 +1,2 @@
+// node render.cjs <folder with posts.html> <output folder>
+const {chromium}=require('playwright');(async()=>{const [,,a,o]=process.argv,b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1350},deviceScaleFactor:2});await p.goto('file://'+a+'/posts.html');await p.evaluate(()=>document.fonts.ready);const N=['1-what-we-do','2-websites','3-erp','4-crm','5-mobile-apps'],l=await p.locator('.post').all();for(let i=0;i<l.length;i++)await l[i].screenshot({path:o+'/'+N[i]+'.png'});await b.close()})()
