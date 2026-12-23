@@ -21,6 +21,8 @@ const SERVICES = [
   ['tools', 'Internal tools', 'Storage systems, dispatch boards, asset registers and fleet trackers that replace spreadsheets.', ['Warehouse & storage systems', 'Dispatch & field service', 'Asset & IT inventory', 'Approval workflows']],
   ['commerce', 'E-commerce', 'Retail and wholesale stores with carts, quotes, stock sync and order management.', ['Retail & B2B wholesale', 'Quote / bulk ordering', 'Stock & order sync', 'Payment gateway setup']],
   ['design', 'UI / UX design', 'Product strategy, wireframes, design systems and prototypes before a single line of code.', ['Discovery workshops', 'Wireframes & prototypes', 'Design systems', 'Usability testing']],
+  ['marketing', 'Digital marketing', 'Get found and get leads — SEO, Google & Meta ads, social media and WhatsApp campaigns that bring real enquiries, measured every week.', ['SEO & Google Business Profile', 'Google & Meta (Facebook / Instagram) ads', 'Social media content & management', 'Email & WhatsApp campaigns']],
+  ['ai', 'AI automation', 'AI chatbots, WhatsApp assistants and smart workflows that answer customers, qualify leads and remove repetitive work — 24×7.', ['AI chatbots for website & WhatsApp', 'Lead capture & auto follow-ups', 'Document, invoice & data extraction', 'Workflow automation & reports']],
   ['cloud', 'Cloud & support', 'Hosting, integrations, security, backups and a support plan that keeps everything running.', ['Hosting & CI/CD', 'API integrations', 'Security & backups', 'Monthly care plans']]
 ];
 const PROCESS = [
@@ -56,9 +58,9 @@ ${footer()}
 <script src="/assets/main.js?v=${V.main}" defer></script>${opt.js || ''}</body></html>`;
 
   const footer = () => `${HM.cta(AR)}
-<footer class="ft"><div class="wrap"><div class="ftg"><div><a class="logo" href="/">${LOGO}</a><p class="mu" style="margin-top:18px;max-width:36ch">Software studio building websites, ERP, CRM, mobile apps and internal tools for growing businesses.</p><p style="margin-top:18px"><a href="mailto:contact@telebuck.com" style="color:var(--fg);font-size:18px">contact@telebuck.com</a></p><p class="ftph"><a href="tel:+918668421584">+91 86684 21584</a><a class="wai" href="${WA_URL}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">${WA_ICON}</a></p></div>
+<footer class="ft"><div class="wrap"><div class="ftg"><div><a class="logo" href="/">${LOGO}</a><p class="mu" style="margin-top:18px;max-width:36ch">Software studio building websites, ERP, CRM, mobile apps, internal tools, digital marketing and AI automation for growing businesses.</p><p style="margin-top:18px"><a href="mailto:contact@telebuck.com" style="color:var(--fg);font-size:18px">contact@telebuck.com</a></p><p class="ftph"><a href="tel:+918668421584">+91 86684 21584</a><a class="wai" href="${WA_URL}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">${WA_ICON}</a></p></div>
 <div><h5>Studio</h5>${NAV.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</div>
-<div><h5>Samples</h5><a href="/work/?f=Website">Websites</a><a href="/work/?f=ERP">ERP</a><a href="/work/?f=CRM">CRM</a><a href="/work/?f=Internal%20tool">Internal tools</a><a href="/work/?f=Mobile%20app">Mobile apps</a></div>
+<div><h5>Samples</h5><a href="/work/?f=Website">Websites</a><a href="/work/?f=ERP">ERP</a><a href="/work/?f=CRM">CRM</a><a href="/work/?f=Internal%20tool">Internal tools</a><a href="/work/?f=Mobile%20app">Mobile apps</a><a href="/services/#marketing">Digital marketing</a><a href="/services/#ai">AI automation</a></div>
 <div><h5>Legal</h5><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of service</a><a href="/contact/">Get a quote</a></div></div>
 <div class="fstat mono"><span><i class="dot"></i>All systems operational</span><span>telebuck://studio</span><span>Remote · worldwide</span></div>
 <div class="ftb"><span>© ${new Date().getFullYear()} Telebuck. All rights reserved.</span><span class="mono">Websites · ERP · CRM · Apps · Tools</span><a href="#top" data-top>Back to top ↑</a></div></div></footer>`;
@@ -78,7 +80,7 @@ ${footer()}
   /* ---------- HOME ---------- */
   const HS = HM.sections({ C, featured, thumb, AR, PROCESS, escA });
   const words = 'We design and engineer the software that runs modern businesses — websites that convert, ERPs that organise, CRMs that sell and apps people love to use.'.split(' ');
-  const home = shell('/', 'Telebuck — Websites, ERP, CRM & Mobile Apps | Software Studio', `Telebuck builds websites, ERP systems, CRM systems, mobile apps and internal tools. Explore live, working samples.`, `
+  const home = shell('/', 'Telebuck — Websites, ERP, CRM & Mobile Apps | Software Studio', `Telebuck builds websites, ERP systems, CRM systems, mobile apps, internal tools, digital marketing and AI automation. Explore live, working samples.`, `
 ${HS.hero}
 ${HS.bay}
 ${HS.term}
@@ -110,8 +112,8 @@ ${HS.circuit}
 
   /* ---------- SERVICES ---------- */
   const IN = HM.inner({ SERVICES, PROCESS, C, AR });
-  const services = shell('/services/', 'Services — Websites, ERP, CRM, Mobile Apps & Internal Tools | Telebuck', 'Custom websites, ERP and CRM systems, mobile apps, internal tools, e-commerce, UI/UX design and cloud support.', `
-<section class="ph"><div class="wrap"><div class="phc mono"><span>telebuck / <b>services</b></span><span class="mu">What we build</span></div><h1><span class="ln"><span>Services</span></span></h1><p class="lead" data-r>Eight disciplines, one senior team. Every engagement includes design, engineering, testing, deployment and training.</p></div></section>
+  const services = shell('/services/', 'Services — Websites, ERP, CRM, Mobile Apps, Digital Marketing & AI Automation | Telebuck', 'Custom websites, ERP and CRM systems, mobile apps, internal tools, e-commerce, digital marketing, AI automation, UI/UX design and cloud support.', `
+<section class="ph"><div class="wrap"><div class="phc mono"><span>telebuck / <b>services</b></span><span class="mu">What we build</span></div><h1><span class="ln"><span>Services</span></span></h1><p class="lead" data-r>Ten disciplines, one senior team. Every engagement includes design, engineering, testing, deployment and training.</p></div></section>
 ${IN.services}`);
 
   /* ---------- PROCESS ---------- */
@@ -121,7 +123,7 @@ ${IN.process}
 <section class="sec" style="padding-top:0"><div class="wrap g2"><div><h2 class="h2"><span class="ln"><span>FAQ</span></span></h2></div><div class="faq">${FAQ.map((f, i) => `<details ${i ? '' : 'open'}><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('')}</div></div></section>`);
 
   /* ---------- ABOUT ---------- */
-  const about = shell('/about/', 'About — Telebuck software studio', 'Telebuck is a software studio building websites, ERP, CRM, mobile apps and internal tools for growing businesses.', `
+  const about = shell('/about/', 'About — Telebuck software studio', 'Telebuck is a software studio building websites, ERP, CRM, mobile apps, internal tools, digital marketing and AI automation for growing businesses.', `
 <section class="ph"><div class="wrap"><div class="phc mono"><span>telebuck / <b>about</b></span><span class="mu">The studio</span></div><h1><span class="ln"><span>About</span></span></h1><p class="lead" data-r>We started Telebuck with a simple belief: every business deserves software that feels as good as the best consumer apps — without the enterprise overhead.</p></div></section>
 ${IN.about}`);
 
@@ -148,7 +150,7 @@ ${IN.about}`);
   const contact = shell('/contact/', 'Contact — Start a project with Telebuck', 'Tell us about your website, ERP, CRM or app project and get a fixed quote within 24 hours.', `
 <section class="ph"><div class="wrap"><div class="phc mono"><span>telebuck / <b>contact</b></span><span class="mu">Start a project</span></div><h1><span class="ln"><span>Let’s talk</span></span></h1><p class="lead" data-r>Tell us what you need. We reply within 24 hours with next steps and a time for a free discovery call.</p></div></section>
 <section class="sec lt"><div class="wrap g2"><div><div class="mono mu">Email</div><a href="mailto:contact@telebuck.com" style="font:700 clamp(24px,2.6vw,40px)/1.1 var(--fd);display:block;margin:10px 0 40px">contact@telebuck.com</a><div class="mono mu">Call / WhatsApp</div><div class="ctph"><a href="tel:+918668421584">+91 86684 21584</a><a class="wab" href="${WA_URL}" target="_blank" rel="noopener">${WA_ICON}<span>WhatsApp us</span></a></div><div class="mono mu">Working hours</div><p style="margin:10px 0 40px;font-size:18px">Mon–Sat · Remote, worldwide</p><div class="mono mu">Response time</div><p style="margin-top:10px;font-size:18px">Within 24 hours</p></div>
-<div data-form-wrap class="hud cfw"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><div class="hudt mono"><span>NEW.ENQUIRY</span><span>SECURE · NO SPAM</span></div><form class="form" data-contact><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label class="full">What do you need?<div class="opts">${['Website', 'E-commerce', 'ERP / CRM', 'Mobile app', 'Internal tool', 'UI/UX', 'Something else'].map((o, i) => `<label><input type="checkbox" name="svc" value="${o}" ${i ? '' : 'checked'}><span>${o}</span></label>`).join('')}</div></label>
+<div data-form-wrap class="hud cfw"><i class="k1"></i><i class="k2"></i><i class="k3"></i><i class="k4"></i><div class="hudt mono"><span>NEW.ENQUIRY</span><span>SECURE · NO SPAM</span></div><form class="form" data-contact><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><label class="full">What do you need?<div class="opts">${['Website', 'E-commerce', 'ERP / CRM', 'Mobile app', 'Internal tool', 'Digital marketing', 'AI automation', 'UI/UX', 'Something else'].map((o, i) => `<label><input type="checkbox" name="svc" value="${o}" ${i ? '' : 'checked'}><span>${o}</span></label>`).join('')}</div></label>
 <label>Your name<input name="name" required autocomplete="name" placeholder="Jane Doe"></label><label>Email<input name="email" type="email" required autocomplete="email" placeholder="jane@company.com"></label>
 <label>Phone / WhatsApp<input name="phone" type="tel" required autocomplete="tel" inputmode="tel" maxlength="25" pattern="[0-9+()\-\s]{7,25}" placeholder="+91 98765 43210"></label><label>Company<input name="company" autocomplete="organization" placeholder="Company name"></label><label>Budget<select name="budget" data-budget><option>Not sure yet</option></select></label><label>Timeline<select name="timeline"><option>As soon as possible</option><option selected>Within 1–3 months</option><option>3–6 months</option><option>Just exploring</option></select></label>
 <label class="full">Project details<textarea name="msg" required placeholder="Tell us about your business and what you’d like to build…"></textarea></label>

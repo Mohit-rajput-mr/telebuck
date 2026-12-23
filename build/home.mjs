@@ -14,6 +14,10 @@ export const MODS = [
     s: svg([R(70, 8, 120, 244), R(80, 30, 100, 52, 'a'), R(80, 92, 100, 26), R(80, 124, 100, 26), R(80, 156, 100, 26), L(84, 230, 176, 230), R(220, 28, 110, 224), R(230, 48, 90, 90), L(234, 154, 312, 154), L(234, 170, 290, 170), R(230, 196, 90, 26, 'a')]) },
   { t: 'Internal tools', h: '/work/?f=Internal%20tool', d: 'Ops panels, approvals, portals', f: ['Connect your data', 'Approval workflows', 'Audit trail'],
     s: svg([R(10, 10, 150, 240), L(24, 34, 146, 34), R(24, 48, 122, 22), R(24, 82, 122, 22), R(24, 116, 122, 22), R(24, 196, 70, 26, 'a'), R(172, 10, 218, 240), L(184, 34, 378, 34), L(184, 60, 378, 60), L(184, 86, 378, 86), L(184, 112, 378, 112), L(184, 138, 378, 138), L(184, 164, 378, 164), R(330, 200, 48, 26, 'a')]) },
+  { t: 'Digital marketing', h: '/services/#marketing', d: 'SEO, ads, social & WhatsApp', f: ['Google & Meta ads', 'SEO & local listings', 'Lead tracking reports'],
+    s: svg([R(10, 10, 380, 24), L(30, 220, 370, 220), L(30, 60, 30, 220), R(50, 160, 40, 60), R(110, 130, 40, 90), R(170, 110, 40, 110, 'a'), R(230, 80, 40, 140), R(290, 50, 40, 170, 'a'), 'M50 150 L110 120 L170 100 L230 70 L310 40'.replace(/.*/, m => `<path d="${m}" pathLength="1" class="ln2"/>`), R(300, 236, 90, 16)]) },
+  { t: 'AI automation', h: '/services/#ai', d: 'Chatbots, assistants, workflows', f: ['AI chat on site & WhatsApp', 'Auto lead follow-ups', 'Hours of manual work saved'],
+    s: svg([R(150, 90, 100, 80, 'a'), R(20, 20, 90, 44), R(20, 108, 90, 44), R(20, 196, 90, 44), R(290, 20, 90, 44), R(290, 108, 90, 44, 'a'), R(290, 196, 90, 44), L(110, 42, 150, 110), L(110, 130, 150, 130), L(110, 218, 150, 150), L(250, 110, 290, 42), L(250, 130, 290, 130), L(250, 150, 290, 218), L(170, 115, 230, 115), L(170, 130, 230, 130), L(170, 145, 210, 145)]) },
 ];
 
 export const TERM = [
@@ -33,12 +37,12 @@ export function sections({ C, featured, thumb, AR, PROCESS, escA }) {
 <div class="wrap hxg"><div class="hxl">
 <div class="hxp mono"><i class="dot"></i>telebuck://studio<span class="blink">_</span></div>
 <h1 class="hxt"><span class="ln"><span>Software that</span></span><span class="ln"><span style="--d:.08s"><em>runs</em> your</span></span><span class="ln"><span style="--d:.16s">business.</span></span></h1>
-<p class="lead" data-r style="--d:.3s">Websites, ERP, CRM, mobile apps and internal tools — designed, engineered and launched by one senior team.</p>
+<p class="lead" data-r style="--d:.3s">Websites, ERP, CRM, mobile apps, internal tools, digital marketing and AI automation — designed, engineered and launched by one senior team.</p>
 <div class="hxb" data-r style="--d:.4s"><a class="btn ac" href="/contact/" data-mag>Start a project ${AR}</a><a class="btn gh" href="/work/">Explore our work</a></div></div>
 <div class="hxr"><div class="hud hmap">${corners}<div class="hudt mono"><span>SYS.MAP</span><span data-coord>27.18N · 78.01E</span></div>
-<canvas data-orb="hero" aria-hidden="true"></canvas><div class="orbtag mono"><span><i></i>Websites</span><span><i></i>ERP</span><span><i></i>CRM</span><span><i></i>Apps</span></div>
+<canvas data-orb="hero" aria-hidden="true"></canvas><div class="orbtag mono"><span><i></i>Websites</span><span><i></i>ERP</span><span><i></i>CRM</span><span><i></i>Apps</span><span><i></i>Marketing</span><span><i></i>AI</span></div>
 <i class="xh" aria-hidden="true"></i><div class="hudb mono"><span><i class="dot"></i>ONLINE</span><span>REMOTE · WORLDWIDE</span></div></div></div></div>
-<div class="wrap hxs">${[[5, 'Product lines'], [C.ind, 'Industries'], [0, 'Hidden fees'], [24, 'Hour reply time']].map(([n, t], i) => `<div data-r style="--d:${.45 + i * .07}s"><span class="mono">0${i + 1}</span><b data-count="${n}">${n}</b><small>${t}</small></div>`).join('')}</div></section>`;
+<div class="wrap hxs">${[[MODS.length, 'Product lines'], [C.ind, 'Industries'], [0, 'Hidden fees'], [24, 'Hour reply time']].map(([n, t], i) => `<div data-r style="--d:${.45 + i * .07}s"><span class="mono">0${i + 1}</span><b data-count="${n}">${n}</b><small>${t}</small></div>`).join('')}</div></section>`;
 
   const bay = `<section class="sec bay lt"><div class="wrap"><div class="shx"><span class="tag mono">[01] Modules</span><h2 class="h2">One studio. Every system your business runs on.</h2></div>
 <div class="bayg"><div class="bayl" role="tablist">${MODS.map((m, i) => `<button class="mb${i ? '' : ' on'}" role="tab" aria-selected="${!i}" data-m="${i}"><span class="mono">0${i + 1}</span><b>${m.t}</b><small>${m.d}</small><i class="pr"></i></button>`).join('')}</div>
@@ -68,12 +72,12 @@ const EXTRA = {
   design: svg([R(10, 10, 120, 240), R(140, 10, 250, 160), R(140, 180, 120, 70), R(270, 180, 120, 70), L(24, 40, 116, 40), L(24, 60, 100, 60), L(24, 80, 110, 80), R(24, 100, 92, 40, 'a'), 'M170 140 C 210 40, 300 160, 360 60'.replace(/.*/, m => `<path d="${m}" pathLength="1" class="ln2"/>`), R(156, 196, 40, 40, 'a'), R(286, 196, 88, 18)]),
   cloud: svg([R(150, 10, 100, 50, 'a'), L(200, 60, 200, 90), L(70, 90, 330, 90), L(70, 90, 70, 120), L(200, 90, 200, 120), L(330, 90, 330, 120), R(20, 120, 100, 60), R(150, 120, 100, 60), R(280, 120, 100, 60), L(70, 180, 70, 210), L(200, 180, 200, 210), L(330, 180, 330, 210), R(20, 210, 360, 40, 'a')]),
 };
-const SCH = { websites: MODS[0].s, erp: MODS[1].s, crm: MODS[2].s, mobile: MODS[3].s, tools: MODS[4].s, ...EXTRA };
+const SCH = { websites: MODS[0].s, erp: MODS[1].s, crm: MODS[2].s, mobile: MODS[3].s, tools: MODS[4].s, marketing: MODS[5].s, ai: MODS[6].s, ...EXTRA };
 const FILT = { websites: 'Website', erp: 'ERP', crm: 'CRM', mobile: 'Mobile%20app', tools: 'Internal%20tool' };
 
 export function inner({ SERVICES, PROCESS, C, AR }) {
-  const services = `<section class="sec svx"><div class="wrap svg2"><nav class="svn mono" data-svn aria-label="Services">${SERVICES.map((s, i) => `<a href="#${s[0]}"><span>0${i + 1}</span>${s[1]}</a>`).join('')}</nav>
-<div class="svl">${SERVICES.map((s, i) => `<article class="hud sv2" id="${s[0]}">${K4}<div class="hudt mono"><span>SERVICE.0${i + 1}</span><span>${s[0].toUpperCase()}</span></div>
+  const services = `<section class="sec svx"><div class="wrap svg2"><nav class="svn mono" data-svn aria-label="Services">${SERVICES.map((s, i) => `<a href="#${s[0]}"><span>${String(i + 1).padStart(2, '0')}</span>${s[1]}</a>`).join('')}</nav>
+<div class="svl">${SERVICES.map((s, i) => `<article class="hud sv2" id="${s[0]}">${K4}<div class="hudt mono"><span>SERVICE.${String(i + 1).padStart(2, '0')}</span><span>${s[0].toUpperCase()}</span></div>
 <div class="svb"><div><h2 class="h2">${s[1]}</h2><p class="lead">${s[2]}</p><ul class="svd">${s[3].map(d => `<li>${d}</li>`).join('')}</ul>${FILT[s[0]] ? `<a class="btn gh" href="/work/?f=${FILT[s[0]]}">See live samples ${AR}</a>` : `<a class="btn gh" href="/contact/?s=${s[0]}">Discuss this ${AR}</a>`}</div>
 <div class="sch svs" data-draw>${SCH[s[0]] || EXTRA.cloud}</div></div></article>`).join('')}</div></div></section>
 <section class="sec lt"><div class="wrap"><div class="shx"><span class="tag mono">Stack</span><h2 class="h2">Proven tools. Zero lock-in.</h2></div><div class="stg">${[['Frontend', ['React', 'Next.js', 'Vue', 'TypeScript', 'Tailwind']], ['Mobile', ['Flutter', 'React Native', 'Expo', 'Push & deep links']], ['Backend & data', ['Node.js', 'PostgreSQL', 'MongoDB', 'Firebase', 'REST / GraphQL']], ['Cloud & payments', ['AWS', 'Vercel', 'Stripe', 'Razorpay', 'CI/CD']]].map(([g, it], i) => `<div class="hud stc" data-r style="--d:${i * .07}s">${K4}<span class="mono">0${i + 1} · ${g}</span><ul>${it.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}</div></div></section>`;
@@ -87,6 +91,6 @@ export function inner({ SERVICES, PROCESS, C, AR }) {
 <div><span class="tag mono">The studio</span><h2 class="h2" style="margin-top:18px">Small team. Senior people. Serious craft.</h2><p class="lead" style="margin-top:22px" data-r>Telebuck is a focused studio of designers and engineers. You work directly with the people building your product — no account-manager relay, no junior hand-offs.</p>
 <dl class="spec" data-r>${[['Founded', '2025'], ['Team', 'Senior designers & engineers'], ['Location', 'Remote · worldwide'], ['Clients', 'Start-ups to multi-branch firms'], ['Code ownership', '100% yours'], ['Support', '30 days free, then care plans']].map(([a, b]) => `<div><dt class="mono">${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></div></section>
 <section class="sec lt"><div class="wrap"><div class="shx"><span class="tag mono">Principles</span><h2 class="h2">How we work, in three words.</h2></div><div class="vl3">${[['Clarity', 'Plain-language proposals, clear scopes and weekly demos. You always know where things stand.', '<rect x="8" y="8" width="32" height="32"/><path d="M8 24h32M24 8v32"/>'], ['Craft', 'Every pixel, transition and query matters. We sweat the details so your customers don’t have to.', '<path d="M24 6l18 18-18 18L6 24z"/><path d="M24 16l8 8-8 8-8-8z"/>'], ['Speed', 'Fast software and a fast team. We ship in weeks, not quarters — without cutting corners.', '<path d="M6 34L20 20l8 8L42 12"/><path d="M32 12h10v10"/>']].map(([t, d, ic], i) => `<div class="hud vc" data-r style="--d:${i * .08}s">${K4}<svg viewBox="0 0 48 48" fill="none" aria-hidden="true">${ic}</svg><span class="mono">0${i + 1}</span><h3 class="h3">${t}</h3><p>${d}</p></div>`).join('')}</div></div></section>
-<section class="sec" style="padding-top:0"><div class="wrap hxs" style="margin-top:0">${[[5, 'Product lines'], [C.ind, 'Industries'], [24, 'Hour reply time'], [100, '% code ownership']].map(([n, t], i) => `<div data-r style="--d:${i * .07}s"><span class="mono">0${i + 1}</span><b data-count="${n}">${n}</b><small>${t}</small></div>`).join('')}</div></section>`;
+<section class="sec" style="padding-top:0"><div class="wrap hxs" style="margin-top:0">${[[MODS.length, 'Product lines'], [C.ind, 'Industries'], [24, 'Hour reply time'], [100, '% code ownership']].map(([n, t], i) => `<div data-r style="--d:${i * .07}s"><span class="mono">0${i + 1}</span><b data-count="${n}">${n}</b><small>${t}</small></div>`).join('')}</div></section>`;
   return { services, process, about };
 }

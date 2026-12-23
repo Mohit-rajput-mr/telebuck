@@ -207,7 +207,7 @@ if (G && window.WORK) {
 const cf = $('[data-contact]');
 if (cf) {
   const s = new URLSearchParams(location.search).get('s');
-  if (s) { const k = s.toLowerCase(), want = /store|commerce/.test(k) ? 'E-commerce' : /erp|crm/.test(k) ? 'ERP / CRM' : /app/.test(k) ? 'Mobile app' : /tool/.test(k) ? 'Internal tool' : /web/.test(k) ? 'Website' : ''; if (want) $$('input[name=svc]', cf).forEach(i => i.checked = i.value === want); }
+  if (s) { const k = s.toLowerCase(), want = /market|seo|ads/.test(k) ? 'Digital marketing' : /^ai|automat/.test(k) ? 'AI automation' : /store|commerce/.test(k) ? 'E-commerce' : /erp|crm/.test(k) ? 'ERP / CRM' : /app/.test(k) ? 'Mobile app' : /tool/.test(k) ? 'Internal tool' : /web/.test(k) ? 'Website' : ''; if (want) $$('input[name=svc]', cf).forEach(i => i.checked = i.value === want); }
   const est = new URLSearchParams(location.search).get('est'); if (est) cf.querySelector('[name=msg]').value = est + '\n\nAbout my business: ';
   cf.addEventListener('submit', async e => { e.preventDefault(); const d = new FormData(cf), o = Object.fromEntries(d); o.svc = d.getAll('svc').join(', '); o.at = new Date().toISOString(); o.page = location.pathname;
     try { const k = 'tb-enquiries', a = JSON.parse(localStorage.getItem(k) || '[]'); a.push(o); localStorage.setItem(k, JSON.stringify(a)); } catch (x) {}
