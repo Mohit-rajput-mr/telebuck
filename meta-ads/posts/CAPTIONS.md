@@ -14,3 +14,6 @@
 
 5. **Mobile apps**: One app for iPhone and Android, from design to app store launch. Try our app demos at telebuck.com
 #appdevelopment #mobileapp #androidapp #iosapp
+
+6. **Internal tools**: Replace scattered sheets with one simple tool for your warehouse, fleet or team. Try our live tool demos at telebuck.com
+#businesssoftware #warehousemanagement #fleetmanagement #nashikbusiness
