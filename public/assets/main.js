@@ -216,6 +216,7 @@ if (cf) {
     try { const r = await fetch('/api/contact/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }); const j = await r.json().catch(() => ({})); ok = r.ok && j.ok; err = j.error || ''; } catch (x) {}
     if (!ok && /valid email/.test(err)) { if (btn) { btn.disabled = false; btn.innerHTML = lbl; } alert(err); return; }
     const first = esc((o.name || '').split(' ')[0]);
+    if (ok && window.fbq) fbq('track', 'Lead');
     if (ok) { cf.parentElement.innerHTML = `<div class="okm"><b>✓</b><h3 class="h3" style="margin:18px 0 10px">Thanks, ${first}!</h3><p class="mu">We received your enquiry and sent a confirmation to ${esc(o.email)}. We reply within 24 hours.</p></div>`; return; }
     const body = `Name: ${o.name}\nEmail: ${o.email}\nCompany: ${o.company}\nServices: ${o.svc}\nBudget: ${o.budget}\nTimeline: ${o.timeline}\n\n${o.msg}`;
     cf.parentElement.innerHTML = `<div class="okm"><b>!</b><h3 class="h3" style="margin:18px 0 10px">Almost there, ${first}</h3><p class="mu">We couldn't send it automatically. Tap below to send it from your email app.</p><a class="btn ac" style="margin-top:26px" href="mailto:contact@telebuck.com?subject=${encodeURIComponent('Project enquiry — ' + o.svc)}&body=${encodeURIComponent(body)}">Send via email ↗</a></div>`;
