@@ -29,3 +29,23 @@ Use the `feed-4x5` image for Feed and the `story-9x16` image for Stories and Ree
 - **Description:** Free 30-minute call
 - **Button:** Contact Us
 - **Link:** https://telebuck.com/contact/?utm_source=meta&utm_campaign=film
+
+## 5. Sound ads, 15 seconds each (`sound-ads/`)
+
+### 1-phonk-15s.mp4 (websites)
+- **Primary text:** Your website should hit like this. 🔊 Designed, built and live in 2–4 weeks, admin panel included. Try the live demos.
+- **Headline:** Websites that hit
+- **Button:** Learn More
+- **Link:** https://telebuck.com/work/?f=Website&utm_source=meta&utm_campaign=sound-phonk
+
+### 2-business-beat-15s.mp4 (ERP and CRM)
+- **Primary text:** Sound on. 🔊 Every order, message, stock scan and booking, all in one system built for your business.
+- **Headline:** Make your business sound like this
+- **Button:** Contact Us
+- **Link:** https://telebuck.com/contact/?utm_source=meta&utm_campaign=sound-business
+
+### 3-dance-15s.mp4 (mobile apps)
+- **Primary text:** POV: your app finally works. 🕺 iPhone and Android apps with orders, payments and bookings. Book a free 30-minute call.
+- **Headline:** Get an app that moves
+- **Button:** Contact Us
+- **Link:** https://telebuck.com/contact/?utm_source=meta&utm_campaign=sound-dance
