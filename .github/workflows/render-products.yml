@@ -1,5 +1,6 @@
 name: Render product frames
 # Renders the Blender product frames in parallel. Runs only when this file or objects.py changes on the video branch.
+# The matrix lists only the frames needed now; tt = turntable (0-67), mac = close-up (0-23).
 on:
   push:
     branches: [claude/funny-newton-2ngr0t]
@@ -17,25 +18,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: can, mode: tt, part: 0, size: '760 860 16', frames: '1,3,6,9,11,14,17,19,22,25,27,30,33,35,38,41,43,46,49,51,54,57,59,62,65,67'}
-          - {name: can, mode: tt, part: 1, size: '760 860 16', frames: '2,5,7,10,13,15,18,21,23,26,29,31,34,37,39,42,45,47,50,53,55,58,61,63,66'}
-          - {name: watch, mode: tt, part: 2, size: '760 860 16', frames: '1,3,6,9,11,14,17,19,22,25,27,30,33,35,38,41,43,46,49,51,54,57,59,62,65,67'}
-          - {name: watch, mode: tt, part: 3, size: '760 860 16', frames: '2,5,7,10,13,15,18,21,23,26,29,31,34,37,39,42,45,47,50,53,55,58,61,63,66'}
-          - {name: cake, mode: tt, part: 4, size: '760 860 16', frames: '1,3,6,9,11,14,17,19,22,25,27,30,33,35,38,41,43,46,49,51,54,57,59,62,65,67'}
-          - {name: cake, mode: tt, part: 5, size: '760 860 16', frames: '2,5,7,10,13,15,18,21,23,26,29,31,34,37,39,42,45,47,50,53,55,58,61,63,66'}
-          - {name: chair, mode: tt, part: 6, size: '760 860 16', frames: '1,3,6,9,11,14,17,19,22,25,27,30,33,35,38,41,43,46,49,51,54,57,59,62,65,67'}
-          - {name: chair, mode: tt, part: 7, size: '760 860 16', frames: '2,5,7,10,13,15,18,21,23,26,29,31,34,37,39,42,45,47,50,53,55,58,61,63,66'}
-          - {name: box, mode: tt, part: 8, size: '760 860 16', frames: '1,3,6,9,11,14,17,19,22,25,27,30,33,35,38,41,43,46,49,51,54,57,59,62,65,67'}
-          - {name: box, mode: tt, part: 9, size: '760 860 16', frames: '2,5,7,10,13,15,18,21,23,26,29,31,34,37,39,42,45,47,50,53,55,58,61,63,66'}
-          - {name: logo, mode: tt, part: 10, size: '760 860 16', frames: '1,3,6,9,11,14,17,19,22,25,27,30,33,35,38,41,43,46,49,51,54,57,59,62,65,67'}
-          - {name: logo, mode: tt, part: 11, size: '760 860 16', frames: '2,5,7,10,13,15,18,21,23,26,29,31,34,37,39,42,45,47,50,53,55,58,61,63,66'}
-          - {name: ring, mode: tt, part: 12, size: '760 860 16', frames: '1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67'}
-          - {name: watch, mode: mac, part: 13, size: '720 1280 12', frames: '0,3,6,9,12,15,18,21'}
-          - {name: watch, mode: mac, part: 14, size: '720 1280 12', frames: '1,4,7,10,13,16,19,22'}
-          - {name: watch, mode: mac, part: 15, size: '720 1280 12', frames: '2,5,8,11,14,17,20,23'}
-          - {name: cake, mode: mac, part: 16, size: '720 1280 12', frames: '0,3,6,9,12,15,18,21'}
-          - {name: cake, mode: mac, part: 17, size: '720 1280 12', frames: '1,4,7,10,13,16,19,22'}
-          - {name: cake, mode: mac, part: 18, size: '720 1280 12', frames: '2,5,8,11,14,17,20,23'}
+          - {name: cake, mode: mac, part: 0, size: '720 1280 12', frames: '0,8,16'}
+          - {name: cake, mode: mac, part: 1, size: '720 1280 12', frames: '1,9,17'}
+          - {name: cake, mode: mac, part: 2, size: '720 1280 12', frames: '2,10,18'}
+          - {name: cake, mode: mac, part: 3, size: '720 1280 12', frames: '3,11,19'}
+          - {name: cake, mode: mac, part: 4, size: '720 1280 12', frames: '4,12,20'}
+          - {name: cake, mode: mac, part: 5, size: '720 1280 12', frames: '5,13,21'}
+          - {name: cake, mode: mac, part: 6, size: '720 1280 12', frames: '6,14,22'}
+          - {name: cake, mode: mac, part: 7, size: '720 1280 12', frames: '7,15,23'}
     defaults:
       run:
         working-directory: meta-ads/song-ads/blender

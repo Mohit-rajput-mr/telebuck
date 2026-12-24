@@ -127,7 +127,7 @@ else:
     # a = camera angle start/end, r distance, h height above target, t target, fs f-stop, lens
     M=dict(can=dict(a=(-128,-104),r=(1.45,1.25),h=(.22,.30),t=((.0,0,.93),(0,0,.90)),fs=3.2,lens=66,foc=.31),
      watch=dict(a=(-72,-88),r=(1.05,.86),h=(.12,.02),t=((.10,0,.52),(.0,0,.44)),fs=2.4,lens=60,foc=.10),
-     cake=dict(a=(-104,-84),r=(1.3,1.15),h=(.48,.36),t=((0,0,.74),(0,0,.72)),fs=2.4,lens=62,foc=.25),
+     cake=dict(a=(-104,-84),r=(1.3,1.15),h=(.48,.36),t=((0,0,.27),(0,0,.25)),fs=2.4,lens=62,foc=.25),
      ring=dict(a=(-86,-60),r=(1.25,1.02),h=(.34,.26),t=((0,0,1.0),(0,0,1.0)),fs=2.6,lens=70,foc=.08))[NAME]
     area((-1.9,1.5,1.5),.35,130,(0,0,.6),(1,.86,.7),2.6);area((1.9,1.2,1.2),.3,120,(0,0,.6),(.72,.82,1),2.6);area((-1.2,-1.4,2.6),.8,dict(watch=75).get(NAME,28),(0,0,.7))
     me=bpy.data.meshes.new('fl');me.from_pydata([(-20,-20,0),(20,-20,0),(20,20,0),(-20,20,0)],[],[(0,1,2,3)]);fo=bpy.data.objects.new('fl',me);sc.collection.objects.link(fo);me.materials.append(mat('fl','#0a0a0c',.28))
