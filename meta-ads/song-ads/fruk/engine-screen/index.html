@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><body><script type=module>
+import {site,q,E,fl,SV,icon,back,cl} from '/fruk/screens.js';
+const P=[['torq',0,0,1],['vanta',540,0,3],['forge',0,960,5],['haul',540,960,1]],C=['#FF6A00','#6B2BFF','#1F6BFF','#FF6A00'];const S=[];for(const p of P)S.push(await site(...p));
+const G=Object.values(SV).map(([n,p],i)=>{const e=document.createElement('div');e.className='s';e.style.cssText=`left:${P[i][1]}px;top:${P[i][2]}px;background:${C[i]};color:#fff`;e.innerHTML=`<div class=ic style="left:75px;top:230px;width:390px;height:390px">${icon(p,'#fff',6)}</div><div style="left:0;right:0;top:690px;text-align:center;font:104px Ho;letter-spacing:-.04em">${n}</div>`;document.body.append(e);return e});
+const X=35;window.render=t=>{S.forEach(s=>s.at(t));G.forEach((e,i)=>{const on=t>q(X)-.02;e.style.display=on?'block':'none';if(on)e.querySelector('.ic').style.transform=`scale(${back((t-q(X)+.05)/.25)*(1+.12*fl(t,E.kick,7))})`})};window.ready=1</script>
