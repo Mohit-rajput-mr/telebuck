@@ -94,7 +94,7 @@ def box():
         M=mat(n,'#ffffff',.72);t=M.node_tree;i=t.nodes.new('ShaderNodeTexImage');i.image=bpy.data.images.load(D+f'box_{n}.png');bs=t.nodes['Principled BSDF'];t.links.new(i.outputs[0],bs.inputs['Base Color']);u=t.nodes.new('ShaderNodeBump');u.inputs['Strength'].default_value=.25;u.inputs['Distance'].default_value=.004;t.links.new(i.outputs[0],u.inputs['Height']);t.links.new(u.outputs[0],bs.inputs['Normal']);me.materials.append(M)
     bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);m=o.modifiers.new('b','BEVEL');m.width=.012;m.segments=4;smooth(o)
 def logo():
-    import addon_utils;addon_utils.enable('io_curve_svg');b=set(bpy.data.objects);bpy.ops.import_curve.svg(filepath='/home/user/telebuck/meta-ads/song-ads/film-7-any-brand/a/mark.svg');new=[o for o in bpy.data.objects if o not in b]
+    import addon_utils;addon_utils.enable('io_curve_svg');b=set(bpy.data.objects);bpy.ops.import_curve.svg(filepath=D+'../film-8-orbit/a/mark.svg');new=[o for o in bpy.data.objects if o not in b]
     for i,o in enumerate(new):
         o.data.dimensions='2D';o.data.fill_mode='BOTH';o.data.extrude=.0085;o.data.bevel_depth=.0014;o.data.bevel_resolution=5;o.data.resolution_u=4
     lo,hi=bbox();e=bpy.data.objects.new('i',None);sc.collection.objects.link(e)
