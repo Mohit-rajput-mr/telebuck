@@ -33,3 +33,9 @@ One small accent-coloured dot is the lead. It never leaves the screen. Every lan
 - Pause on any frame: one clear focus and readable text.
 - First frame already moving; first landing within 0.5 s.
 - Loop join looks seamless.
+
+## Every new video gets its own style
+- New look, new transitions and newly designed websites or components each time. They do not have to be Telebuck pages.
+- Invented brands only: no real company's name, logo or product.
+- `lib/dot.js` is the shared engine (motion blur, text, boxes). `film-7-any-brand/products.js` holds 3D products modelled in code.
+- Fonts in `film-7-any-brand/a/` (Anton, Syne, Unbounded, Instrument Serif, Bricolage Grotesque) are under the SIL Open Font License.
