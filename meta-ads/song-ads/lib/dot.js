@@ -4,7 +4,7 @@ T.ColorManagement.enabled=false;
 export const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,ease=k=>1-(1-cl(k))**4,io=k=>{k=cl(k);return k<.5?8*k**4:1-(-2*k+2)**4/2},
  back=k=>{k=cl(k);return 1+2.4*(k-1)**3+1.4*(k-1)**2},spr=s=>s<0||s>.7?0:cl(s/.022)*Math.exp(-10*s)*Math.cos(25*s),hx=c=>new T.Color(c);
 const W=1080,H=1920,N=12,D=H/2/Math.tan(Math.PI/12);
-document.head.insertAdjacentHTML('beforeend','<style>@font-face{font-family:Outfit;src:url(../lib/outfit.woff2);font-weight:100 900}body{margin:0;background:#000}canvas{display:block}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>@font-face{font-family:Outfit;src:url('+new URL('outfit.woff2',import.meta.url)+');font-weight:100 900}body{margin:0;background:#000}canvas{display:block}</style>');
 await document.fonts.load('900 100px Outfit');await document.fonts.load('600 100px Outfit');
 export const R=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(W,H,false);R.outputColorSpace=T.LinearSRGBColorSpace;document.body.append(R.domElement);
 export const scene=new T.Scene(),root=new T.Group(),cam=new T.PerspectiveCamera(30,W/H,10,20000);cam.position.z=D;root.position.set(-W/2,H/2,0);export const rig=new T.Group();rig.add(root);scene.add(rig);

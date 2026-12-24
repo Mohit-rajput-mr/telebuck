@@ -1,0 +1,44 @@
+name: Render BULADA toy town film
+# Renders the 900 Blender frames of the toy town in 20 parallel parts. Runs only when this file changes on the video branch.
+on:
+  push:
+    branches: [claude/funny-newton-2ngr0t]
+    paths: [.github/workflows/render-bulada-town.yml]
+permissions:
+  contents: read
+concurrency:
+  group: render-bulada-town
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    defaults:
+      run:
+        working-directory: meta-ads/song-ads/bulada
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: meta-ads/song-ads/bulada
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libsm6 libxi6 libxrender1 libxkbcommon0 libxxf86vm1 libxfixes3
+          pip install -q bpy==5.3.1
+          curl -sSf -o shop/studio.hdr https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/studio_small_09_2k.hdr
+      - name: Render
+        run: python town/town.py out "${{ matrix.part }}:900:20" 1080 1920 12 | grep -v Fra
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: town-${{ matrix.part }}
+          path: meta-ads/song-ads/bulada/out
+          if-no-files-found: error
+          retention-days: 3
