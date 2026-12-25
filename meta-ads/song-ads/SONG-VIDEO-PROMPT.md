@@ -78,8 +78,67 @@ Copy: 2-4 plain words at a time, a story that pays off ("Don't let / customers /
 # STEP 6: TEST FAST, THEN RENDER
 - First render 12-15 still frames spread over the video at low quality. Look at each one and fix problems before the full render.
 - Then make a fast low-quality version of the whole video and check the timing.
-- Only then render full quality. Split it into parallel parts if you can.
+- Only then render full quality. Split it into parallel parts (see SPEED below).
 - Save files as you go, so a failure never means starting again.
+
+# BLENDER: HOW TO USE IT
+- Run Blender from Python (`pip install bpy`, or `blender -b -P film.py`). Build the whole scene in code, so any frame can be rendered on any machine and gives the same result.
+- Every object's position, size, colour and light is a function of song time: `apply(t)`, read from events.json. For each frame set keyframes at the frame and just around it, so motion blur is real.
+- Make the websites first as a normal HTML animation, export it as numbered images, and use those as the glowing texture of the screens in Blender. The website and the 3D world then share the same song clock.
+- Use Cycles for realistic films. Good starting settings: 12-32 samples with adaptive sampling (threshold 0.08) and the OpenImageDenoise denoiser, 6 total bounces, 3 glossy, 2 diffuse, 4 transmission, caustics off, indirect clamp 5, persistent data on, motion blur shutter 0.5. Raise samples only if you see noise or flicker.
+- Use the Khronos PBR Neutral or AgX view transform, so brand colours stay correct. Check orange and purple in a real frame.
+- Free realistic models, materials and HDRI light: Poly Haven (CC0). Check the licence of anything from another site.
+- Bevel every hard edge, add small roughness differences and fingerprints or scratches, and use a real studio HDRI. This is what makes metal, glass and plastic look real.
+- Camera: 35-50 mm for wide views, 70-100 mm for close-ups, f/2-f/4 with the focus locked on the active screen.
+- Use Blender only where realism matters. Graphic, laser or type films are far quicker in HTML canvas or WebGL: 900 frames can take about a minute.
+
+# SPEED: GITHUB ACTIONS AND PARALLEL WORK
+Use this if you have access to a GitHub repository. GitHub Actions runs many computers at once, so a long Blender render finishes many times sooner at the same quality.
+- Put the scene code, textures and events.json in the repo. NEVER put the song audio or any password in it. Add the audio at the end, on your own machine.
+- Split the 900 frames across a matrix of parallel jobs. Give each job every 20th frame (0, 20, 40... then 1, 21, 41...), not one block, so heavy scenes are shared equally.
+- Standard runners are free for public repos. Private repos use up a monthly allowance of minutes, so check it first and tell me before anything costs money. Free accounts run up to 20 jobs at once.
+- Working example (film.py takes: output folder, start:end:step, width, height, samples):
+
+```yaml
+name: Render film
+on:
+  push:
+    paths: [.github/workflows/render.yml]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libsm6 libxi6 libxrender1 libxkbcommon0 libxxf86vm1 libxfixes3
+          pip install -q bpy==5.3.1
+      - run: python film.py out "${{ matrix.part }}:900:20" 1080 1920 12
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "frames-${{ matrix.part }}", path: out, retention-days: 3 }
+```
+
+- Then download all parts, check that all 900 frames are there, render only the missing ones again, and join them with ffmpeg and the song.
+- Expect roughly 1 hour for one realistic 30-second film on 20 machines. Test one frame first and work out the time from that.
+
+Faster WITHOUT losing quality:
+- Fix every problem on low-quality stills first. One full render should be enough.
+- Render in the background while you build the next video, its captions and the preview page.
+- Put captions on as a separate layer after the render, so a text change never needs a new 3D render.
+- Skip frames that already exist, so a stopped render continues where it left off.
+- Do not build or light anything the camera never sees. Use fewer bounces and a denoiser instead of thousands of samples.
+- Do NOT save time by lowering the resolution, lowering the frame rate, reusing old scenes, turning off motion blur or skipping checks.
+- If GitHub is not available, use a GPU, a render farm or your own machine with the same split, and tell me the honest time first.
 
 # STEP 7: CHECKS BEFORE YOU SEND ANYTHING
 Look at the real frames. Do not assume.
