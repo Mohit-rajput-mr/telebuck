@@ -1,5 +1,5 @@
 # Three phones, three invented shops: the real product comes out of the screen. python shop.py outDir start:end:step width height samples
-from rig import *
+from iphone import *
 C=json.load(open(H+'cues.json'));SCR=os.environ.get('SHOP',H+'shop-frames')+'/';T=C['sites']+[C['shopEnd']]
 bg=world(H+'m/studio.hdr',.42)
 al=mat('alu','#2b2c33',.22,1);gl=mat('glass','#050508',.06)
@@ -10,13 +10,7 @@ for y,z in prof:v+=[(-16,y,z),(16,y,z)]
 me=bpy.data.meshes.new('cyc');me.from_pydata(v,[],[(2*i,2*i+1,2*i+3,2*i+2) for i in range(len(prof)-1)]);add('cyc',me,floor)
 for p in me.polygons:p.use_smooth=True
 def phone(i):
-    PH=empty((0,0,.30));rbox(.76,.085,1.56,al,(0,0,0),.028,PH,5);me=bpy.data.meshes.new('s');w,h,r=.34,.7367,.085;v=[]
-    for cx,cy,a0 in((1,1,0),(-1,1,90),(-1,-1,180),(1,-1,270)):
-        for j in range(13):a=math.radians(a0+90*j/12);v.append((cx*(w-r)+r*math.cos(a),0,cy*(h-r)+r*math.sin(a)))
-    me.from_pydata(v,[],[list(range(len(v)))]);uv=me.uv_layers.new()
-    for l in me.loops:p=v[l.vertex_index];uv.data[l.index].uv=((i+(p[0]+w)/(2*w))/3,1-(1-(p[2]+h)/(2*h))*1)
-    M=mat('scr%d'%i,'#000000');N=M.node_tree;N.nodes.clear();im=N.nodes.new('ShaderNodeTexImage');em=N.nodes.new('ShaderNodeEmission');ou=N.nodes.new('ShaderNodeOutputMaterial');N.links.new(im.outputs[0],em.inputs[0]);N.links.new(em.outputs[0],ou.inputs[0]);ims.append(im)
-    o=add('scr',me,M,(0,-.0465,.78),PH);rbox(.72,.004,1.52,gl,(0,-.0425,.02),.002,PH,1);return PH
+    PH=empty((0,0,.30));_,im,em=iphone(PH,['#571a2e','#c9cdd3','#9dbfd6'][i],uv=lambda a,b:((i+a)/3,b));ims.append(im);return PH
 def prod(n,size,i):
     a=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=H+f'm/{n}/{n}.gltf');new=[o for o in bpy.data.objects if o not in a];e=empty()
     for o in new:
@@ -46,11 +40,11 @@ def st(t):
 f0=SCR+f"{int(T[0]*30)+5:04d}.jpg"
 for im in ims:im.image=bpy.data.images.load(f0,check_existing=False)
 each(st)
-D0=.68/(2*math.tan(math.atan(18/50))*9/16)
+D0=SW*U/(2*math.tan(math.atan(18/50))*9/16)
 def shot(t):
     i=idx(round(t*30)/30);u=t-T[i];L=T[i+1]-T[i];g=Vector((.10,-.35,.92));a=math.radians([-14,16,-12][i]*(1-u/L*1.5));w=Vector((.1+4.6*math.sin(a),-4.6*math.cos(a),1.35));p=w
     if i==0:
-        k=io((u+.05)/.62);s0=Vector((0,-.047,1.08));p=(s0+Vector((0,-D0,0))).lerp(w,k);g=s0.lerp(g,k)
+        k=io((u+.05)/.62);s0=Vector((0,-(T_/2+.15)*U,.30+H_*U/2));p=(s0+Vector((0,-D0,0))).lerp(w,k);g=s0.lerp(g,k)
     else:
         k=max(0,1-u/.22)**3;p=w+Vector((4.5*k*(1 if i==1 else -1),0,0));g=g+Vector((4.5*k*(1 if i==1 else -1),0,0))
     e=max(0,1-(L-u)/.13)**2;d=-1 if i==0 else 1

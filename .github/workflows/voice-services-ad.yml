@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        line: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        line: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     defaults:
       run:
         working-directory: meta-ads/song-ads/services-ad/voice
@@ -29,9 +29,9 @@ jobs:
           pip install -q llama-cpp-python==0.3.38 onnxruntime==1.32.0 soundfile numpy
           curl -sSfL --retry 4 -o svara.gguf https://huggingface.co/mradermacher/svara-tts-v1-GGUF/resolve/main/svara-tts-v1.Q5_K_M.gguf
           curl -sSfL --retry 4 -o snac.onnx https://huggingface.co/onnx-community/snac_24khz-ONNX/resolve/main/onnx/decoder_model.onnx
-          mkdir out && python say.py ${{ matrix.line }} 12,11,31,32,51,52
+          mkdir out && python say.py ${{ matrix.line }} 11,31,51,52
       - uses: actions/upload-artifact@v4
         with:
-          name: say-${{ matrix.line }}
+          name: re-${{ matrix.line }}
           path: meta-ads/song-ads/services-ad/voice/out
           retention-days: 3

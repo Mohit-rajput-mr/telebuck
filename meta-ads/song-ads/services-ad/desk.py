@@ -1,6 +1,6 @@
 # The desk: night, lamp off, phone lights up, camera goes into the phone. Later the same desk in the morning.
 # python desk.py outDir start:end:step width height samples
-from rig import *
+from iphone import *
 C=json.load(open(H+'cues.json'));SCR=os.environ.get('SCR',H+'screen-frames')+'/'
 T2=C['morning']-.5
 b=world(H+'m/night.hdr',1);nt=sc.world.node_tree;env=[n for n in nt.nodes if n.type=='TEX_ENVIRONMENT'][0]
@@ -31,17 +31,9 @@ cup=model('tea_set_01',(-1.55,-.35,.0),9,30,['cup_small_01']);model('potted_plan
 bpy.context.view_layer.update()
 tea=mat('tea','#7a3f1c',.12);d=lathe([(.0001,.50),(.40,.50)],tea,(-1.55,-.35,0));TEA=d
 # phone, leaning on a small wooden stand
-PH=empty((0,0,.16));PH.rotation_euler=(math.radians(-14),0,0);al=mat('alu','#2b2c33',.28,1);gl=mat('glass','#050508',.06,0,**{'Coat Weight':.5})
-rbox(.76,.085,1.56,al,(0,0,0),.028,PH,5)
-me=bpy.data.meshes.new('s');w,h,r=.34,.7367,.085;v=[]
-for cx,cy,a0 in((1,1,0),(-1,1,90),(-1,-1,180),(1,-1,270)):
-    for i in range(13):a=math.radians(a0+90*i/12);v.append((cx*(w-r)+r*math.cos(a),0,cy*(h-r)+r*math.sin(a)))
-me.from_pydata(v,[],[list(range(len(v)))]);uv=me.uv_layers.new()
-for l in me.loops:p=v[l.vertex_index];uv.data[l.index].uv=((p[0]+w)/(2*w),(p[2]+h)/(2*h))
-S=mat('scr','#000000',.08,0,None);S.node_tree.nodes.clear();N=S.node_tree;im=N.nodes.new('ShaderNodeTexImage');em=N.nodes.new('ShaderNodeEmission');gs=N.nodes.new('ShaderNodeBsdfGlossy');gs.inputs['Roughness'].default_value=.05;mx=N.nodes.new('ShaderNodeMixShader');mx.inputs[0].default_value=.03;ou=N.nodes.new('ShaderNodeOutputMaterial');N.links.new(im.outputs[0],em.inputs[0]);N.links.new(em.outputs[0],mx.inputs[1]);N.links.new(gs.outputs[0],mx.inputs[2]);N.links.new(mx.outputs[0],ou.inputs[0]);im.extension='EXTEND'
-add('scr',me,S,(0,-.0465,.78),PH);rbox(.72,.004,1.52,gl,(0,-.0425,.02),.002,PH,1,None)
+PH=empty((0,0,.16));PH.rotation_euler=(math.radians(-14),0,0);_,im,em=iphone(PH)
 rbox(1.05,.75,.13,wood,(0,.12,0),.03);rbox(.8,.10,.10,wood,(0,-.17,.12),.02);bk=rbox(.5,.10,1.0,wood,(0,.17,.1),.03);bk.rotation_euler=(math.radians(-14),0,0)
-bpy.context.view_layer.update();MW=PH.matrix_world.copy();SC=MW@Vector((0,-.047,.78));NR=(MW.to_3x3()@Vector((0,-1,0))).normalized()
+bpy.context.view_layer.update();MW=PH.matrix_world.copy();SC=MW@Vector((0,-(T_/2+.15)*U,H_*U/2));NR=(MW.to_3x3()@Vector((0,-1,0))).normalized()
 # lights
 bulb=bpy.data.lights.new('l','SPOT');bulb.spot_size=math.radians(110);bulb.spot_blend=.6;bulb.shadow_soft_size=.25;bulb.color=(1,.72,.42);HEAD=Vector((-1.72,1.15,3.55));L=add('l',bulb,None,HEAD);L.rotation_euler=(Vector((-.1,-.3,0))-HEAD).to_track_quat('-Z','Y').to_euler()
 moon=area((5,6,6),(0,0,.5),3,0,(.45,.55,1));fill=area((-5,-6,5),(0,0,.8),4,0,(.6,.55,1));sun=bpy.data.lights.new('s','SUN');sun.angle=math.radians(1.2);sun.color=(1,.74,.46);SU=add('s',sun,None);SU.rotation_euler=(Vector((0,0,0))-Vector((5.5,9,4.4))).to_track_quat('-Z','Y').to_euler()
@@ -59,7 +51,7 @@ im.image=bpy.data.images.load(SCR+f'{int(C["on"]*30)+20:04d}.jpg');each(setl)
 def shot(t):
     m=t>T2;p,f=(C['push2'],C['full2']) if m else (C['push'],C['full']);k=io((t-p)/(f-p))
     u=cl((t-T2)/3.2) if m else cl(t/C['push']);a=Vector((1.9-1.0*u,-6.7+.5*u,2.75-.35*u)) if not m else Vector((-1.7+1.0*u,-6.2+.5*u,2.5-.3*u));g=Vector((0,.2,1.25 if not m else 1.2))
-    dist=.68/(2*math.tan(math.atan(18/50))*9/16);e=SC+NR*dist
+    dist=SW*U/(2*math.tan(math.atan(18/50))*9/16);e=SC+NR*dist
     k2=io(min(1,((t-p)/(f-p))*1.12));P=a.lerp(e,k);G=g.lerp(SC,k2);fs=mix(3.2,14,k);return P*1.0,G,50,G if k2>.02 else SC,fs*.14
 camera(shot)
 if __name__=='__main__':main()
