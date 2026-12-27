@@ -1,5 +1,5 @@
 name: Record services ad voice
-# Records every narration line several times in parallel. Runs only when this file changes on the video branch.
+# Records the same lines in several women's voices in parallel. Runs only when this file changes on the video branch.
 on:
   push:
     branches: [claude/funny-newton-2ngr0t]
@@ -9,11 +9,23 @@ permissions:
 jobs:
   say:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        line: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        include:
+          - {n: english, s: English (Female), e: '-'}
+          - {n: englishclear, s: English (Female), e: '<clear>'}
+          - {n: englishhappy, s: English (Female), e: '<happy>'}
+          - {n: hindi, s: Hindi (Female), e: '-'}
+          - {n: marathi, s: Marathi (Female), e: '-'}
+          - {n: gujarati, s: Gujarati (Female), e: '-'}
+          - {n: tamil, s: Tamil (Female), e: '-'}
+          - {n: bengali, s: Bengali (Female), e: '-'}
+          - {n: kannada, s: Kannada (Female), e: '-'}
+          - {n: malayalam, s: Malayalam (Female), e: '-'}
+          - {n: punjabi, s: Punjabi (Female), e: '-'}
+          - {n: telugu, s: Telugu (Female), e: '-'}
     defaults:
       run:
         working-directory: meta-ads/song-ads/services-ad/voice
@@ -25,13 +37,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: |
+      - env:
+          SPK: ${{ matrix.s }}
+          STYLE: ${{ matrix.e }}
+          NAME: ${{ matrix.n }}
+        run: |
           pip install -q llama-cpp-python==0.3.38 onnxruntime==1.32.0 soundfile numpy
           curl -sSfL --retry 4 -o svara.gguf https://huggingface.co/mradermacher/svara-tts-v1-GGUF/resolve/main/svara-tts-v1.Q5_K_M.gguf
           curl -sSfL --retry 4 -o snac.onnx https://huggingface.co/onnx-community/snac_24khz-ONNX/resolve/main/onnx/decoder_model.onnx
-          mkdir out && python say.py ${{ matrix.line }} 11,31,51,52
+          mkdir out && python audition.py "$SPK" "$STYLE" "$NAME"
       - uses: actions/upload-artifact@v4
         with:
-          name: re-${{ matrix.line }}
+          name: fem-${{ matrix.n }}
           path: meta-ads/song-ads/services-ad/voice/out
           retention-days: 3
