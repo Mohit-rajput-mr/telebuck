@@ -12,6 +12,9 @@ for p in me.polygons:p.use_smooth=True
 def phone(i):
     PH=empty((0,0,.30));_,im,em=iphone(PH,['#571a2e','#c9cdd3','#9dbfd6'][i],uv=lambda a,b:((i+a)/3,b));ims.append(im);return PH
 def prod(n,size,i):
+    if n=='cake':
+        from cake import cake
+        e=empty();c=empty((0,0,-.40),e);cake(c);return e,size
     a=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=H+f'm/{n}/{n}.gltf');new=[o for o in bpy.data.objects if o not in a];e=empty()
     for o in new:
         if o.parent is None:o.parent=e
@@ -19,7 +22,7 @@ def prod(n,size,i):
     for o in new:
         if o.parent is e:o.location-=Vector(((lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2))
     return e,s
-for i,(n,sz,rz) in enumerate((('mid_century_lounge_chair',1.08,-25),('strawberry_chocolate_cake',.92,20),('potted_plant_04',1.0,0))):
+for i,(n,sz,rz) in enumerate((('mid_century_lounge_chair',1.08,-25),('cake',.98,24),('potted_plant_04',1.0,0))):
     PH=phone(i);e,s=prod(n,sz,i);t0=T[i]
     dl,du,sp=(.12,.42,200) if i==0 else (.03,.30,70)
     def K(t,t0=t0,dl=dl,du=du):return back((t-t0-dl)/du),ease((t-t0-dl)/(du*2.1))

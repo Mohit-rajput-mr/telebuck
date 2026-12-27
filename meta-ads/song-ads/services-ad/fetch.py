@@ -8,7 +8,7 @@ def get(x):
         except Exception as e:
             if k==3:raise
 def files(i):return json.loads(get('https://api.polyhaven.com/files/'+i))
-for n in('desk_lamp_arm_01','tea_set_01','round_spectacles','binder_notebook','potted_plant_04','mid_century_lounge_chair','strawberry_chocolate_cake','Camera_01'):
+for n in('desk_lamp_arm_01','tea_set_01','round_spectacles','binder_notebook','potted_plant_04','mid_century_lounge_chair','Camera_01'):
     g=files(n)['gltf']['2k']['gltf'];J+=[(g['url'],f'{n}/{n}.gltf')]+[(v['url'],f'{n}/{k}') for k,v in g['include'].items()]
 w=files('black_walnut_veneer_01')
 for a,b in(('Diffuse','diff'),('nor_gl','nor_gl'),('Rough','rough')):J.append((w[a]['2k']['jpg']['url'],f'black_walnut_veneer_01_{b}_2k.jpg'))
