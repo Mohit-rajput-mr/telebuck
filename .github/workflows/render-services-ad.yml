@@ -1,0 +1,50 @@
+name: Render services ad
+# Renders the Blender frames of the services ad in 20 parallel parts. Runs only when this file changes on the video branch.
+on:
+  push:
+    branches: [claude/funny-newton-2ngr0t]
+    paths: [.github/workflows/render-services-ad.yml]
+permissions:
+  contents: read
+concurrency:
+  group: render-services-ad
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    defaults:
+      run:
+        working-directory: meta-ads/song-ads/services-ad
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: meta-ads/song-ads/services-ad
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libsm6 libxi6 libxrender1 libxkbcommon0 libxxf86vm1 libxfixes3
+          pip install -q bpy==5.3.1 pillow
+          mkdir -p m && python fetch.py && python clean.py
+          python frames.py
+      - name: Render
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          python parts.py "$PART" > parts.txt
+          while read -r s d m w h l; do MODE=$m python "$s.py" "out/$d" "$l" "$w" "$h" 16 < /dev/null | grep -v Fra || true; done < parts.txt
+          test "$(find out -name '*.jpg' | wc -l)" -eq "$(cut -d' ' -f6 parts.txt | tr ',' '\n' | grep -c .)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: serv-${{ matrix.part }}
+          path: meta-ads/song-ads/services-ad/out
+          if-no-files-found: error
+          retention-days: 3
