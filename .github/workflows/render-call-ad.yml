@@ -1,0 +1,56 @@
+name: Render call ad
+# Renders the 308 Blender frames of the promotional ad in 20 parallel parts. Runs only when this file changes on the video branch.
+on:
+  push:
+    branches: [claude/funny-newton-2ngr0t]
+    paths: [.github/workflows/render-call-ad.yml]
+permissions:
+  contents: read
+concurrency:
+  group: render-call-ad
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    defaults:
+      run:
+        working-directory: meta-ads/song-ads/call-ad
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: meta-ads/song-ads/call-ad
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libsm6 libxi6 libxrender1 libxkbcommon0 libxxf86vm1 libxfixes3
+          pip install -q bpy==5.3.1
+          python fetch.py
+          mkdir -p screen-frames shop-frames
+          ffmpeg -nostdin -loglevel error -i screen.mp4 -start_number 0 -q:v 2 screen-frames/%04d.jpg
+          ffmpeg -nostdin -loglevel error -i shop-screen.mp4 -start_number 267 -q:v 2 shop-frames/%04d.jpg
+      - name: Render
+        run: |
+          set -o pipefail
+          python - "${{ matrix.part }}" > parts.txt <<'P'
+          import sys
+          p=int(sys.argv[1]);d=list(range(0,182))+list(range(734,801));s=list(range(269,328))
+          print(','.join(map(str,d[p::20]))+',');print(','.join(map(str,s[p::20]))+',')
+          P
+          SCR=$PWD/screen-frames python desk.py out/desk "$(sed -n 1p parts.txt)" 1080 1920 16 | grep -v Fra || true
+          SHOP=$PWD/shop-frames python shop.py out/shop "$(sed -n 2p parts.txt)" 1080 1920 16 | grep -v Fra || true
+          test "$(find out -name '*.jpg' | wc -l)" -eq "$(tr ',' '\n' < parts.txt | grep -c .)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: call-${{ matrix.part }}
+          path: meta-ads/song-ads/call-ad/out
+          if-no-files-found: error
+          retention-days: 3
