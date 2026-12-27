@@ -1,0 +1,37 @@
+name: Record services ad voice
+# Records every narration line several times in parallel. Runs only when this file changes on the video branch.
+on:
+  push:
+    branches: [claude/funny-newton-2ngr0t]
+    paths: [.github/workflows/voice-services-ad.yml]
+permissions:
+  contents: read
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        line: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    defaults:
+      run:
+        working-directory: meta-ads/song-ads/services-ad/voice
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: meta-ads/song-ads/services-ad
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: |
+          pip install -q llama-cpp-python==0.3.38 onnxruntime==1.32.0 soundfile numpy
+          curl -sSfL --retry 4 -o svara.gguf https://huggingface.co/mradermacher/svara-tts-v1-GGUF/resolve/main/svara-tts-v1.Q5_K_M.gguf
+          curl -sSfL --retry 4 -o snac.onnx https://huggingface.co/onnx-community/snac_24khz-ONNX/resolve/main/onnx/decoder_model.onnx
+          mkdir out && python say.py ${{ matrix.line }} 12,11,31,32,51,52
+      - uses: actions/upload-artifact@v4
+        with:
+          name: say-${{ matrix.line }}
+          path: meta-ads/song-ads/services-ad/voice/out
+          retention-days: 3
