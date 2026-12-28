@@ -136,7 +136,8 @@ const pageHead = (t, k) => `<section class="x x-phead ${K.phead.id}">${K.phead.h
 const teamSec = () => DB.staff.length ? `<section class="x x-team ${K.team.id}">${K.team.h(T)}</section>` : '';
 
 /* a heading shrinks until its longest word fits, so words are never cut or split */
-function fitH() { if (innerWidth > 900) return; $$('main h1,main h2,.login h1').forEach(h => { const cs = getComputedStyle(h); if (cs.whiteSpace === 'nowrap' || h.closest('[aria-hidden],.pin') || !h.offsetWidth) return; const max = Math.min(h.parentElement.clientWidth || innerWidth, innerWidth - 24), w0 = h.style.width; h.style.width = 'min-content'; const w = h.offsetWidth; h.style.width = w0; if (w > max + 1) h.style.fontSize = Math.max(18, parseFloat(cs.fontSize) * max / w * .98) + 'px'; }); }
+function fitH() { if (innerWidth > 900) return; $$('main h1,main h2,.login h1').forEach(h => { const cs = getComputedStyle(h); if (cs.whiteSpace === 'nowrap' || h.closest('[aria-hidden],.pin') || !h.offsetWidth) return; const ps = getComputedStyle(h.parentElement), max = Math.min(h.parentElement.clientWidth || innerWidth, innerWidth - 8) - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight), st = h.style, w0 = st.width; st.width = 'min-content'; st.maxWidth = 'none'; const w = h.offsetWidth; st.width = w0; st.maxWidth = ''; if (w > max + 1) h.style.fontSize = Math.max(18, parseFloat(cs.fontSize) * max / w * .98) + 'px'; }); }
+document.fonts?.addEventListener?.('loadingdone', () => fitH());
 /* live 3D */
 let t3p; const stages = [];
 const t3 = () => t3p ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/assets/3d/t3.js?v=' + S.v3; s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -262,7 +263,7 @@ function renderAdmin() {
   $('#site').style.display = 'none'; window.scrollTo(0, 0);
   const el = $('#adm');
   offs.forEach(f => { try { f(); } catch (e) {} }); offs = []; scr = []; stages.splice(0).forEach(a => a.destroy());
-  if (!authed()) { el.innerHTML = `<div class="login ${K.signin.id}">${K.signin.h(T, `<form data-login><label>Email<input value="admin@${esc(S.slug)}.com" autocomplete="username"></label><label>Password<input type="password" value="demo-password" autocomplete="current-password"></label><button><span>${esc(K.signin.b || 'Enter dashboard')}</span></button><small>Demo login is already filled in. <a href="#/">Back to website</a></small></form>`)}</div>`; JS($('.login'), K.signin); fitH(); mount3($('#adm'));
+  if (!authed()) { el.innerHTML = `<div class="login ${K.signin.id}">${K.signin.h(T, `<form data-login><label>Email<input value="admin@${esc(S.slug)}.com" autocomplete="username"></label><label>Password<input type="password" value="demo-password" autocomplete="current-password"></label><button><span>${esc(K.signin.b || 'Enter dashboard')}</span></button><small>Demo login is already filled in. <a href="#/">Back to website</a></small></form>`)}</div>`; JS($('.login'), K.signin); fitH(); document.fonts?.ready.then(fitH); mount3($('#adm'));
     $('[data-login]').onsubmit = e => { e.preventDefault(); sessionStorage.setItem(KEY + ':auth', '1'); renderAdmin(); }; return; }
   const m = route()[1] || 'dash', cur = MOD.find(x => x[0] === m) || MOD[0];
   const newCount = DB.orders.filter(o => o.status === STATUSES[0]).length, openMsg = DB.messages.filter(x => x.status === 'open').length;
