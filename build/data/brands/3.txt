@@ -1,0 +1,252 @@
+@Serenity Spa|#dfe8e2 #24352e #4e7d6a #e0b7a0|cardo|24|c|nSide hDay cArch gWall3d|candle still ghost
+A Two hours is the shortest|We do not sell thirty minute treatments. Arrive early, swim, sleep, and let someone with warm hands take over.
+F Two hours: Is our shortest visit|Warm pool: Thirty six degrees|Sleep room: You are allowed to snore|Local oils: Pressed nearby
+Q I slept for the first time in weeks.|I drove home at 40. Everyone was angry. I was not.
+S 2h=shortest visit|36°=pool|9=beds in the sleep room|0=clocks
+H Breathe while you wait|Steam and stone|How to spend a day|Give yourself a day
+T zBreath {d:'This is how every treatment here begins.',o:[['Slow 6-6',[6,0,6]],['Deep 5-7',[5,2,7]],['Sleepy 4-7-8',[4,7,8]]]}
+@Glow Bar|#ffcad4 #48122c #ff3c7e #ffe066|poppinsb|36|p|nPill hTool cBento gHoney|drop toon glass
+A Thirty minutes, then you shine|Facials at a bar, like cocktails. Sit down, point at the menu, leave glowing before lunch ends.
+F Thirty minutes: Lunch break sized|Sit at the bar: Bring a friend|No pushing: We do not sell in the chair|Glow card: Tenth one free
+Q My boss asked if I had been on holiday.|It is a bar for faces. Genius.
+S 30=minutes|12=bar stools|10th=glow is free|3pm=busiest time, avoid
+H Mix your facial|After photos|On the menu|Take a stool
+T zBuild {k:'cup',d:'Pick what goes in. We blend it at the bar.',b:20,m:5,o:[['Vitamin C','#ffb347',8],['Rose','#ff9ab8',6],['Clay','#b98d6f',5],['Aloe','#9fd8a4',4],['Hyaluronic','#a8dcff',9],['Honey','#f7c948',5]]}
+@Onsen House|#1e2a2c #e9e4d8 #d0623f #8fae9d|zenold|0|c|nDots hIris cAccord gFilm|stones glass march
+A Wash first. Then nothing|Four baths, cedar walls and a garden with one maple. The order of things is explained at the door, once, quietly.
+F Four baths: Hot, hotter, cold, outside|Cedar walls: Replaced every nine years|Tattoos welcome: Always were|Rice and pickles: Afterwards
+Q I have never been so clean or so quiet.|The maple turned red while I sat there.
+S 42°=hottest bath|14°=coldest|4=baths|1=maple
+H The order of bathing|The garden bath|What to know|Reserve a morning
+T zClock {s:[['06:00','Wash','Seated, slowly, twice.'],['10:00','Warm bath','Thirty eight degrees, ten minutes.'],['14:00','Hot bath','Forty two. Leave when you want to.'],['17:00','Cold','Count to twenty.'],['20:00','Outside','Steam, dark sky, one maple.']]}
+@Aurum Atelier|#f8f1e4 #3a1c1c #9b2335 #c9a24b|cinzeld|0|l|nMega hIris cFlip gSlats|ring spot glass
+A A bench, a flame, one ring|Every commission is made by one goldsmith from first sketch to last polish. You can visit the bench while it is happening.
+F One goldsmith: From sketch to polish|Visit the bench: Bring champagne|Old gold: Melted and remade|Resized free: For life
+Q I watched them melt my grandmother's ring into mine.|He proposed with a sketch. It worked.
+S 60h=in a ring|1=maker per piece|18ct=and nothing less|3=goldsmiths
+H Find your size|At the bench|How a ring is made|Commission a piece
+T zSizer {}
+@Lumière|#ffffff #111111 #111111 #a9c6d9|sixcaps|0|l|nMorph hStage cHang gRing|diamond mirror wire
+A We buy light|A diamond is only as good as what it does to daylight. We reject ninety six stones in a hundred and can show you why.
+F Four in a hundred: Stones we accept|Daylight graded: By a north window|Origin known: Mine, cutter, date|Settings: Thin, to stay out of the way
+Q I saw the difference across the room.|They talked me into a smaller, better one.
+S 4%=stones accepted|58=facets|1=north window|0=yellow lamps
+H Weigh a stone|Cut and light|What we look for|See one in daylight
+T zCalc {f:[['Carat, hundredths',30,400,100],['Colour, D is 1',1,8,3],['Cut score',1,10,8]],o:[['Guide price','Math.pow(a/100,1.9)*5200*(1.25-b*.075)*(.6+c*.055)','$'],['Width when set','Math.pow(a/100,1/3)*6.5','.mm'],['Light returned','60+c*3.4','%']]}
+@Gild & Co|#ffe5b4 #1f3b4d #1f3b4d #f2545b|josefin|20|n|nFan hDeck cPola gHover|crown toon dots
+A Gold for a Tuesday|Solid gold, thin enough to be affordable and tough enough for the shower. Stack it, lose it, order one back.
+F Shower proof: Solid, not plated|Lost one: Half price replacement|Welded bracelets: Permanent, in ten minutes|Mix metals: We do
+Q I have not taken it off since March.|Lost one in the sea. They laughed and sent another.
+S 14ct=solid|50%=off a lost earring|10 min=to weld a bracelet|0=plating
+H Build a stack|Worn, not kept|Everyday rules|Start your stack
+T zPick {d:'Your stack today',b:0,o:[['Thin band',95],['Twist ring',120],['Tiny hoop',85],['Huggie',110],['Chain, 40 cm',240],['Initial charm',70],['Welded bracelet',180],['Ear stud',60]]}
+@FreshCart|#d5f5d0 #10331c #12813a #ff8a3d|nunito|22|p|nDock hTool cBento gRows|basket toon swarm
+A Groceries in the time it takes to boil pasta|Pickers choose your avocados by hand and by squeeze. If they would not eat it, you will not get it.
+F Picked by hand: And by squeeze|Sixty minutes: Door to door|Bags back: We reuse every one|Swap wisely: We ask before we replace
+Q Ripe today, as asked.|Forgot the milk twice. They did not.
+S 60=minutes|1=squeeze per avocado|92%=bags returned|0=strange substitutions
+H Fill a basket|Fresh in|Chosen like our own|Start a basket
+T zBox {a:'Your basket',n:6}
+@Market Hall|#f0e7d8 #33211c #a4262c #3e6b48|arvo|0|n|nShelf hFront cMenu gMosaic|basket clay assemble
+A Twelve counters, twelve arguments about cheese|Market Hall is a roof over twelve independent stalls. The butcher disagrees with the fishmonger, and dinner is better for it.
+F Twelve stalls: All family run|Ask the counter: They cook too|Saturday tastings: Go hungry|One till: Pay once at the door
+Q The cheesemonger gave me homework.|I came for lemons and left with a lobster.
+S 12=stalls|1964=same roof|71=cheeses|1=till
+H What is good right now|Stall by stall|How the hall works|Come hungry
+T zSeason {v:'on the stalls this month',z:'Storecupboard month',s:[['Citrus',1,3,'#f2b134'],['Asparagus',4,6,'#8db255'],['Berries',6,8,'#d1495b'],['Tomatoes',7,9,'#e4572e'],['Squash',9,11,'#e08e45'],['Oysters',9,12,'#9fb8ad']]}
+@Basket|#fff200 #e4002b #e4002b #0a2a88|archivob|0|b|nPress hRain cBrut gPile|basket swarm pixel
+A Food. Cheap. Go|No music, no loyalty card, no nonsense. Four hundred things people really eat, stacked on the pallet they came in on.
+F Four hundred items: Not forty thousand|On the pallet: Saves you eleven percent|Short names: Beans are beans|Fast tills: Two minutes, tops
+Q Week's shop, half the price, fifteen minutes.|Ugly shop, beautiful receipt.
+S 400=items|11%=saved by pallets|2 min=at the till|0=loyalty cards
+H Catch your dinner|Stacked high|Why it is cheap|Grab a basket
+T zGame {k:'catch',d:'Move to catch the shopping',g:['🍅','🥖','🥛','🍌','🧀','🥚']}
+@Circuit|#10002b #f1e9ff #9d4edd #39ff88|audiowide|14|t|nTerm hTunnel cDisc gRing|gamepad neon explode
+A Everything with a plug|Circuit is a warehouse of screens you can touch. Every model is out of the box and switched on. Break one, we have another.
+F Switched on: Every single model|Play here: Consoles on Friday nights|Data move: Old phone to new, free|Open repairs: Watch them do it
+Q I tried eleven headphones. Nobody sighed.|They moved my photos while I ate.
+S 600=devices switched on|11=headphones, my record|Fri=free play night|40 min=data move
+H Design your setup|Friday night|Touch everything|Come and press buttons
+T zPick {d:'Your setup',b:0,o:[['Laptop 14"',1999],['Monitor 27"',549],['Headphones',349],['Keyboard',129],['Mouse',69],['Webcam',99],['Desk light',59],['Speaker',99]]}
+@Pixel & Plug|#f2f2f2 #1d1d1f #ff3d00 #00a8e8|instsans|18|t|nIsland hScrub cSpec gLoupe|headphones explode clay
+A Twenty four gadgets worth owning|We test hundreds and stock two dozen. If something better arrives, something leaves, and we tell you why.
+F Only twenty four: At any time|Six weeks: How long we test|Written reviews: By us, with complaints|Swap up: Trade when the list changes
+Q They listed the flaws. I bought it.|The list has never been wrong for me.
+S 24=products|6 wk=of testing|310=rejected last year|1=honest list
+H Pick a finish|Under the lens|How things make the list|See the twenty four
+T zPaint {c:[['Ember','#ff3d00'],['Bone','#e8e4da'],['Graphite','#2b2b2e'],['Sea','#00a8e8'],['Leaf','#5aa469']]}
+@Voltmart|#0057ff #ffffff #ffed00 #ff3355|passion|0|b|nTicket hWall cTicket gTrail|gamepad swarm toon
+A Last year's tech. Next to nothing|Ex display, end of line and boxes with a dent. All tested, all guaranteed, all going fast.
+F Dented box: Perfect inside|Tested twice: By us, then by us again|One year cover: Same as new|Price drops: Every hour until it goes
+Q The dent saved me 300.|I refreshed the page all day.
+S -62%=biggest drop today|1 yr=guarantee|2=tests|1h=between price drops
+H Scratch the box|On the pallet|Why it is this cheap|Grab it before noon
+T zScratch {a:'Your extra discount',d:'Today only, at checkout',o:['-10%','-15%','-20%','FREE CABLE']}
+@Brightpath Academy|#cfeafd #13294b #f94144 #f9c74f|playpen|28|p|nPill hDay cZig gShapes|globe toon follow
+A School with mud on its boots|Mornings are for maths and reading. Afternoons are for building dens, growing beans and asking why.
+F Outside daily: Whatever the weather|Fourteen per class: Everyone gets heard|Two languages: From age four|Lunch we grow: Some of it
+Q She came home muddy and doing fractions.|He asked for school on Saturday.
+S 14=per class|2=languages from four|1=wood, 3 hectares|38=nationalities
+H Quick sums|A normal Tuesday|What a day looks like|Come and visit
+T zSums {d:'30 seconds, tap to start'}
+@Oakridge School|#efe9dc #1e2b22 #6b1f2a #b89b5e|librebask|0|l|nCentre hCover cRows gSlats|books still turn
+A Character is taught on Wednesdays|And Mondays, and at breakfast, and on a cold rugby pitch. Oakridge has been doing this since 1874.
+F House system: Five houses, long rivalries|Saturday school: Followed by sport|Bursaries: One pupil in four|Old library: Open until ten
+Q He stands up straighter now.|She found the library and we lost her.
+S 1874=founded|5=houses|1 in 4=on a bursary|22:00=library closes
+H A term at Oakridge|Around the grounds|How we teach|Arrange a visit
+T zSeason {v:'happening this month',z:'Holiday',s:[['Lent term',1,3,'#a8b8a0'],['Rowing',3,6,'#8fb1cc'],['Exams',5,6,'#c97b84'],['Summer school',7,8,'#e9c46a'],['New pupils arrive',9,9,'#b89b5e'],['Rugby',9,12,'#8d5a5a'],['Carols',12,12,'#6b8f71']]}
+@Lumen Institute|#f5ff9e #141414 #3d3dff #ff6b6b|redhat|0|t|nCells hIndex cTabs gGridx|globe points wire
+A No subjects. Only questions|Students spend six weeks on one question, such as how to cool a city. Maths, history and biology turn up when needed.
+F Six week questions: Five a year|Real clients: The city, a hospital, a farm|No bells: People manage time|Public shows: Come and argue
+Q They presented to the mayor. He took notes.|My daughter reads planning law for fun.
+S 5=questions a year|0=bells|6 wk=each|31=ideas the city used
+H Which question is yours?|Student work|A different timetable|Ask us something
+T zQuiz {q:[['Which bothers you most?',['Hot cities','Lonely people','Plastic','Bad maps']],['You would rather',['Build it','Write it','Measure it','Persuade people']],['Work with',['Three friends','A stranger','Alone at first']]]}
+@Skillforge|#0c1510 #e5f5ea #c6ff00 #00c2ff|jetbrains|4|t|nTerm hTool cSpec gTv|robot wire pixel
+A Learn it by shipping it|Your first commit is on day one. By week twelve you have four projects online and a mentor who has read every line.
+F Day one commit: No slides|Line by line: Mentors review everything|Four projects: Live on the internet|Pay when hired: Or half up front
+Q I was a waiter in March.|My code review was kinder than my ex.
+S 12=weeks|4=projects live|87%=hired within 6 months|1=mentor per five
+H Can you read this?|Student builds|How we teach|Write your first line
+T zSums {d:'What does it print? 30 seconds',q:[['2 ** 3','8','6','9','23'],['len("forge")','5','6','4','forge'],['[3,1,2].sort()[0]','1','3','2','0'],['7 % 4','3','1','1.75','4'],['"a" + "b"','ab','a b','2','error'],['!true','false','true','null','0'],['10 // 3','3','3.33','4','1'],['Math.max(4,9)','9','4','13','36']]}
+@Mentorly|#fff0e5 #35193e #e8505b #14b1ab|lora|24|n|nTabs hStories cPhone gStick|coffee march sketch
+A One hour with someone who has done it|Mentorly matches you with a person ten years ahead. You talk once a fortnight. That is the entire product.
+F Matched by hand: By people, in a day|Ten years ahead: At least|Once a fortnight: One hour, one topic|Notes after: Written by your mentor
+Q She told me not to take the promotion. Correct.|One hour changed the next two years.
+S 1h=a fortnight|10 yr=ahead of you|640=mentors|1=day to match
+H Who should you meet?|Conversations|How matching works|Meet your mentor
+T zMatch {d:'Swipe right on what you want to be good at.'}
+@Classroom 2.0|#00c2a8 #0a1f3c #fff34f #ff5470|lilita|18|b|nDock hReel cFlip gHoney|rocket toon swarm
+A Cameras on, hands up|Live classes with thirty people and a teacher who can see you yawning. Polls, races, small rooms and zero recordings.
+F Live only: No recordings to ignore|Races: Against the other half of the class|Small rooms: Four people, five minutes|Certificates: You can actually frame
+Q I got caught yawning. Fair.|Statistics. With a scoreboard. Loved it.
+S 30=per class|0=recordings|5 min=small rooms|4.8=teacher rating
+H Spin into a class|Screens on|Why live|Raise your hand
+T zWheel {a:'What are we learning?',d:'Every spin is a real class starting this week.',o:['Statistics','Spanish','Python','Drawing','Negotiation','Chemistry','Public speaking']}
+@Sterling & Hale|#f1efe9 #16233a #16233a #a5822f|librecasT|0|l|nSpines hCover cRows gBook|scales still sketch
+A Advice you can read in one page|We write short letters. If the answer is no, that is the first word. If it is complicated, we say how much it will cost to find out.
+F One page: Every opinion|Fixed fees: Agreed first|Partner led: No handing down|Call back: Within the working day
+Q The first word was no. Saved us a year.|One page. I framed it.
+S 1=page|1992=established|14=partners|100%=fees agreed first
+H Which partner do you need?|Chambers|How we advise|Speak to a partner
+T zQuiz {q:[['What is it about?',['A company','A person','A building','An idea']],['How urgent?',['Today','This month','Planning ahead']],['Has anything been signed?',['Yes','No','I am not sure']]]}
+@Lex Partners|#e8e8e3 #0a0a0a #ff4800 #0a0a0a|darker|0|b|nStick hColumns cAccord gCross|scales wire explode
+A Business law without the wood panelling|Contracts in days, in words your team understands. We work in your documents, not around them.
+F Plain contracts: Tested on non lawyers|In your docs: Comments, not PDFs|Three day turnaround: For most things|Flat monthly: Unlimited questions
+Q My designer understood the contract.|They replied inside the document. Revolutionary.
+S 3=days for a contract|1=flat monthly fee|0=Latin|212=companies
+H What would it cost?|The office|How we draft|Send the contract
+T zPick {d:'Fixed price, this month',b:0,o:[['Company set up',900],['Shareholder terms',1400],['Hiring pack',750],['Website terms',500],['Trademark',850],['Lease review',950],['Investor round',4200],['One hour call',250]]}
+@Justitia Legal|#140f1f #f3edf7 #b79ced #e05263|spectral|0|l|nOver hDepth cReveal gSpot|scales spot ghost
+A We go to court|Most firms settle because they are afraid of the room. We have spent twenty six years in it. That is often why the other side settles.
+F Trial team: Four barristers in house|Mock hearing: Before the real one|Straight odds: Told to you as a number|Late phone: During trial, always on
+Q They gave me odds. 70 percent. We won.|She slept less than I did.
+S 26=years in court|412=trials|4=barristers|70%=was my odds
+H Steps in a case|The building|How we prepare|Tell us what happened
+T zPhase {s:[['Meeting','Day 1','You talk. We mostly listen.'],['Evidence','Month 1','Everything found, dated and filed.'],['Letters','Month 2','The other side hears from us.'],['Mock hearing','Month 5','We attack your case first.'],['Court','Month 7','The room we know best.']]}
+@Ledgerline|#eef7f2 #0b2545 #13a26f #fca311|ibmsans|6|t|nUtil hDesk cTabs gRows|coins assemble dots
+A Books closed by the fifth|Your bank, your invoices and your payroll meet in one place. A real accountant checks it, and the month closes on the fifth.
+F Closed by the fifth: Every month|Real accountant: Named, with a phone|Runway: Always one number|Tax set aside: Before you spend it
+Q I know my runway to the week.|The fifth. Every time. Spooky.
+S 5th=books closed|1=runway number|2,300=companies|0=shoeboxes
+H How long is your runway?|Numbers at work|What you stop doing|Close your books
+T zCalc {f:[['Cash in the bank',5000,2000000,240000,'$',5000],['Money in each month',0,300000,42000,'$',1000],['Money out each month',1000,400000,61000,'$',1000]],o:[['Runway','c>b?a/(c-b):99','.months'],['Net each month','b-c','$'],['Put aside for tax','b*.18','$']]}
+@Crestwood Advisory|#e6e3da #1b3022 #2f5d43 #c79a4b|sourceserif|2|c|nCentre hLetter cMenu gFilm|tree clay still
+A Money with a long memory|We look after families, not accounts. Some of our clients are the grandchildren of our first ones.
+F Forty families: And no more|We invest alongside: Same funds, same day|Yearly letter: Written by hand|No products: Nothing to sell you
+Q Three generations at one table.|They said do nothing. They were right.
+S 40=families|1961=first letter|0=products sold|3=generations
+H What patience does|By the lake|How we look after it|Write to us
+T zPhase {s:[['First meeting','Year 0','We ask about people, not numbers.'],['Roots','Year 3','Debt cleared, cash set aside, nothing clever.'],['Trunk','Year 12','Patience starts to look like skill.'],['Branches','Year 25','Children sit in on the meetings.'],['Shade','Year 40','Someone sits under a tree you planted.']]}
+@Balance Co|#ffe8d6 #3d2645 #f0544f #3a9d8f|mpr|32|p|nTalk hPanel cPola gTrail|coins toon follow
+A Accountants who explain it twice|Once in numbers, once in normal words. If you still do not get it, that is our fault and we try a third time.
+F Normal words: No jargon jar needed|Shoebox friendly: Bring the shoebox|Flat fee: You know it in advance|Biscuits: Home made, mostly
+Q I understood my tax bill. I still hated it.|They took the shoebox without blinking.
+S 2=explanations, minimum|1=flat fee|0=shame|∞=biscuits
+H What can you claim?|Shoeboxes we have known|How we help|Bring the shoebox
+T zPick {d:'You could claim, this year',b:0,o:[['Home office',420],['Phone and internet',360],['Laptop',900],['Train to clients',640],['Training course',500],['Accountant (us)',480],['Software',310],['Coffee. Sorry, no',0]]}
+@Flowstack|#17153b #f0eeff #7c5cff #ff9d5c|sora|18|t|nIsland hOrbit cDisc gSticky|gears swarm holo
+A Glue for the software you already have|Flowstack watches for things that happen in one app and does something useful in another. You draw the arrows.
+F Draw arrows: No code at all|Two hundred apps: Already connected|Undo: For anything it did|Quiet: Only speaks when it matters
+Q It does my Mondays.|I drew six arrows and hired nobody.
+S 200=apps|9.2M=steps a day|6=arrows, average flow|1=undo button
+H What is it costing you?|Flows people drew|What it does|Draw an arrow
+T zCalc {f:[['People doing it',1,60,6],['Minutes each time',1,60,12],['Times a day',1,40,8]],o:[['Hours saved a year','a*b*c*230/60*.85',''],['Worth about','a*b*c*230/60*.85*28','$'],['Payback','Math.max(.2,99/(a*b*c*19/60*.85*28)*30)','.days']]}
+@Nimbus Cloud|#e6f1ff #071b33 #0066ff #00d4b4|ibmmono|0|t|nTerm hSignal cSpec gMap|server wire xray
+A Push code. Go to lunch|Nimbus builds it, puts it in eleven regions and rolls it back by itself if the errors go up.
+F Git push: Is the whole deploy|Eleven regions: Every push|Self rollback: Before you notice|Per second billing: And a hard limit
+Q It rolled back while I was eating.|Deploy day is just called Tuesday now.
+S 11=regions|38s=push to live|99.99%=uptime|1s=billing unit
+H Production, right now|Where it runs|For people who ship|git push nimbus
+T zLive {m:[['requests a second',18420,-1],['slowest region',84,-1,' ms'],['errors',.02,-1,'%'],['deploys today',3911,.6]],l:['deploy a91f2c live in 11 regions, 37 s','fra1 scaled 14 to 19','rollback: error rate 1.2%, reverted in 4 s','cache hit 96.1%','sin1 health check ok']}
+@Quanta AI|#050505 #f5f5f5 #ffffff #6f6f6f|syne|0|t|nMorph hTypeMask cReveal gLoupe|robot points ascii
+A Small models that know one job|Quanta trains compact models on your own documents, runs them on your own machines, and shows its sources.
+F One job: Done very well|On your servers: Nothing leaves|Sources shown: On every answer|Says so: When it does not know
+Q It said I do not know. We bought it.|Runs on a box under my desk.
+S 3B=parameters|0=bytes leave|94%=answers with a source|1=box under a desk
+H Watch it work|Applied|What it will not do|Give it a job
+T zTrack {n:'INV-20418',b:'Read it',s:[['Scan arrives','Upside down, coffee stain'],['Fields found','Total, tax, supplier'],['Matched','Against order 7731'],['Unsure','One line, sent to a person'],['Filed','With page and line cited']]}
+@Swiftline Logistics|#003049 #fdf6ec #f77f00 #00b4d8|chakrab|6|t|nUtil hBookBar cBoard gRows|truck glass travel
+A Quote in nine seconds|Type two postcodes. Get a price, a truck and a driver's name. The same person answers if something goes wrong.
+F Nine second quotes: Bookable at once|Named driver: And their number|Live map: Share it with your customer|Proof: Photo and signature
+Q I had the driver's name before my coffee.|The map shut my customer up. Politely.
+S 9s=to a quote|2,100=trucks|98.6%=on time|1=person to call
+H Price a load|On the road|Why shippers stay|Get a price
+T zCalc {f:[['Distance',10,3000,640,'km',10],['Pallets',1,26,12],['Weight each',50,1200,480,'kg',10]],o:[['Price today','90+a*(1.05+Math.min(1,b/26)*.45)+Math.max(0,b*c-12000)*.02','$'],['Arrives in','a/68+2','.hours'],['Truck used','Math.max(b/26,b*c/24000)*100','%']]}
+@Cargo North|#e3edf0 #0c1b24 #003f88 #ff595e|tomorrow|0|i|nRail hReel cSpec gWide|ship clay march
+A Freight for difficult places|Ice roads, islands, mines and one research station. If there is a runway, a river or a frozen lake, Cargo North has used it.
+F Ice class: Ships and trucks|Charters: Within a day|Permits: We know the people|Heavy lift: Up to 900 tonnes
+Q They delivered a generator to a glacier.|The river froze early. So did the plan. They had another.
+S -51°=coldest delivery|900t=heaviest lift|63=airstrips|1=research station
+H Track a crossing|North of everything|How we get there|Ask about somewhere awkward
+T zRoute {s:[['Tromsø',12,64,'Loaded on an ice class vessel.'],['Bear Island',30,34,'Twelve hour wait for wind.'],['Longyearbyen',50,20,'Moved to tracked vehicles.'],['Ice road',72,44,'Forty one kilometres, daylight only.'],['The station',90,28,'Unloaded by hand, in minus thirty.']]}
+@Haulr|#ff7b00 #101010 #101010 #fff3b0|faster|0|b|nTicket hDeck cSnap gTrail|truck toon neon
+A Trucks. Drivers. Go|We own the trucks and we pay the drivers well. That is why they turn up, and why they have been with us for years.
+F Own trucks: Forty six of them|Own drivers: Paid by the hour|Night runs: Every night|Straight talk: Late means we call first
+Q Called to say 12 minutes late. TWELVE.|Same driver for five years.
+S 46=trucks|8 yr=average driver stays|12 min=late, and we call|0=brokers
+H Load the truck|Big rigs|How we roll|Call dispatch
+T zGame {k:'catch',d:'Catch the freight with your trailer',g:['📦','🛢️','🪵','🧱','🚲','🍉']}
+@Greenacre Farm|#eef3d9 #2d3a16 #5a8a1f #e27d60|vollkorn|10|c|nMega hDay cZig gBook|tractor clay toon
+A Four fields and a lot of opinions|Greenacre is a hundred acres, two dogs and one family. We grow what suits the soil and leave a strip wild along every hedge.
+F No sprays: Since 1996|Wild edges: On every field|Dogs: Named Beet and Root|Open gate: First Saturday
+Q The carrots taste like carrots used to.|Beet stole my sandwich. Worth it.
+S 100=acres|1996=last spray|41=bird species|2=dogs
+H What is growing|Around the farm|How we farm|Visit on Saturday
+T zSeason {v:'in the fields this month',z:'The soil is resting',s:[['Leeks and kale',1,3,'#7a9e5f'],['Lambs',3,4,'#e8ded0'],['Asparagus',4,6,'#97b96b'],['Tomatoes',6,9,'#e2583e'],['Sweetcorn',8,9,'#f3c64b'],['Pumpkins',10,11,'#e8842c'],['Hedge laying',11,12,'#a08a68']]}
+@Rootstock|#122115 #ebf2df #e3b23c #a1c181|encode|0|i|nCorners hOrbit cRows gMap|sprout xray points
+A Soil is the balance sheet|Rootstock manages nineteen thousand hectares for owners who think in decades. Sensors in the ground, agronomists on foot.
+F Soil probes: One for every hectare|Agronomists: Who walk the rows|Carbon measured: Not estimated|Decade plans: Reviewed each spring
+Q Yields up, diesel down, worms back.|They walk. Nobody else walked.
+S 19,000=hectares|1=probe per hectare|-31%=diesel|10=year plans
+H From the field, live|From above|How we manage land|Walk a field with us
+T zLive {m:[['soil moisture',28.4,-1,'%'],['soil temperature',14.2,-1,'°C'],['pumps running',12,-1],['hectares scouted',418,.7]],l:['Block 14: irrigation stopped, target reached','Probe 2207: nitrogen low, flagged','Wind over 6 m/s, spraying paused','Drone pass finished, 62 ha','Block 9: first flowers seen']}
+@Harvest Co.|#ffd98e #3a1d0a #d1410c #5b8c2a|chewy|24|p|nDock hRain cBento gMosaic|basket follow toon
+A A box of whatever is good|You never know exactly what is inside. Neither do we, until the farmer rings at six. A recipe comes with the odd ones.
+F Six o'clock call: Decides your box|Odd veg: Included on purpose|Recipe card: For the strange one|Boxes back: Leave it on the step
+Q What is a romanesco? I know now.|My kids unpack it like a present.
+S 06:00=the farmer calls|9=things per box|1=strange vegetable|23=farms
+H Pack a box|Mud and all|How a box happens|Send me a box
+T zBox {a:'This week\'s box',n:9}
+@Helios Energy|#fff5e0 #1f1300 #ff8c00 #1b4965|orbitron|10|t|nCells hTool cTabs gWide|solar explode turn
+A We point things at the sun|Helios designs roofs from satellite photos, fits them in a day and guarantees the kilowatt hours, not the panels.
+F Guaranteed output: Or we pay the gap|One day install: Two electricians, one roof|Satellite design: Free in a minute|Battery ready: For later
+Q They paid me 41 because May was cloudy.|Panels up before school pick up.
+S 1=day to install|25 yr=output guarantee|6,900=roofs|41=paid for a cloudy May
+H Your roof, worked out|On the roof|What we promise|Look at my roof
+T zCalc {f:[['Roof area',10,200,42,'m²'],['Sun hours a day',2,8,5],['Your monthly bill',20,600,140,'$',10]],o:[['Made each year','a*.2*b*365*.8','kWh'],['Saved each year','Math.min(c*12*.92,a*.2*b*365*.8*.21)','$'],['Paid back in','(1400+a*.2*820)/Math.max(60,Math.min(c*12*.92,a*.2*b*365*.8*.21))','.years']]}
+@Greenwatt|#d9f2e6 #08332a #046c4e #f4a259|albert|20|n|nTabs hSignal cStack gSticky|turbine turn wire
+A Sell back what you do not use|Greenwatt runs your panels, battery and car as one little power station, and sells the extra when the price is high.
+F Sells high: Buys low, all day|Car as battery: Always enough to get home|Storm mode: Charges up before the weather|Clear bill: One line
+Q My car earned 23 last month.|Lights stayed on. The street did not.
+S 11,000=homes linked|23=earned by a parked car|96%=self powered in June|1=line on the bill
+H Your home, right now|Wind and roofs|How it earns|Join the grid
+T zLive {m:[['solar now',4.8,-1,' kW'],['battery',78,-1,'%'],['sold today',6.2,.02,' kWh'],['grid price',31,-1,'c']],l:['Price high, selling 2.1 kW','Car plugged in, needs 40% by 7am','Cloud passing, battery took over','Dishwasher moved to 13:00','Storm tomorrow, charging early']}
+@Sunbeam Solar|#ffe14a #123a6b #ff5c39 #17b890|titanone|30|p|nFan hInline cPhone gTv|solar toon swarm
+A Free electricity falls on your house|It has been doing it for years. We just put something there to catch it. No sales visit, no clipboard.
+F No sales visit: Really|Nothing up front: Pay from the savings|Kids app: See the sun make toast|Pigeon guard: You will thank us
+Q My kid knows what a kilowatt is.|Nobody came round with a clipboard.
+S 0=clipboards|$0=up front|1,140=slices of toast a day|3=pigeons offended
+H Catch some sunshine|Happy roofs|Easy bits|Catch my sunshine
+T zGame {k:'catch',d:'Catch the sun with your roof',g:['☀️','☀️','🌤️','⚡','☀️','🔋']}

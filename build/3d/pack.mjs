@@ -1,0 +1,5 @@
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { dedup, weld, meshopt, simplify, prune } from '@gltf-transform/functions'; import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'; import fs from 'fs';
+await MeshoptEncoder.ready; await MeshoptSimplifier.ready; const [,, a, b] = process.argv; fs.mkdirSync(b, { recursive: true });
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }); let T = 0; const big = [];
+for (const f of fs.readdirSync(a).filter(f => f.endsWith('.glb'))) { const d = await io.read(`${a}/${f}`); await d.transform(dedup(), weld(), simplify({ simplifier: MeshoptSimplifier, ratio: .6, error: .0009 }), prune(), meshopt({ encoder: MeshoptEncoder, level: 'high' })); await io.write(`${b}/${f}`, d); const s = fs.statSync(`${b}/${f}`).size; T += s; big.push([s, f]); }
+big.sort((x, y) => y[0] - x[0]); console.log((T / 1e6).toFixed(2) + ' MB', big.slice(0, 12).map(x => x[1] + ' ' + (x[0] / 1e3 | 0) + 'k').join(', '));

@@ -1,7 +1,7 @@
 /* Telebuck business-app engine: config-driven ERP / CRM / internal tools / mobile apps */
 (() => {
 'use strict';
-const C = window.APP;
+const C = window.APP, W = window.WS || {};
 /* local currency (shared with main site: localStorage tb-cur, else timezone/language) */
 const LC = (() => { const T = { USD: ['$', 1, 'en-US'], INR: ['₹', 30, 'en-IN'], GBP: ['£', .8, 'en-GB'], EUR: ['€', .92, 'de-DE'], AED: ['AED ', 3.67, 'en-US'], AUD: ['A$', 1.5, 'en-AU'], CAD: ['C$', 1.36, 'en-CA'], SGD: ['S$', 1.35, 'en-SG'] };
   let k = ''; try { k = localStorage.getItem('tb-cur') || ''; } catch (e) {}
@@ -11,7 +11,7 @@ const LC = (() => { const T = { USD: ['$', 1, 'en-US'], INR: ['₹', 30, 'en-IN'
   const cv = v => { if (k === 'USD' || !v) return v; const x = v * rate, st = x >= 100000 ? 1000 : x >= 10000 ? 100 : x >= 1000 ? 50 : x >= 100 ? (k === 'INR' ? 10 : 5) : 1; return Math.round(x / st) * st; };
   return { k, sym, loc, cv };
 })();
-const KEY = 'tba:' + C.slug + ':v4' + (LC.k === 'USD' ? '' : ':' + LC.k);
+const KEY = 'tba:' + C.slug + ':v6' + (LC.k === 'USD' ? '' : ':' + LC.k);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CUR = LC.sym;
@@ -76,7 +76,7 @@ try { DB = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 if (!DB || !DB._set) { seedAll(); save(); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
 function log(msg) { DB._log.unshift({ m: msg, t: Date.now() }); DB._log = DB._log.slice(0, 40); }
-function applyTheme() { document.documentElement.style.setProperty('--ac', DB._set.accent); document.body.classList.toggle('dk', !!DB._set.dark); if (C.themes) { const t = C.themes[DB._set.dark ? 1 : 0]; Object.entries(t).forEach(([k, v]) => document.documentElement.style.setProperty('--' + k, v)); } }
+function applyTheme() { document.documentElement.style.setProperty('--ac', DB._set.accent); document.body.classList.toggle('dk', !!DB._set.dark); if (C.themes) { const t = C.themes[DB._set.dark ? 1 : 0]; Object.entries(t).forEach(([k, v]) => document.documentElement.style.setProperty('--' + k, v)); if (DB._set.accent !== C.theme.ac) document.documentElement.style.setProperty('--ac', DB._set.accent); } }
 
 /* ---------- icons ---------- */
 const P = {
@@ -128,7 +128,37 @@ document.body.insertAdjacentHTML('beforeend', `<div id="root"></div><div class="
 let tt;
 const toast = m => { const t = $('.toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2200); };
 
+/* ---------- per-app workspace: every app ships its own shell, home screen and sign-in (ws.js) ---------- */
+let offs = [], signed = !/signin/.test(location.hash);
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const img = (id, w = 400, h) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}${h ? '&h=' + h : ''}&q=62`;
+const H = {
+  $, $$, C, E, M, P, ic, esc, money, short, cell, fmtD, monthly, groupSum, calcKpi, fmtK: (...a) => fmtK(...a), spark: (...a) => spark(...a), donut, hbars, stClass, initials, colorOf, pick, day, NOW, TODAY, iso, TEAM, img, reduce, toast: m => toast(m), CUR,
+  get DB() { return DB; }, get cur() { return cur; }, get m() { return mod(); }, get co() { return DB._set.company; }, get dark() { return DB._set.dark; },
+  me: C.user, av: (w = 80) => img(C.avatar || '1500648767791-00dcc994a43e', w, w),
+  h: k => { let a = 7; for (const c of String(k)) a = Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0; a ^= a >>> 15; a = Math.imul(a, 2246822519) >>> 0; a ^= a >>> 13; return (a >>> 0) % 1000 / 1000; },
+  line: (...a) => lineSVG(...a), cols: (...a) => colSVG(...a), table: (...a) => tableHTML(...a), badge: m => badge(m[0], m[4]),
+  links: (f, a = '') => M.map((m, i) => `<a href="#${m[0]}" data-n ${a} title="${esc(m[1])}" class="${m[0] === cur.m ? 'on' : ''}">${f(m, i)}</a>`).join(''),
+  body: '<div class="bd" id="bd"></div>', tt: '<h1 data-ttl></h1>',
+  find: (c = '', t = 'Search or jump to…') => `<button class="ks ${c}" data-ck>${ic('search', 'width=15')}<span>${t}</span><kbd>⌘K</kbd></button>`,
+  bell: () => `<div style="position:relative"><button class="ib" data-nt aria-label="Notifications">${ic('bell')}<span class="dot"></span></button></div>`,
+  mode: () => `<button class="ib" data-dk aria-label="Toggle dark mode">${DB._set.dark ? '☀' : '☾'}</button>`,
+  who: (c = '') => `<button class="me ${c}" data-out title="${esc(C.user[0])}: sign out"><img class="av" src="${img(C.avatar || '1500648767791-00dcc994a43e', 80, 80)}" alt=""></button>`,
+  every: (f, ms) => { if (reduce) return; const t = setInterval(() => document.hidden || f(), ms); offs.push(() => clearInterval(t)); },
+  loop: f => { if (reduce) return f(0); let go = 1, t0 = performance.now(); const k = t => { if (!go) return; document.hidden || f((t - t0) / 1000); requestAnimationFrame(k); }; requestAnimationFrame(k); offs.push(() => go = 0); },
+  set: (ek, id, k, v) => { const r = DB[ek].find(x => x._id === id); if (!r) return; r[k] = v; log(`${E[ek].s} “${r[E[ek].t]}”: ${E[ek].fields.find(f => f.k === k)?.l || k} → ${v}`); save(); },
+  save: () => save(), draw: () => draw(), log: m => log(m), open: (a, b) => drawer(a, b), add: (a, d) => { openForm(a); if (d) setTimeout(() => Object.entries(d).forEach(([k, v]) => { const i = $(`.md [name="${k}"]`); if (i) i.value = v; }), 10); },
+  dnd: (el, item, zone, cb) => { let id = null; $$(item, el).forEach(i => { i.draggable = true; i.ondragstart = e => { id = i.dataset.id; e.dataTransfer.setData('text', id); }; }); $$(zone, el).forEach(z => { z.ondragover = e => { e.preventDefault(); z.classList.add('ov'); }; z.ondragleave = () => z.classList.remove('ov'); z.ondrop = e => { e.preventDefault(); z.classList.remove('ov'); cb(e.dataTransfer.getData('text') || id, z.dataset); }; }); },
+  stage: (model, mode = 'turn', o = {}) => `<div class="st3" data-3d="${esc(JSON.stringify({ model, mode, ...o }))}"><img class="po" src="/assets/3d/p/${model}.webp?v=${C.v3}" alt="" decoding="async"></div>`
+};
+let t3p; const t3 = () => t3p ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/assets/3d/t3.js?v=' + C.v3; s.onload = ok; s.onerror = no; document.head.append(s); });
+function mount3(root) { if (!reduce) $$('[data-3d]', root).forEach(el => { if (el.dataset.on) return; el.dataset.on = 1; const o = JSON.parse(el.dataset['3d']), cs = getComputedStyle(el), v = n => cs.getPropertyValue(n).trim();
+  t3().then(() => el.isConnected && TB3.mount(el, { url: `/assets/3d/m/${o.model}.glb?v=${C.v3}`, bg: v('--bg'), fg: v('--fg'), ac: v('--ac'), ac2: v('--ac2') || v('--ac'), ...o })).then(a => a && el.classList.add('live')).catch(() => {}); }); }
+function enter() { signed = true; if (location.hash === '#signin') history.replaceState(null, '', location.pathname); full(); toast('Welcome, ' + C.user[0].split(' ')[0]); }
+function leave() { signed = false; full(); }
+
 function shell() {
+  if (W.shell) return W.shell(H);
   const m = mod();
   const nav = M.map(([k, l, i, t, o], n) => `${o?.h ? `<h6>${esc(o.h)}</h6>` : ''}<a href="#${k}" class="${k === m[0] ? 'on' : ''}" title="${esc(l)}">${ic(i)}<span>${esc(l)}</span>${badge(k, o)}</a>`).join('');
   const brand = `<div class="lg"><i>${esc(C.short)}</i><span>${esc(C.name)}<small>${esc(DB._set.company)}</small></span></div>`;
@@ -143,20 +173,36 @@ function monthly(ent, valField, dateField, months = 8) {
   const out = []; const d = new Date(); d.setDate(1);
   for (let i = months - 1; i >= 0; i--) { const dd = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push({ l: dd.toLocaleDateString('en-US', { month: 'short' }), y: dd.getFullYear(), m: dd.getMonth(), v: 0 }); }
   DB[ent].forEach(r => { const dt = r[dateField]; if (!dt) return; const x = new Date(dt + 'T00:00'); const b = out.find(o => o.y === x.getFullYear() && o.m === x.getMonth()); if (b) b.v += valField ? (+r[valField] || 0) : 1; });
+  // demo records only reach back a few weeks: give the older months a believable history
+  const full = out.filter(o => o.v), avg = full.length ? Math.max(...full.map(o => o.v)) : 0;
+  out.forEach((o, i) => { if (!o.v || (i < out.length - 1 && o.v < avg * .3)) o.v = Math.round(avg * (.34 + .034 * i + H.h(ent + valField + o.l) * .3)); });
   return out;
 }
+const chart = (pts, h) => { const w = 720, mx = Math.max(...pts.map(p => p.v), 1) * 1.12, n = pts.length, st = w / n, X = i => st * i + st / 2, Y = v => h - 28 - v / mx * (h - 50), lab = pts.map((p, i) => `<text x="${X(i)}" y="${h - 6}" text-anchor="middle">${p.l}</text>`).join(''), k = W.ch;
+  const steps = `M0 ${Y(pts[0].v)}${pts.map((p, i) => `V${Y(p.v)}H${st * (i + 1)}`).join('')}`;
+  const g = k === 3 ? `<path d="${steps}V${h - 28}H0Z" fill="var(--ac)" fill-opacity=".16"/><path d="${steps}" fill="none" stroke="var(--ac)" stroke-width="3"/>`
+    : k === 4 ? pts.map((p, i) => `<path d="M${X(i)} ${h - 28}V${Y(p.v)}" stroke="var(--ac)" stroke-width="3"/><circle cx="${X(i)}" cy="${Y(p.v)}" r="${i === n - 1 ? 13 : 9}" fill="${i === n - 1 ? 'var(--ac)' : 'var(--ac2)'}"/>`).join('')
+    : k === 5 ? pts.map((p, i) => Array.from({ length: Math.max(1, Math.round(p.v / mx * 13)) }, (_, j) => `<rect x="${X(i) - st * .34}" y="${h - 28 - (j + 1) * (h - 50) / 13}" width="${st * .68}" height="${(h - 50) / 13 - 3}" fill="${i === n - 1 ? 'var(--ac)' : 'var(--ac2)'}" fill-opacity="${.45 + j * .045}"/>`).join('')).join('')
+    : `<path d="M${pts.map((p, i) => X(i) + ' ' + Y(p.v)).join('L')}" fill="none" stroke="var(--fg)" stroke-width="1.5"/>${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="4" fill="var(--ac)"/><text x="${X(i)}" y="${Y(p.v) - 12}" text-anchor="middle" style="fill:var(--fg)">${short(p.v)}</text>`).join('')}`;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" style="height:auto">${g}<path d="M0 ${h - 28}H${w}" stroke="var(--line)"/>${lab}</svg>`; };
+const breakdown = (rows, k) => { const tot = rows.reduce((a, r) => a + r[1], 0) || 1, c = i => ['var(--ac)', 'var(--ac2)', 'var(--mu)', 'color-mix(in srgb,var(--ac) 45%,var(--pn))', 'color-mix(in srgb,var(--ac2) 45%,var(--pn))', 'var(--line)'][i % 6], lg = `<div class="lgr">${rows.map((r, i) => `<span><b style="font-weight:500"><i style="background:${c(i)}"></i>${esc(r[0])}</b><b>${Math.round(r[1] / tot * 100)}%</b></span>`).join('')}</div>`;
+  if (k === 2) return `<div class="sgb">${rows.map((r, i) => `<i style="width:${r[1] / tot * 100}%;background:${c(i)}"></i>`).join('')}</div>` + lg;
+  if (k === 3) { const u = []; rows.forEach((r, i) => { for (let j = 0; j < Math.round(r[1] / tot * 100); j++) u.push(i); }); return `<div class="wfl">${u.slice(0, 100).map(i => `<i style="background:${c(i)}"></i>`).join('')}</div>` + lg; }
+  return hbars(rows); };
 function lineSVG(pts, h = 230) {
+  if (W.ch === 2) return colSVG(pts, h); if (W.ch > 2) return chart(pts, h);
   const w = 720, vals = pts.map(p => p.v), max = Math.max(...vals, 1) * 1.15, step = w / Math.max(1, pts.length - 1);
   const xy = vals.map((v, i) => [i * step, h - 26 - v / max * (h - 46)]);
   const d = xy.map((p, i) => { if (!i) return `M${p[0]},${p[1]}`; const pr = xy[i - 1], cx = (pr[0] + p[0]) / 2; return `C${cx},${pr[1]} ${cx},${p[1]} ${p[0]},${p[1]}`; }).join(' ');
   return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="g${h}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--ac)" stop-opacity=".3"/><stop offset="1" stop-color="var(--ac)" stop-opacity="0"/></linearGradient></defs>${[0, 1, 2, 3].map(i => `<line x1="0" x2="${w}" y1="${20 + i * (h - 46) / 3}" y2="${20 + i * (h - 46) / 3}" stroke="var(--line)" stroke-dasharray="3 4"/>`).join('')}<path d="${d} L${w},${h - 26} L0,${h - 26}Z" fill="url(#g${h})"/><path d="${d}" fill="none" stroke="var(--ac)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--pn)" stroke="var(--ac)" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="${Math.min(w - 20, Math.max(0, p[0] - 10))}" y="${h - 6}">${pts[i].l}</text>`).join('')}</svg>`;
 }
 function colSVG(pts, h = 230) {
+  if (W.ch > 2) return chart(pts, h);
   const w = 720, max = Math.max(...pts.map(p => p.v), 1) * 1.1, bw = w / pts.length;
   return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${pts.map((p, i) => { const bh = p.v / max * (h - 46); return `<rect x="${i * bw + bw * .22}" y="${h - 26 - bh}" width="${bw * .56}" height="${bh}" rx="6" fill="${i === pts.length - 1 ? 'var(--ac)' : 'color-mix(in srgb,var(--fg) 16%,transparent)'}"/><text x="${i * bw + bw * .3}" y="${h - 6}">${p.l}</text>`; }).join('')}</svg>`;
 }
 const spark = vals => { const max = Math.max(...vals, 1), min = Math.min(...vals); return `<svg class="sp" viewBox="0 0 90 34" preserveAspectRatio="none"><path d="${vals.map((v, i) => (i ? 'L' : 'M') + (i * 90 / (vals.length - 1)).toFixed(1) + ' ' + (32 - (v - min) / (max - min || 1) * 28).toFixed(1)).join(' ')}" fill="none" stroke="var(--ac)" stroke-width="2"/></svg>`; };
-function donut(rows) { const tot = rows.reduce((a, r) => a + r[1], 0) || 1; let a0 = 0; return `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 42 42" width="140" height="140">${rows.map((r, i) => { const p = r[1] / tot * 100; const s = `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${i ? COL[(i + 1) % COL.length] : 'var(--ac)'}" stroke-width="5.5" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${25 - a0}"/>`; a0 += p; return s; }).join('')}<text x="21" y="22.5" text-anchor="middle" font-size="6" font-weight="700" fill="currentColor">${short(tot)}</text></svg><div style="display:grid;gap:7px;font-size:12.5px;flex:1;min-width:120px">${rows.map((r, i) => `<span style="display:flex;justify-content:space-between;gap:8px;text-transform:capitalize"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${i ? COL[(i + 1) % COL.length] : 'var(--ac)'};margin-right:7px"></i>${esc(r[0])}</span><b>${short(r[1])}</b></span>`).join('')}</div></div>`; }
+function donut(rows) { if (W.dn > 1) return breakdown(rows, W.dn); const tot = rows.reduce((a, r) => a + r[1], 0) || 1; let a0 = 0; return `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 42 42" width="140" height="140">${rows.map((r, i) => { const p = r[1] / tot * 100; const s = `<circle cx="21" cy="21" r="15.9" fill="none" stroke="${i ? COL[(i + 1) % COL.length] : 'var(--ac)'}" stroke-width="5.5" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${25 - a0}"/>`; a0 += p; return s; }).join('')}<text x="21" y="22.5" text-anchor="middle" font-size="6" font-weight="700" fill="currentColor">${short(tot)}</text></svg><div style="display:grid;gap:7px;font-size:12.5px;flex:1;min-width:120px">${rows.map((r, i) => `<span style="display:flex;justify-content:space-between;gap:8px;text-transform:capitalize"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${i ? COL[(i + 1) % COL.length] : 'var(--ac)'};margin-right:7px"></i>${esc(r[0])}</span><b>${short(r[1])}</b></span>`).join('')}</div></div>`; }
 function hbars(rows, fmt = short) { const max = Math.max(...rows.map(r => r[1]), 1); return `<div style="display:grid;gap:11px">${rows.map(r => `<div><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span>${esc(r[0])}</span><b>${fmt(r[1])}</b></div><div class="pr"><i style="width:${r[1] / max * 100}%"></i></div></div>`).join('')}</div>`; }
 function groupSum(ent, gf, sf) { const o = {}; DB[ent].forEach(r => { const k = r[gf] ?? '—'; o[k] = (o[k] || 0) + (sf ? +r[sf] || 0 : 1); }); return Object.entries(o).sort((a, b) => b[1] - a[1]); }
 function calcKpi([label, ent, how, where]) { let rows = DB[ent] || []; if (where) rows = rows.filter(r => Object.entries(where).every(([k, v]) => Array.isArray(v) ? v.includes(r[k]) : r[k] === v)); if (how === 'count') return rows.length; const [op, f] = how.split(':'); const vals = rows.map(r => +r[f] || 0); if (op === 'sum') return vals.reduce((a, b) => a + b, 0); if (op === 'avg') return vals.reduce((a, b) => a + b, 0) / Math.max(1, vals.length); return 0; }
@@ -165,6 +211,7 @@ const fmtK = (k, v) => k[4] === 'money' ? CUR + short(v) : k[4] === 'pct' ? Math
 /* ---------- views ---------- */
 const V = {};
 V.dash = o => {
+  if (W.home) return W.home(H);
   const d = C.dash, k = d.kpis.map((x, i) => `<div class="k"><span>${esc(x[0])}</span><b>${fmtK(x, calcKpi(x))}</b><small class="${i === 3 ? 'dn' : ''}">${i === 3 ? '▼ ' : '▲ '}${(3 + (i * 7.3) % 19).toFixed(1)}%</small>${spark([3, 5, 4, 7, 6, 8, 7, 9, 8, 11].map((v, j) => v + ((i * 3 + j * 5) % 4)))}</div>`).join('');
   const [le, lf, ld, ll] = d.line; const series = monthly(le, lf, ld);
   const recentE = E[d.recent];
@@ -207,7 +254,7 @@ function salesHead(e, o) {
   const grp = {}; if (sf) rows.forEach(r => { const k = r[sf.k] || '—'; grp[k] = (grp[k] || 0) + (+r[mf.k] || 0); });
   const kp = [[`Total ${mf.l.toLowerCase()}`, money(tot)], ['This month', money(last), ch], [`Avg per ${e.s.toLowerCase()}`, money(tot / n)], [e.l, rows.length.toLocaleString(LC.loc)]];
   return `<div class="kp sk">${kp.map((k, i) => `<div class="k"><span>${esc(k[0])}</span><b>${k[1]}</b>${k[2] != null ? `<small class="${k[2] >= 0 ? 'up' : 'dn'}">${k[2] >= 0 ? '▲' : '▼'} ${Math.abs(k[2]).toFixed(1)}% vs last month</small>` : ''}</div>`).join('')}</div>
-  <div class="g2" style="margin-bottom:16px"><div class="pn"><h3>${esc(mf.l)} trend <small>last 8 months</small></h3>${lineSVG(pts)}<div class="lb" style="display:flex;justify-content:space-between;font-size:11.5px;opacity:.6;margin-top:6px">${pts.map(p => `<span>${p.l}</span>`).join('')}</div></div>
+  <div class="g2" style="margin-bottom:16px"><div class="pn"><h3>${esc(mf.l)} trend <small>last 8 months</small></h3>${lineSVG(pts)}</div>
   ${sf ? `<div class="pn"><h3>By ${esc(sf.l.toLowerCase())}</h3>${donut(Object.entries(grp).sort((a, b) => b[1] - a[1]).slice(0, 5))}</div>` : ''}</div>`;
 }
 function kanbanHTML(e, rows) {
@@ -239,18 +286,19 @@ function invPreview() { const o = mod()[4], f = $('[data-inv]'); if (!f) return;
   const sub = lines.reduce((a, l) => a + l.q * l.u, 0), disc = sub * (+d.disc || 0) / 100, tax = (sub - disc) * (+d.tax || 0) / 100;
   $('#invp').innerHTML = `<div class="inv"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h2>Invoice</h2><small style="color:#666">#INV-${2000 + DB[o.e].length + 1}</small></div><div style="text-align:right"><b>${esc(DB._set.company)}</b><br><small style="color:#666">billing@${C.slug}.com</small></div></div><div style="display:flex;justify-content:space-between;margin:26px 0;font-size:13px"><div><small style="color:#666">Bill to</small><br><b>${esc(d.c)}</b></div><div><small style="color:#666">Issued</small><br>${fmtD(d.d)}</div><div><small style="color:#666">Due</small><br>${fmtD(d.due)}</div></div><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead><tbody>${lines.map(l => `<tr><td>${esc(l.n)}</td><td class="n">${l.q}</td><td class="n">${money(l.u)}</td><td class="n">${money(l.q * l.u)}</td></tr>`).join('')}</tbody></table><div style="margin-left:auto;width:220px;margin-top:16px;display:grid;gap:6px;font-size:13.5px"><div style="display:flex;justify-content:space-between"><span>Subtotal</span>${money(sub)}</div><div style="display:flex;justify-content:space-between"><span>Discount</span>-${money(disc)}</div><div style="display:flex;justify-content:space-between"><span>Tax</span>${money(tax)}</div><div style="display:flex;justify-content:space-between;font-weight:800;font-size:18px;border-top:2px solid #111;padding-top:8px"><span>Total</span>${money(sub - disc + tax)}</div></div><p style="margin-top:26px;font-size:12px;color:#666">${esc(d.n)}</p><button class="bt gh xs noprint" style="margin-top:14px;color:#111;border-color:#ddd" onclick="print()">Print / PDF</button></div>`;
   return { total: sub - disc + tax, d }; }
-V.report = o => { const e = E[o.e]; return `<div class="kp">${(o.kpis || C.dash.kpis).map(x => `<div class="k"><span>${esc(x[0])}</span><b>${fmtK(x, calcKpi(x))}</b></div>`).join('')}</div><div class="pn"><h3>${esc(o.title || 'Monthly performance')} <button class="bt gh xs" data-csv="${e.key}">Export CSV</button></h3>${colSVG(monthly(e.key, e.mn?.k, e.dt?.k, 12))}</div><div class="g3">${(o.groups || []).map(([gf, sf, t]) => `<div class="pn"><h3>${esc(t)}</h3>${sf ? hbars(groupSum(e.key, gf, sf).slice(0, 7), v => E[e.key].fields.find(f => f.k === sf)?.t === 'money' ? CUR + short(v) : short(v)) : donut(groupSum(e.key, gf).slice(0, 6))}</div>`).join('')}</div>`; };
+V.report = o => { const e = E[o.e], ce = e.dt ? e : Object.values(E).find(x => x.dt && x.mn) || Object.values(E).find(x => x.dt) || e; return `<div class="kp">${(o.kpis || C.dash.kpis).map(x => `<div class="k"><span>${esc(x[0])}</span><b>${fmtK(x, calcKpi(x))}</b></div>`).join('')}</div><div class="pn"><h3>${esc(o.title || 'Monthly performance')} <button class="bt gh xs" data-csv="${e.key}">Export CSV</button></h3>${colSVG(monthly(ce.key, ce.mn?.k, ce.dt?.k, 12))}</div><div class="g3">${(o.groups || []).map(([gf, sf, t]) => `<div class="pn"><h3>${esc(t)}</h3>${sf ? hbars(groupSum(e.key, gf, sf).slice(0, 7), v => E[e.key].fields.find(f => f.k === sf)?.t === 'money' ? CUR + short(v) : short(v)) : donut(groupSum(e.key, gf).slice(0, 6))}</div>`).join('')}</div>`; };
 V.settings = () => `<div class="g11"><div class="pn"><h3>Workspace</h3><form class="fm" data-set><label class="w">Company name<input name="company" value="${esc(DB._set.company)}"></label><label>Brand colour<input type="color" name="accent" value="${esc(DB._set.accent)}" style="padding:3px;width:70px"></label><label>Appearance<select name="dark"><option value="0">Light</option><option value="1" ${DB._set.dark ? 'selected' : ''}>Dark</option></select></label><label>Currency<select><option>${CUR} (default)</option></select></label><label>Fiscal year<select><option>Jan – Dec</option><option>Apr – Mar</option></select></label><div class="w mf" style="justify-content:flex-start"><button class="bt ac">Save changes</button></div></form></div>
   <div class="pn"><h3>Users & roles</h3><div class="ls">${TEAM.map((t, i) => `<div><span class="who"><i style="background:${colorOf(t)}">${initials(t)}</i></span><div class="g"><b>${esc(t)}</b><small>${['Admin', 'Manager', 'Editor', 'Viewer', 'Editor', 'Viewer'][i % 6]}</small></div><span class="s s3">active</span></div>`).join('')}</div><h3 style="margin-top:20px">Demo data</h3><p style="color:var(--mu);margin-bottom:12px">Everything is stored in your browser. Add, edit, drag and delete freely.</p><button class="bt rd" data-reset>Reset demo data</button></div></div>`;
 
 /* ---------- mobile ---------- */
 function mobileShell() {
+  if (W.shell) return W.shell(H);
   const tabs = M.slice(0, 5); const m = mod();
   return `<div class="l-mobile-host"><div class="mhost-row"><div class="phone"><div class="ntch"></div><div class="scr"><div class="sbar"><span>9:41</span><span>●●● 100%</span></div><div class="pb" id="bd"></div><nav class="tabs">${tabs.map(([k, l, i]) => `<a href="#${k}" class="${k === m[0] ? 'on' : ''}">${ic(i)}${esc(l)}</a>`).join('')}</nav></div></div>
-  <div class="side-info"><p style="opacity:.6;text-transform:uppercase;letter-spacing:.2em;font-size:12px">Telebuck · Mobile app sample</p><h1>${esc(C.name)}</h1><p>${esc(C.tagline)}</p><ul>${(C.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul><p style="font-size:13px">Tap around — every screen works. Data saves on this device.</p></div></div></div>`;
+  <div class="side-info"><p style="opacity:.6;text-transform:uppercase;letter-spacing:.2em;font-size:12px">Telebuck · Mobile app sample</p><h1>${esc(C.name)}</h1><p>${esc(C.tagline)}</p><ul>${(C.features || []).map(f => `<li>${esc(f)}</li>`).join('')}</ul><p style="font-size:13px">Tap around, every screen works. Data saves on this device.</p></div></div></div>`;
 }
 const MV = {
-  dash: () => { const d = C.dash; const k0 = d.kpis[0]; return `<div style="display:flex;justify-content:space-between;align-items:center"><div><small style="color:var(--mu)">Good ${new Date().getHours() < 12 ? 'morning' : 'evening'},</small><h2>${esc(C.user[0].split(' ')[0])}</h2></div><img class="av" src="https://images.unsplash.com/photo-${C.avatar || '1500648767791-00dcc994a43e'}?w=80&h=80&fit=crop&q=70" alt=""></div><div class="hero2"><small style="opacity:.8">${esc(k0[0])}</small><b>${fmtK(k0, calcKpi(k0))}</b><small style="opacity:.8">▲ 12.4% this month</small></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${d.kpis.slice(1, 3).map(x => `<div class="mcard" style="display:block"><small style="color:var(--mu)">${esc(x[0])}</small><b style="display:block;font-size:20px">${fmtK(x, calcKpi(x))}</b></div>`).join('')}</div><div class="pn" style="border-radius:20px;padding:12px">${lineSVG(monthly(d.line[0], d.line[1], d.line[2], 6), 160)}</div><h3 style="font-size:16px">${esc(E[d.recent].l)}</h3>${mlist(E[d.recent], DB[d.recent].slice(0, 5))}`; },
+  dash: () => { if (W.home) return W.home(H); const d = C.dash; const k0 = d.kpis[0]; return `<div style="display:flex;justify-content:space-between;align-items:center"><div><small style="color:var(--mu)">Good ${new Date().getHours() < 12 ? 'morning' : 'evening'},</small><h2>${esc(C.user[0].split(' ')[0])}</h2></div><img class="av" src="https://images.unsplash.com/photo-${C.avatar || '1500648767791-00dcc994a43e'}?w=80&h=80&fit=crop&q=70" alt=""></div><div class="hero2"><small style="opacity:.8">${esc(k0[0])}</small><b>${fmtK(k0, calcKpi(k0))}</b><small style="opacity:.8">▲ 12.4% this month</small></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${d.kpis.slice(1, 3).map(x => `<div class="mcard" style="display:block"><small style="color:var(--mu)">${esc(x[0])}</small><b style="display:block;font-size:20px">${fmtK(x, calcKpi(x))}</b></div>`).join('')}</div><div class="pn" style="border-radius:20px;padding:12px">${lineSVG(monthly(d.line[0], d.line[1], d.line[2], 6), 160)}</div><h3 style="font-size:16px">${esc(E[d.recent].l)}</h3>${mlist(E[d.recent], DB[d.recent].slice(0, 5))}`; },
   table: o => { const e = E[o.e]; const rows = filtered(e, o); return `<div style="display:flex;justify-content:space-between;align-items:center"><h2>${esc(mod()[1])}</h2><button class="bt ac xs" data-new="${e.key}">${ic('plus')}</button></div><input class="in" style="width:100%" placeholder="Search…" data-q value="${esc(cur.q)}">${e.st ? `<div class="ch" style="flex-wrap:nowrap;overflow-x:auto">${['All', ...e.st.x].map(s => `<button class="${cur.f === s ? 'on' : ''}" data-f="${esc(s)}">${esc(s)}</button>`).join('')}</div>` : ''}${mlist(e, rows.slice(0, 40))}`; },
   settings: () => `<h2>Profile</h2><div class="mcard"><img class="av" style="width:54px;height:54px" src="https://images.unsplash.com/photo-${C.avatar || '1500648767791-00dcc994a43e'}?w=120&h=120&fit=crop&q=70"><div><b>${esc(C.user[0])}</b><br><small style="color:var(--mu)">${esc(C.user[1])}</small></div></div>${['Notifications', 'Payment methods', 'Privacy & security', 'Help centre'].map(x => `<div class="mcard" style="justify-content:space-between"><b style="font-size:14px">${x}</b><span>›</span></div>`).join('')}<button class="bt gh" style="width:100%;justify-content:center" data-dk>Toggle dark mode</button><button class="bt rd" style="width:100%;justify-content:center" data-reset>Reset demo data</button>`
 };
@@ -268,6 +316,7 @@ function input(f, v) {
   return `<input ${n} value="${esc(v || '')}" ${f.t === 'email' ? 'type="email"' : ''} ${f.k === E_FORM?.t ? 'required' : ''}>`;
 }
 let E_FORM = null;
+const host = () => (isMobile && $('.phone .scr')) || document.body; // phone apps keep their panels inside the phone
 function openForm(ek, id) {
   const e = E[ek]; E_FORM = e; const r = id ? DB[ek].find(x => x._id === id) : null;
   const blank = {}; if (!r) e.fields.forEach(f => blank[f.k] = f.t === 'id' ? gen(f, {}, DB[ek].length, e) : f.t === 'st' ? f.x[0] : f.t === 'date' ? TODAY : '');
@@ -287,10 +336,10 @@ function drawer(ek, id) {
   ${rel.map(([o, rows]) => `<h4 style="margin:18px 0 8px">${esc(o.l)} <small style="color:var(--mu)">${rows.length}</small></h4><div class="ls">${rows.slice(0, 5).map(x => `<div><div class="g"><b>${esc(x[o.t])}</b><small>${o.dt ? fmtD(x[o.dt.k]) : ''}</small></div>${o.mn ? `<b>${money(x[o.mn.k])}</b>` : ''}${o.st ? cell(o.st, x[o.st.k], o) : ''}</div>`).join('')}</div>`).join('')}
   <h4 style="margin:18px 0 4px">Activity</h4><div class="tml"><div>Record viewed<small>just now · ${esc(C.user[0])}</small></div><div>Status set to ${esc(e.st ? r[e.st.k] : 'active')}<small>3 days ago · ${esc(pick(TEAM))}</small></div><div>${esc(e.s)} created<small>2 weeks ago · ${esc(pick(TEAM))}</small></div></div>
   <div class="mf"><button class="bt gh" data-edit>Edit</button><button class="bt ac" data-x>Done</button></div></div>`;
-  document.body.append(d);
+  host().append(d);
   d.onclick = ev => { if (ev.target === d || ev.target.closest('[data-x]')) d.remove(); const s = ev.target.closest('[data-setst]'); if (s) { r[e.st.k] = s.dataset.setst; log(`${e.s} “${r[e.t]}” → ${s.dataset.setst}`); save(); d.remove(); draw(); drawer(ek, id); toast('Status updated'); } if (ev.target.closest('[data-edit]')) { d.remove(); openForm(ek, id); } };
 }
-function modal(html, bind) { close(); const m = document.createElement('div'); m.className = 'md'; m.innerHTML = `<div class="bx">${html}</div>`; document.body.append(m); m.onclick = e => { if (e.target === m || e.target.closest('[data-x]')) close(); }; bind && bind(m); setTimeout(() => $('input,select', m)?.focus(), 50); }
+function modal(html, bind) { close(); const m = document.createElement('div'); m.className = 'md'; m.innerHTML = `<div class="bx">${html}</div>`; host().append(m); m.onclick = e => { if (e.target === m || e.target.closest('[data-x]')) close(); }; bind && bind(m); setTimeout(() => $('input,select', m)?.focus(), 50); }
 const close = () => $('.md')?.remove();
 function cmdk() {
   const k = document.createElement('div'); k.className = 'ck'; k.innerHTML = `<div class="bx"><input placeholder="Search modules and records…" autofocus><div class="rs"></div></div>`; document.body.append(k);
@@ -310,20 +359,32 @@ function draw() {
   const m = mod(), t = m[3], o = m[4] || {};
   const bd = $('#bd'); if (!bd) return;
   const scroll = bd.scrollTop;
-  bd.innerHTML = isMobile ? ((MV[t] || MV.table)(o)) : (V[t] || V.table)(o);
+  offs.forEach(f => f()); offs = [];
+  const own = W.views?.[m[0]];
+  bd.className = 'bd v-' + t + ' m-' + m[0] + (draw.k !== m[0] ? ' ent' : ''); draw.k = m[0]; if (isMobile) bd.classList.add('pb');
+  bd.innerHTML = own ? own(H, o, isMobile ? MV[t] || MV.table : V[t] || V.table) : isMobile ? ((MV[t] || MV.table)(o)) : (V[t] || V.table)(o);
   bd.scrollTop = scroll;
+  (t === 'dash' ? W.bind : W.binds?.[m[0]])?.(H, bd); mount3(bd);
   if (t === 'invoice') invPreview();
   bindDnD();
-  $$('.app .sb a, .tn a, .tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + m[0]));
+  $$('#root a[data-n], .app .sb a, .tn a, .tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + m[0]));
+  $$('[data-ttl]').forEach(x => x.textContent = m[1]); W.each?.(H, m);
 }
-function full() { document.getElementById('root').innerHTML = isMobile ? mobileShell() : shell(); document.title = mod()[1] + ' · ' + C.name; draw(); }
+function full() {
+  const root = document.getElementById('root'); document.body.classList.toggle('out', !signed);
+  if (!signed && W.signin) { offs.forEach(f => f()); offs = []; root.innerHTML = `<div class="si">${W.signin(H)}</div>`; W.bindIn?.(H, root); mount3(root); document.title = 'Sign in · ' + C.name; return; }
+  root.innerHTML = isMobile ? mobileShell() : shell(); if (/\bm3\b/.test(W.cls || '') && !$('[data-mb]', root)) $('.ws', root)?.insertAdjacentHTML('beforeend', `<button class="ib mb fmb" data-mb aria-label="Menu">${ic('menu')}</button>`); mount3(root); document.title = mod()[1] + ' · ' + C.name; draw(); }
 function bindDnD() {
   $$('.kd').forEach(c => { c.ondragstart = e => { e.dataTransfer.setData('text', c.dataset.id); c.classList.add('dg'); }; c.ondragend = () => c.classList.remove('dg'); });
   $$('.dz').forEach(z => { z.ondragover = e => { e.preventDefault(); z.classList.add('ov'); }; z.ondragleave = () => z.classList.remove('ov'); z.ondrop = e => { e.preventDefault(); const id = e.dataTransfer.getData('text'); const o = mod()[4]; const ent = E[o.e]; const r = DB[ent.key].find(x => x._id === id); if (r) { r[ent.st.k] = z.dataset.dz; log(`${ent.s} “${r[ent.t]}” moved to ${z.dataset.dz}`); save(); toast('Moved to ' + z.dataset.dz); draw(); } }; });
 }
 document.addEventListener('click', e => {
   const t = e.target, m = mod(), o = m[4] || {};
-  if (t.closest('[data-mb]')) return $('.sb')?.classList.toggle('open');
+  if (!signed) { if (t.closest('[data-in]')) { e.preventDefault(); enter(); } return; }
+  if (t.closest('[data-out]')) return leave();
+  const go = t.closest('[data-go]'); if (go) { location.hash = go.dataset.go; return; }
+  if (t.closest('[data-mb]')) return ($('.sb') || $('.wn'))?.classList.toggle('open');
+  if (t.closest('.wn a')) $('.wn').classList.remove('open');
   if (t.closest('.sb a')) $('.sb')?.classList.remove('open');
   if (t.closest('[data-ck]')) return cmdk();
   if (t.closest('[data-dk]')) { DB._set.dark = !DB._set.dark; save(); applyTheme(); return full(); }
@@ -356,12 +417,14 @@ document.addEventListener('click', e => {
 document.addEventListener('contextmenu', e => { const c = e.target.closest('[data-cyc]'); if (c) { e.preventDefault(); const [ek, id] = c.dataset.cyc.split(':'); drawer(ek, id); } });
 document.addEventListener('input', e => { if (e.target.matches('[data-q]')) { cur.q = e.target.value; cur.page = 0; const pos = e.target.selectionStart; draw(); const n = $('[data-q]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } } if (e.target.closest('[data-inv]')) invPreview(); });
 document.addEventListener('submit', e => {
+  if (!signed) { e.preventDefault(); return enter(); }
   if (e.target.matches('[data-set]')) { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); DB._set.company = d.company; DB._set.accent = d.accent; DB._set.dark = d.dark === '1'; save(); applyTheme(); full(); toast('Settings saved'); }
   if (e.target.matches('[data-inv]')) { e.preventDefault(); const o = mod()[4]; const res = invPreview(); const ie = E[o.e]; const rec = { _id: o.e + Date.now() }; ie.fields.forEach(f => rec[f.k] = gen(f, rec, DB[o.e].length, ie)); if (ie.mn) rec[ie.mn.k] = Math.round(res.total); const ds = ie.fields.filter(f => f.t === 'date'); if (ds[0]) rec[ds[0].k] = res.d.d; if (ds[1]) rec[ds[1].k] = res.d.due; const cf = ie.fields.find(f => f.t === 'ref' || f.t === 'co'); if (cf) rec[cf.k] = res.d.c; if (ie.st) rec[ie.st.k] = ie.st.x.find(x => /sent|pending|unpaid|issued/i.test(x)) || ie.st.x[0]; DB[o.e].unshift(rec); log(`Invoice ${money(res.total)} sent to ${res.d.c}`); save(); toast('Invoice saved & sent'); draw(); }
 });
 document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); cmdk(); } if (e.key === 'Escape') { close(); $('.dr')?.remove(); } });
-addEventListener('hashchange', () => { const k = location.hash.slice(1); if (M.some(m => m[0] === k)) { cur = { ...cur, m: k, q: '', f: 'All', sort: null, page: 0, view: null, sel: new Set() }; draw(); document.title = mod()[1] + ' · ' + C.name; $('#bd') && ($('#bd').scrollTop = 0); } });
+addEventListener('hashchange', () => { const k = location.hash.slice(1); if (k === 'signin') return leave(); if (!signed) { signed = true; if (M.some(m => m[0] === k)) cur.m = k; full(); } if (M.some(m => m[0] === k)) { cur = { ...cur, m: k, q: '', f: 'All', sort: null, page: 0, view: null, sel: new Set() }; draw(); document.title = mod()[1] + ' · ' + C.name; $('#bd') && ($('#bd').scrollTop = 0); } });
 if (location.hash && M.some(m => m[0] === location.hash.slice(1))) cur.m = location.hash.slice(1);
+if (W.cls) document.body.className += ' ' + W.cls;
 applyTheme(); full();
 })();
 
