@@ -152,7 +152,7 @@ Q I know my runway to the week.|The fifth. Every time. Spooky.
 S 5th=books closed|1=runway number|2,300=companies|0=shoeboxes
 H How long is your runway?|Numbers at work|What you stop doing|Close your books
 T zCalc {f:[['Cash in the bank',5000,2000000,240000,'$',5000],['Money in each month',0,300000,42000,'$',1000],['Money out each month',1000,400000,61000,'$',1000]],o:[['Runway','c>b?a/(c-b):99','.months'],['Net each month','b-c','$'],['Put aside for tax','b*.18','$']]}
-@Crestwood Advisory|#e6e3da #1b3022 #2f5d43 #c79a4b|sourceserif|2|c|nCentre hLetter cMenu gFilm|tree clay still
+@Crestwood Advisory|#e6e3da #1b3022 #2f5d43 #c79a4b|sourceserif|2|c|nCentre hLetter cMenu gFilm|column clay still
 A Money with a long memory|We look after families, not accounts. Some of our clients are the grandchildren of our first ones.
 F Forty families: And no more|We invest alongside: Same funds, same day|Yearly letter: Written by hand|No products: Nothing to sell you
 Q Three generations at one table.|They said do nothing. They were right.

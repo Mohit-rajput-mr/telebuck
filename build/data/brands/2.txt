@@ -26,7 +26,7 @@ Q Chrome came back at 17.8. We asked for 17.8.|They sent the graph without being
 S 0.1%=composition control|50kg=smallest melt|4 min=lab result|1974=first furnace
 H Mix an alloy|At high magnification|Inside the lab|Send a specification
 T zLive {m:[['furnace temperature',1642,-1,' °C'],['chromium',17.8,-1,'%'],['nickel',10.1,-1,'%'],['melts this week',14,.02]],l:['Sample 3 back from the lab in 3 min 51 s','Carbon 0.03%, inside the limit','Argon on, vacuum at 0.2 mbar','Heat 8841 poured, 1.2 t','Molybdenum added, 24 kg']}
-@Loom & Line|#e6dccb #2a2118 #2f5d62 #c8683d|epilogue|0|n|nTabs hStrip cHang gBook|spray march clay
+@Loom & Line|#e6dccb #2a2118 #2f5d62 #c8683d|epilogue|0|n|nTabs hStrip cHang gBook|spool march clay
 A One shed, yarn to label|Knitting, dyeing, cutting and sewing all happen within three hundred steps. That is why a sample takes six days instead of six weeks.
 F Six day samples: From a sketch|Low minimums: From three hundred pieces|Dye house: Water cleaned and reused|Open book: You see the cost of each step
 Q We changed the collar on Tuesday and wore it on Friday.|First factory that showed me the maths.
@@ -40,7 +40,7 @@ Q You can feel the difference with your eyes shut.|They wove my grandmother's pa
 S 60=looms|1931=oldest pattern|4m=an hour, per loom|300=patterns kept
 H Lay cloths side by side|The pattern archive|Why slow cloth lasts|Ask for swatches
 T zMood {c:['#b0413e','#d5a021','#3f2a56','#5d7052'],c2:['#e8d5b0','#27405a']}
-@Stitchworks|#eef6ff #10233f #0b6bcb #ff9f1c|figtree|14|t|nMega hTool cCover gRows|scales toon spot
+@Stitchworks|#eef6ff #10233f #0b6bcb #ff9f1c|figtree|14|t|nMega hTool cCover gRows|spool toon spot
 A Your label, our machines|Stitchworks makes private label clothes for four hundred brands. You pick a blank, a fabric and a label. We handle the rest and post it to your customers.
 F Pick a blank: Eighty tested patterns|Your label: Woven, printed or heat set|Post to customers: In your packaging|Reorder button: Same dye lot kept
 Q I started with 50 shirts in my flat.|My customers think I own a factory.
@@ -173,7 +173,7 @@ Q I drove home slowly so people could see.|They found swirls I had made peace wi
 S 14h=per car|90=paint readings|5 yr=ceramic cover|2=cars a day
 H Before, after|In the dark room|The process|Leave it with us
 T zPaint {c:[['Ice','#a7c7e7'],['Pearl','#f4f1ea'],['Graphite','#3a3d42'],['Rose','#ff8fab'],['Deep green','#12372a']]}
-@Pitstop Care|#e3f0ff #0c1f47 #ff4d2e #ffc933|baloo|18|p|nTabs hStrip cTicket gMarq|car toon xray
+@Pitstop Care|#e3f0ff #0c1f47 #ff4d2e #ffc933|baloo|18|p|nTabs hStrip cTicket gMarq|brake toon xray
 A In, coffee, out|Oil, tyres, battery, brakes. No appointment, no jargon and a playground. The clock on the wall is running.
 F No appointment: Drive in|Forty minutes: Or the coffee is free|Clear prices: On the board outside|Playground: Actually good
 Q My kids ask when the car is due.|38 minutes. I timed it.

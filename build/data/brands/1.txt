@@ -54,7 +54,7 @@ Q My coat is on its sixth winter.|I wrote about a loose button. They sent a thre
 S 40=garments a year|6=mills|1,140=coats repaired|0=seasonal sales
 H Put a wardrobe together|The season on film|What we promise|See the forty
 T zPick {d:'A complete wardrobe, priced together',b:0,o:[['Wool coat',289],['Linen shirt',79],['Pleated trouser',119],['Crew knit',98],['Chelsea boot',210],['Canvas tote',45],['Slip dress',159],['Sunglasses',120]]}
-@Kult Store|#ff3d00 #ffffff #0a0a0a #d9ff00|bowlby|0|b|nStick hStories cScatter gPile|robot pixel dots
+@Kult Store|#ff3d00 #ffffff #0a0a0a #d9ff00|bowlby|0|b|nStick hStories cScatter gPile|knot pixel dots
 A Drops, not seasons|Friday at noon a new drop lands. When it is gone it is gone. Kult began as a market stall and still behaves like one.
 F Friday drops: Noon, on the dot|Real pairs only: Every sneaker checked by hand|Trade in: Old pairs become credit|Open late: The shop shuts at eleven
 Q Queued two hours, zero regrets.|They remember your size.
@@ -68,7 +68,7 @@ Q The first dress that fits my shoulders.|They keep my pattern in a drawer with 
 S 4=pattern cutters|11=hours in a dress|2=fittings included|18=silks this year
 H Find the dress|The atelier, frame by frame|How it is made|Book a fitting
 T zQuiz {q:[['Where will you wear it?',['A wedding','The office','Dinner','Everywhere']],['How should it feel?',['Close','Loose','In between']],['Pick a colour',['Bone','Rose','Ink','Olive']]]}
-@Thread & Co|#dfe7ea #10242e #1f5673 #e09f3e|zilla|6|n|nShelf hCompare cSplitView gHover|suitcase turn sketch
+@Thread & Co|#dfe7ea #10242e #1f5673 #e09f3e|zilla|6|n|nShelf hCompare cSplitView gHover|tote turn sketch
 A Menswear that explains itself|Every product page tells you the fabric weight, the shrinkage and who it suits. If two shirts are the same, we stop selling one of them.
 F Honest sizing: Measured flat, in centimetres|Fabric weights: Listed on every item|Try at home: Seven days before you pay|Free hems: On every trouser
 Q Finally a shop that says how thick the shirt is.|Tried five, kept two, no fuss.
@@ -187,7 +187,7 @@ Q I wrote a thesis at table four.|My cutting from Bloom now owns my kitchen.
 S 211=plants|24=chairs|0=time limits|9=regular dogs
 H What are you in the mood for?|Leaves and lattes|Why people linger|Come and sit
 T zQuiz {q:[['How awake are you?',['Barely','Getting there','Too much']],['Hot or cold?',['Hot','Cold','Surprise me']],['Something to eat?',['Sweet','Savoury','Just coffee']]]}
-@Third Wave|#ffffff #1b1b1b #0057ff #ff8a00|dmmono|0|t|nCells hIndex cSpec gLoupe|coil turn wire
+@Third Wave|#ffffff #1b1b1b #0057ff #ff8a00|dmmono|0|t|nCells hIndex cSpec gLoupe|moka turn wire
 A Coffee as a craft, with footnotes|We print the farm, the altitude, the process and the price we paid. Then we get out of the way.
 F Price paid: On the front of the bag|Two origins: Changed every month|Water recipe: Published for home|Brew bar: Four seats, no laptops
 Q Finally, a label with information on it.|The Kenyan tasted of tomato. In a good way.
@@ -264,7 +264,7 @@ Q We ate every meal facing the sea.|Sunset from the bath. That is all.
 S 128=views|2=visits, dawn and dusk|5/5=quiet rating|100%=have a terrace
 H What you see from here|Out of the window|How we judge a view|Wake up to this
 T zSpots {s:[[18,34,'West terrace','Sun goes down behind the headland at this end.'],[44,58,'The long table','Seats ten, faces the water.'],[66,30,'Bedroom window','Wakes you at half past six in June.'],[84,60,'Path to the cove','Nine minutes down, fourteen back up.']]}
-@Wanderlux|#0c2b2a #f4efe2 #e2b659 #d96c4a|prata|2|l|nOver hOrbit cAccord gSlats|balloons travel spot
+@Wanderlux|#0c2b2a #f4efe2 #e2b659 #d96c4a|prata|2|l|nOver hOrbit cAccord gSlats|globe travel spot
 A One designer, one journey|You tell us what you loved last time and what you never want again. One designer plans everything and stays on the phone until you are home.
 F One designer: From first call to landing|Closed doors: Museums before opening|Paper itinerary: Bound, with maps|Fixed by us: At any hour
 Q The Uffizi, alone, at seven in the morning.|My flight vanished. They had already rebooked it.
@@ -278,7 +278,7 @@ Q Hardest week of my life. Booked another.|Grade four was grade four.
 S 8=per group|5,364m=highest camp|31=routes|1=toilet roll each
 H Is it too steep for you?|Above the tree line|How we run trips|Lace up
 T zCalc {f:[['Distance',5,120,42,'km'],['Climb',0,6000,1800,'m',100],['Pack weight',4,24,12,'kg']],o:[['Days on foot','Math.max(1,(a/4.2+b/420)*(1+c/90)/6.5)','.days'],['Energy each day','2200+b/12+c*38','kcal'],['Trail grade','Math.min(5,1+a/60+b/1700+c/20)','.of 5']]}
-@Sunday Travel|#b8e3ff #14213d #ff5d73 #ffd23f|fredoka|30|p|nFan hStrip cTicket gShapes|tower toon follow
+@Sunday Travel|#b8e3ff #14213d #ff5d73 #ffd23f|fredoka|30|p|nFan hStrip cTicket gShapes|suitcase toon follow
 A Holidays with nap time in them|We are parents. We plan trips with short drives, early dinners and pools you can see from your chair.
 F Short drives: Two hours at most|Early dinners: Booked for six|Pool in sight: Always|Pushchair tested: By a real pushchair
 Q Nobody cried. Including me.|They knew about the ferry queue.

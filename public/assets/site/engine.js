@@ -11,7 +11,7 @@ const LC = (() => { const T = { USD: ['$', 1, 'en-US'], INR: ['₹', 30, 'en-IN'
   const cv = v => { if (k === 'USD' || !v) return v; const x = v * rate, st = x >= 100000 ? 1000 : x >= 10000 ? 100 : x >= 1000 ? 50 : x >= 100 ? (k === 'INR' ? 10 : 5) : 1; return Math.round(x / st) * st; };
   return { k, sym, loc, cv };
 })();
-const KEY = 'tb:' + S.slug + ':v2' + (LC.k === 'USD' ? '' : ':' + LC.k);
+const KEY = 'tb:' + S.slug + ':v3' + (LC.k === 'USD' ? '' : ':' + LC.k);
 if (LC.k !== 'USD') { S.items.forEach(x => { x.p = LC.cv(x.p); }); (S.plans || []).forEach(p => { if (typeof p[1] === 'number') p[1] = LC.cv(p[1]); }); }
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,11 +41,11 @@ function seedDB() {
   for (let i = 0; i < 36; i++) { const n = pick(FN) + ' ' + pick(LN); customers.push({ id: 'c' + (i + 1), name: n, email: n.toLowerCase().replace(/[^a-z]+/g, '.') + '@mail.com', phone: '+1 555 ' + String(1000 + Math.floor(rnd() * 8999)), av: AV[i % AV.length], since: now - Math.floor(rnd() * 400) * day, vip: rnd() > .8 }); }
   const orders = [];
   for (let i = 0; i < 64; i++) {
-    const c = pick(customers), it = pick(items), q = 1 + Math.floor(rnd() * 3), t = now - Math.floor(rnd() * 42 * day) - Math.floor(rnd() * day);
+    const c = pick(customers), it = pick(items), q = it.price ? 1 + Math.floor(rnd() * 3) : 1, pr = it.price || [4200, 12800, 7600, 26500, 9400, 18200, 3300, 15400][items.indexOf(it) % 8] + Math.floor(rnd() * 40) * 50, t = now - Math.floor(rnd() * 42 * day) - Math.floor(rnd() * day);
     const age = (now - t) / day;
     const st = age < 2 ? STATUSES[0] : rnd() > .9 ? STATUSES[STATUSES.length - 1] : age < 6 ? STATUSES[1] : STATUSES[2] || STATUSES[1];
     const extra = {}; (S.fields || []).forEach(f => { if (f.t === 'date') extra[f.k] = new Date(t + Math.floor(rnd() * 20) * day).toISOString().slice(0, 10); else if (f.opts) extra[f.k] = pick(f.opts); else if (f.t === 'number') extra[f.k] = 1 + Math.floor(rnd() * 4); });
-    orders.push({ id: 'o' + i, no: (S.prefix || '#') + (1040 + i), cid: c.id, name: c.name, email: c.email, lines: [{ id: it.id, name: it.name, qty: q, price: it.price }], total: it.price * q, date: t, status: st, extra, note: '' });
+    orders.push({ id: 'o' + i, no: (S.prefix || '#') + (1040 + i), cid: c.id, name: c.name, email: c.email, lines: [{ id: it.id, name: it.name, qty: q, price: pr }], total: pr * q, date: t, status: st, extra, note: '' });
   }
   orders.sort((a, b) => b.date - a.date);
   const messages = [];
@@ -135,6 +135,8 @@ const itemCard = (i, k) => K.cat.card(T, i, k);
 const pageHead = (t, k) => `<section class="x x-phead ${K.phead.id}">${K.phead.h(T, t, k)}</section>`;
 const teamSec = () => DB.staff.length ? `<section class="x x-team ${K.team.id}">${K.team.h(T)}</section>` : '';
 
+/* a heading shrinks until its longest word fits, so words are never cut or split */
+function fitH() { if (innerWidth > 900) return; $$('main h1,main h2,.login h1').forEach(h => { const cs = getComputedStyle(h); if (cs.whiteSpace === 'nowrap' || h.closest('[aria-hidden],.pin') || !h.offsetWidth) return; const max = Math.min(h.parentElement.clientWidth || innerWidth, innerWidth - 24), w0 = h.style.width; h.style.width = 'min-content'; const w = h.offsetWidth; h.style.width = w0; if (w > max + 1) h.style.fontSize = Math.max(18, parseFloat(cs.fontSize) * max / w * .98) + 'px'; }); }
 /* live 3D */
 let t3p; const stages = [];
 const t3 = () => t3p ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/assets/3d/t3.js?v=' + S.v3; s.onload = ok; s.onerror = no; document.head.append(s); });
@@ -184,7 +186,7 @@ function renderClient(first) {
   document.title = (p ? (p[0].toUpperCase() + p.slice(1)) + ' · ' : '') + S.name;
   bindClient(); JS($('.navd'), K.nav); JS($('.navm'), K.mob);
   $$('main .x[data-k]').forEach(x => JS(x, K[x.dataset.k])); JS($('.x-phead'), K.phead); JS($('.x-detail'), K.detail); JS($('.x-contact'), K.contact); JS($('.x-book'), K.book); JS($('.x-team'), K.team); JS($('.x-foot'), K.foot);
-  if (!p) JS($('main'), K.frame);
+  if (!p) JS($('main'), K.frame); fitH(); document.fonts?.ready.then(fitH);
   observe(); mount3(); onScroll();
 }
 function cartUI() {
@@ -260,7 +262,7 @@ function renderAdmin() {
   $('#site').style.display = 'none'; window.scrollTo(0, 0);
   const el = $('#adm');
   offs.forEach(f => { try { f(); } catch (e) {} }); offs = []; scr = []; stages.splice(0).forEach(a => a.destroy());
-  if (!authed()) { el.innerHTML = `<div class="login ${K.signin.id}">${K.signin.h(T, `<form data-login><label>Email<input value="admin@${esc(S.slug)}.com" autocomplete="username"></label><label>Password<input type="password" value="demo-password" autocomplete="current-password"></label><button><span>${esc(K.signin.b || 'Enter dashboard')}</span></button><small>Demo login is already filled in. <a href="#/">Back to website</a></small></form>`)}</div>`; JS($('.login'), K.signin); mount3($('#adm'));
+  if (!authed()) { el.innerHTML = `<div class="login ${K.signin.id}">${K.signin.h(T, `<form data-login><label>Email<input value="admin@${esc(S.slug)}.com" autocomplete="username"></label><label>Password<input type="password" value="demo-password" autocomplete="current-password"></label><button><span>${esc(K.signin.b || 'Enter dashboard')}</span></button><small>Demo login is already filled in. <a href="#/">Back to website</a></small></form>`)}</div>`; JS($('.login'), K.signin); fitH(); mount3($('#adm'));
     $('[data-login]').onsubmit = e => { e.preventDefault(); sessionStorage.setItem(KEY + ':auth', '1'); renderAdmin(); }; return; }
   const m = route()[1] || 'dash', cur = MOD.find(x => x[0] === m) || MOD[0];
   const newCount = DB.orders.filter(o => o.status === STATUSES[0]).length, openMsg = DB.messages.filter(x => x.status === 'open').length;

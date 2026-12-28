@@ -31,7 +31,9 @@ export function site(name, gi, vi, K0, S) {
   const acf = ink(ac, bg, fg), aci = contrast(ac, fg) >= 2.6 ? ac : contrast(ac2, fg) >= 2.6 ? ac2 : bg, r = b.r, rb = r >= 16 ? '99px' : Math.round(r * .8) + 'px';
   const up = ['anton', 'bebas', 'teko', 'saira', 'leaguegothic', 'sixcaps', 'sixcaps2', 'rubikmono', 'bigsh', 'blackops', 'oswald', 'monument'].includes(b.font);
   const mu = [.4, .34, .28, .22, .16].map(t => mix(fg, bg, t)).find(c => contrast(c, bg) >= 4.6) || fg;
-  const vars = `--bg:${bg};--fg:${fg};--bg0:${bg};--fg0:${fg};--mu:${mu};--card:${mix(bg, fg, dark ? .08 : .05)};--line:${mix(bg, fg, .17)};--ac:${ac};--acf:${acf};--ac2:${ac2};--aci:${aci};--acfi:${ink(aci, bg, fg)};--fd:'${f.fam}';--fb:'${f.body}';--hw:${f.w};--hl:${f.ls};--r:${r}px;--rs:${Math.round(r * .6)}px;--rb:${rb};--tt:${up ? 'uppercase' : 'none'}`;
+  // accent as text: keep the hue, move it toward the readable end until it can be read
+  const rd = (c, on, to, m = 3.1) => { for (let t = 0; t <= 1; t += .08) { const x = t ? mix(c, to, t) : c; if (contrast(x, on) >= m) return x; } return to; };
+  const vars = `--act:${rd(ac, bg, fg)};--acti:${rd(aci, fg, bg)};--acl:${rd(ac, '#ffffff', '#111111')};--acd:${rd(ac, '#111111', '#ffffff')};--ac2f:${ink(ac2, bg, fg)};--bg:${bg};--fg:${fg};--bg0:${bg};--fg0:${fg};--mu:${mu};--card:${mix(bg, fg, dark ? .08 : .05)};--line:${mix(bg, fg, .17)};--ac:${ac};--acf:${acf};--ac2:${ac2};--aci:${aci};--acfi:${ink(aci, bg, fg)};--fd:'${f.fam}';--fb:'${f.body}';--hw:${f.w};--hl:${f.ls};--r:${r}px;--rs:${Math.round(r * .6)}px;--rb:${rb};--tt:${up ? 'uppercase' : 'none'}`;
   const c = K0.L.cat.toLowerCase();
   Object.assign(S, {
     v3: '', m3: b.m3, tl: b.tl, features: b.feats, stats: b.stats, theme: { ac }, adminDark: dark,
@@ -47,7 +49,7 @@ export function site(name, gi, vi, K0, S) {
   const nojs = x => x && { ...x }, out = {}, css = [];
   for (const s of part) { const e = K[s][A[s]]; if (!e) throw new Error(name + ' ' + s + ' ' + A[s]); out[s] = { id: A[s], ...nojs(e) }; css.push(e.c); }
   for (const s of ['cursor', 'pre']) { const e = K[s][A[s]]; if (s === 'cursor' ? e.j : e.h) { out[s] = { id: A[s], ...e }; css.push(e.c); } }
-  const hd = K.head[A.head]; css.push(hd.c, K.motion[A.motion], K.te[A.te], K.wipe[A.wipe], K.btn[A.btn], K.filt[A.filt]);
+  const hd = K.head[A.head]; if (contrast(ac, '#101010') < 2) css.push('.adm.dk,.adm.eTerm{--ac:var(--acd);--acf:#0a0a0a}'); if (contrast(ac, '#ffffff') < 1.5) css.push('.adm:not(.dk):not(.eTerm){--ac:var(--acl);--acf:#fff}'); css.push(hd.c, K.motion[A.motion], K.te[A.te], K.wipe[A.wipe], K.btn[A.btn], K.filt[A.filt]);
   const ann = at(['', 'run', 'off', '', 'off'], gi);
   const kit = 'window.KIT={' + Object.entries(out).map(([k, v]) => k + ':' + js(v)).join(',\n') + `,\nhead:${hd.f},motion:"${A.motion}",te:"${A.te}",wipe:"${A.wipe}",filt:"${A.filt}",ann:"${ann}",order:${JSON.stringify(A.order)}};`;
   return { vars, bg, fg, ac, dark, fq: f.q, kit, css: css.filter(Boolean).join('\n'), A };
