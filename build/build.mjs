@@ -7,7 +7,7 @@ import { INDUSTRIES, MODE_FIELDS, MODE_QTY, MODE_FAQ } from './data/industries.m
 import { APPS } from './data/apps.mjs';
 import { appPage } from './apps/page.mjs';
 import { mix, lum } from './data/themes.mjs';
-import { site } from './site.mjs';
+import { site, siteTag } from './site.mjs';
 import { IMG } from './data/images.mjs';
 import { mainPages } from './main.mjs';
 
@@ -70,11 +70,12 @@ for (const K of INDUSTRIES) {
     const html = head({ fx: false, title: `${name}: ${K.label} website sample · Telebuck`, desc: `${name}: ${strip(sub)} A fully working ${K.label.toLowerCase()} website + admin panel sample by Telebuck.`, extra: fontLink(Z.fq), css: `<link rel="stylesheet" href="/assets/site/engine.css?v=${V.site}"><link rel="stylesheet" href="/s/${slug}/kit.css?v=${md5(Z.css)}"><style>:root{${Z.vars};color-scheme:${Z.dark ? 'dark' : 'light'}}html,body{background:${Z.bg}}</style>` })
       + `</head><body><noscript><p style="padding:40px;font-family:sans-serif">${escA(name)} needs JavaScript enabled.</p></noscript><script>window.SITE=${json(SITE).replace(/ — /g, ', ')}</script>${PAYTAG()}<script src="/s/${slug}/kit.js?v=${md5(Z.kit)}" defer></script><script src="/assets/site/engine.js?v=${V.site}" defer></script></body></html>`;
     write(`s/${slug}/index.html`, html);
-    INDEX.push({ t: 'Website', s: '/s/' + slug + '/', n: name, ind: K.label, k: K.k, g: K.group, a: arch, m: K.mode, c: [Z.bg, Z.fg, Z.ac], im: SITE.img.hero[0], d: strip(sub) });
+    INDEX.push({ t: 'Website', s: '/s/' + slug + '/', n: name, ind: K.label, k: K.k, g: K.group, a: siteTag(name), m: K.mode, c: [Z.bg, Z.fg, Z.ac], im: SITE.img.hero[0], d: strip(sub) });
   });
 }
 
 /* ============ BUSINESS APPS ============ */
+const APPTAG = { forgeos: 'Live production line', shelf: 'Shop wall + till', bulkline: 'Truck loading bay', mise: 'Kitchen order rail', staylog: 'Room timeline', campus: 'Timetable', medora: 'Ward board + vitals', sitework: '3D building progress', peoplegrid: 'People board', ledgerly: 'Paper ledger', pipewise: 'Bubble pipeline', estatedesk: 'Property map', clientloop: 'Type-led studio', helpdeck: 'Live inbox', pulse: 'Live gym floor', carelink: 'Patient journey', autolead: '3D showroom', admitly: 'Admissions funnel', policydesk: 'Renewal wheel', cartwise: 'Customer heat grid', binwise: '3D warehouse', fleetline: 'Live route map', assetvault: 'Terminal console', fieldpro: 'Dispatch board', munch: 'Food delivery', stride: 'Fitness rings', nova: 'Digital wallet', roomy: 'Hotel stories' };
 const acfOf = h => lum(h) > .62 ? '#0b0b0b' : '#ffffff';
 for (const A of APPS) {
   const p = appPage(A, { V3, md5, acfOf });
@@ -82,7 +83,7 @@ for (const A of APPS) {
   const html = head({ fx: false, title: `${A.name}: ${A.kind} sample · Telebuck`, desc: A.tagline, extra: fontLink(p.fq), css: `<link rel="stylesheet" href="/assets/app/app.css?v=${V.app}"><link rel="stylesheet" href="${p.at}/ws.css?v=${md5(p.css)}"><style>${p.root}</style>` })
     + `</head><body><script>window.APP=${json(p.APP)}</script>${PAYTAG()}<script src="${p.at}/ws.js?v=${md5(p.js)}" defer></script><script src="/assets/app/app.js?v=${V.app}" defer></script></body></html>`;
   write(`${p.dir}/${A.slug}/index.html`, html);
-  INDEX.push({ t: A.kind, s: p.at + '/', n: A.name, ind: A.industry, k: slugify(A.industry), g: A.kind, a: A.layout, c: p.c, d: A.tagline, co: A.company, f: A.features.slice(0, 4) });
+  INDEX.push({ t: A.kind, s: p.at + '/', n: A.name, ind: A.industry, k: slugify(A.industry), g: A.kind, a: APPTAG[A.slug.split('-')[0]] || A.kind, c: p.c, d: A.tagline, co: A.company, f: A.features.slice(0, 4) });
 }
 
 /* ============ MAIN SITE ============ */

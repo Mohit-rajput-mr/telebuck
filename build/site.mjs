@@ -26,6 +26,9 @@ const P = {
   }
 };
 const at = (a, i) => a[((i % a.length) + a.length) % a.length];
+/* the 3D object each site is built around, in words, for the Work page */
+const M3N = { ibeams: 'I-beams', evcar: 'electric car', icecream: 'ice cream', barberpole: 'barber pole', dna: 'DNA', mic: 'microphone', drop: 'water drop', solar: 'solar panel', turbine: 'wind turbine', hive: 'honeycomb', brake: 'brake disc', coil: 'steel coil', spray: 'spray bottle', tower: 'skyscraper', apothecary: 'apothecary bottle', wine: 'wine bottle' };
+export const siteTag = name => { const m = BRANDS[name].m3?.model; return m ? '3D ' + (M3N[m] || m) : 'Website'; };
 export function site(name, gi, vi, K0, S) {
   const b = BRANDS[name], A = ASSIGN[name], f = FONTS[b.font], dark = lum(b.bg) < .5, { bg, fg, ac, ac2 } = b;
   const acf = ink(ac, bg, fg), aci = contrast(ac, fg) >= 2.6 ? ac : contrast(ac2, fg) >= 2.6 ? ac2 : bg, r = b.r, rb = r >= 16 ? '99px' : Math.round(r * .8) + 'px';
@@ -49,6 +52,7 @@ export function site(name, gi, vi, K0, S) {
   const nojs = x => x && { ...x }, out = {}, css = [];
   for (const s of part) { const e = K[s][A[s]]; if (!e) throw new Error(name + ' ' + s + ' ' + A[s]); out[s] = { id: A[s], ...nojs(e) }; css.push(e.c); }
   for (const s of ['cursor', 'pre']) { const e = K[s][A[s]]; if (s === 'cursor' ? e.j : e.h) { out[s] = { id: A[s], ...e }; css.push(e.c); } }
+  if (b.font === 'sixcaps') css.push('.navd .logo,.navm .logo{font-size:46px;line-height:.9}');
   const hd = K.head[A.head]; if (contrast(ac, '#101010') < 2) css.push('.adm.dk,.adm.eTerm{--ac:var(--acd);--acf:#0a0a0a}'); if (contrast(ac, '#ffffff') < 1.5) css.push('.adm:not(.dk):not(.eTerm){--ac:var(--acl);--acf:#fff}'); css.push(hd.c, K.motion[A.motion], K.te[A.te], K.wipe[A.wipe], K.btn[A.btn], K.filt[A.filt]);
   const ann = at(['', 'run', 'off', '', 'off'], gi);
   const kit = 'window.KIT={' + Object.entries(out).map(([k, v]) => k + ':' + js(v)).join(',\n') + `,\nhead:${hd.f},motion:"${A.motion}",te:"${A.te}",wipe:"${A.wipe}",filt:"${A.filt}",ann:"${ann}",order:${JSON.stringify(A.order)}};`;
